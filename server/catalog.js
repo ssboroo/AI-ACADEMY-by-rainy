@@ -21,6 +21,19 @@ export function validLesson(l) {
     typeof free === "boolean" &&
     [title, term, question, correct, wrong, hint].every((x) => valid(x)) &&
     correct !== wrong &&
+    (!l.challenge ||
+      (valid(l.challenge.prompt) &&
+        Number.isSafeInteger(l.challenge.answer) &&
+        [
+          l.challenge.clue,
+          l.challenge.explanation,
+          l.challenge.alternative,
+        ].every((s) => valid(s)) &&
+        ![correct, wrong].includes(l.challenge.alternative) &&
+        [l.challenge.feedback, l.challenge.criteria].every(
+          (a, i) =>
+            Array.isArray(a) && a.length === i + 2 && a.every((s) => valid(s)),
+        ))) &&
     valid(body, 5, 2000) &&
     [l.example, l.task, l.solution].every((x) => valid(x, 5, 2000)) &&
     Array.isArray(steps) &&

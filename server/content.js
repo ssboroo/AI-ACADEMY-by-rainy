@@ -1,3 +1,4 @@
+import { challenges } from "./challenges.js";
 import { expand, counts } from "./curriculum.js";
 import practicum from "./practicum.json" with { type: "json" };
 import { paths, exercises } from "./paths.js";
@@ -84,4 +85,5 @@ export const lessons = chapters
   .concat(premium, workshop, exercises, practicum)
   .map((l) => ({ ...l, ...practice[l.id] }))
   // Append the new units after all previously assigned IDs, including practicums.
-  .concat(counts.flatMap((_, course) => expand(course)));
+  .concat(counts.flatMap((_, course) => expand(course)))
+  .concat(challenges);

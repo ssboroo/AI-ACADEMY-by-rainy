@@ -62,7 +62,7 @@ export function academy(
     ).values(),
   ];
   if (
-    seed.length !== 748 ||
+    seed.length !== 770 ||
     new Set(seed.map((l) => l.id)).size !== seed.length ||
     !seed.every(validLesson)
   )
@@ -257,6 +257,7 @@ export function academy(
     if (!l?.body || (!l.free && !pro(req.user))) return res.sendStatus(403);
     if (
       l.correct !== answer ||
+      (l.challenge && req.body.checkpoint !== l.challenge.answer) ||
       JSON.stringify(steps) !== JSON.stringify(l.steps)
     )
       return res.sendStatus(422);
@@ -283,8 +284,9 @@ export function academy(
     const rows = progress(uid);
     const completed = new Set(rows.map((p) => p.lesson));
     if (
+      !l.challenge &&
       all()
-        .filter((x) => x.course === l.course)
+        .filter((x) => x.course === l.course && !x.challenge)
         .every((x) => completed.has(x.id))
     ) {
       db.prepare("INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)").run(
@@ -336,6 +338,11 @@ export function academy(
     )
       return res.sendStatus(400);
     if (revision !== (existing?.revision || 0)) return res.sendStatus(409);
+    if (
+      existing?.challenge &&
+      [correct, wrong].includes(existing.challenge.alternative)
+    )
+      return res.sendStatus(400);
     const lesson = {
       id: id || key().slice(0, 20),
       course,
@@ -356,6 +363,7 @@ export function academy(
       context: existing?.context,
       transfer: existing?.transfer,
       unitPart: existing?.unitPart,
+      challenge: existing?.challenge,
     };
     db.prepare("INSERT OR REPLACE INTO edits VALUES(?,?,?)").run(
       lesson.id,
@@ -365,7 +373,15 @@ export function academy(
     res.json(lesson);
   });
 
-  graduation(app, db, env, origin, auth, admin, seed);
+  graduation(
+    app,
+    db,
+    env,
+    origin,
+    auth,
+    admin,
+    seed.filter((l) => !l.challenge),
+  );
   payments(app, db, provider, auth, limit(12));
   app.use("/api", (_, res) => res.sendStatus(404));
   app.use(

@@ -1,3 +1,4 @@
+import { comparison } from "./demonstrations.js";
 import groups from "./cases.json" with { type: "json" };
 
 // Append only. The positions identify saved progress and certificates.
@@ -10,6 +11,7 @@ export const exercises = groups.flatMap(({ cases }, g) =>
   cases.flatMap(
     ([topic, input, goal, error, method, result, change, next], j) => {
       const course = 12 + g;
+      const [sample, worked, review] = comparison(course + "-" + 5 * j);
       const units = [
         [
           "Зорилго",
@@ -22,12 +24,16 @@ export const exercises = groups.flatMap(({ cases }, g) =>
         ],
         [
           "Арга",
-          method + ".",
+          "Эхний алхмаа сонгоод, энэ аргаар тухайн зорилгод хүрэх эсэхээ шалга. Нөхцөл дэх тоо болон хязгаарлалтыг тус тусад нь тэмдэглэ.",
           "Аль аргыг хэрэглэх вэ",
           method,
           error,
           "Ашиглах аргаа бичиж, эхний алхмыг үзүүл.",
-          ["Эх нөхцөлийг тогтоох", method, "Гарсан хариуг тулгах"],
+          [
+            "Эх нөхцөлийг тогтоох",
+            "Шийдэх аргаа хэрэглэх",
+            "Гарсан хариуг тулгах",
+          ],
         ],
         [
           "Алдаа",
@@ -35,7 +41,7 @@ export const exercises = groups.flatMap(({ cases }, g) =>
           "Аль шийдвэрийг засах хэрэгтэй вэ",
           error,
           goal,
-          "Буруу саналын оронд хэрэгжүүлэх засвараа бич.",
+          "Энэ нөхцөлд гарч болох нэг алдааг олж, хэрхэн засахаа бич.",
           ["Нооргийг унших", "Зөрчлийг нэрлэх", "Засвар санал болгох"],
         ],
         [
@@ -72,28 +78,29 @@ export const exercises = groups.flatMap(({ cases }, g) =>
         term: topic + " · " + term,
         title: topic + " — " + term,
         body: [
-          body + " Энэ ажлын зорилго бол «" + goal + "».",
+          body + " Энэ удаа «" + topic + "» сэдвээр ажиллая.",
+          body + " Ажлын зорилго нь «" + goal + "».",
           body +
-            " Дараа нь гарсан үр дүнгээ «" +
-            goal +
-            "» гэсэн зорилготой тулга.",
-          body + " Эхлээд «" + error + "» гэсэн саналыг шалга.",
+            " «" +
+            topic +
+            "» сэдэвт анхны шаардлага ба үр дүнг мөр бүрээр харьцуул.",
           body + " Ашиглах арга — " + method + ".",
-          body + " Анхны шийдэл нь «" + result + "».",
+          body + " Эхний үр дүн — " + result.replace(/[.]+$/, "") + ".",
         ][k],
         example: [
-          "Эх нөхцөл — " + input + " Анхаарах зүйл — " + method + ".",
-          "Зорилго — " + goal + ". Ашиглах өгөгдөл — " + input,
-          "Хянах санал — «" +
-            error +
-            "». Үүнийг анхны нөхцөлтэй тулга. " +
-            input,
-          "Дадлагын нөхцөл — " + input + " Ажиллах арга — " + method + ".",
-          "Өмнөх шийдэл — " +
-            result +
-            ". " +
-            change +
-            " ямар өөрчлөлт гарах вэ?",
+          sample + " " + review,
+          sample + " " + worked,
+          "Алдааг олохын тулд энэ жишээг задлая. " +
+            sample +
+            " " +
+            worked +
+            " " +
+            review,
+          "Өөр жишээн дээр шалгая. " + sample + " " + worked,
+          "Шалгах нөхцөл өөрчлөгдөхөд юуг дахин нягтлах вэ? " +
+            sample +
+            " " +
+            review,
         ][k],
         question: topic + " • " + q + "?",
         correct,
@@ -113,7 +120,12 @@ export const exercises = groups.flatMap(({ cases }, g) =>
             method + ". Ингэснээр дараах зорилгод хүрнэ — " + goal,
             "«" + error + "» гэсэн саналыг засна. " + method,
             method + ". Үр дүн — " + result,
-            "Анх — " + result + ". " + change + " авах арга хэмжээ — " + next,
+            "Анх — " +
+              result.replace(/[.]+$/, "") +
+              ". " +
+              change +
+              " авах арга хэмжээ — " +
+              next,
           ][k].replace(/[.]+$/, "") +
           ".",
       }));

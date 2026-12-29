@@ -1750,3 +1750,38 @@ code {
   font-weight: 450;
   line-height: 1.6;
 }
+.extraLesson {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--tint);
+  border: 1px solid transparent;
+}
+.extraLesson:hover {
+  border-color: var(--accent);
+}
+.extraLesson small,
+.extraLesson svg {
+  color: var(--strong);
+}
+.extraLesson h3 {
+  margin-top: 5px;
+}
+.extraLesson svg:last-child {
+  margin-left: auto;
+}
+.checkpoint label {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.checkpoint input {
+  background: var(--surface);
+}
+.checkpoint p:empty {
+  display: none;
+}
+.study .practice .criterion {
+  flex-direction: row;
+  font-size: 14px;
+}

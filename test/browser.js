@@ -50,7 +50,7 @@ try {
   await has("Хичээл дууслаа");
   await p.reload();
   await visit("home");
-  await has("1/748");
+  await has("1/770");
   await visit("home");
   await p.locator(".card .save").first().click();
   await visit("saved");
@@ -100,6 +100,38 @@ try {
   await click("Өөрийгөө шалгах");
   await has(applied.context);
   await p.locator(".choice").filter({ hasText: applied.correct }).click();
+  await has("Хичээл дууслаа");
+  await visit("course/4");
+  await p.locator(".extraLesson").click();
+  const extra = lessons.find((l) => l.id === "4-61");
+  await has(extra.title);
+  await has(extra.example);
+  await p.locator(".practice .criterion input").first().check();
+  await click("Дасгал хийх");
+  for (const step of extra.steps)
+    await p.locator(".choice").filter({ hasText: step }).click();
+  const numeric = p.getByLabel("Тооцооны хариу");
+  const grade = p.getByRole("button", { name: "Өөрийгөө шалгах" });
+  assert.ok(await grade.isDisabled());
+  for (const value of ["", "100", "1200"]) {
+    await numeric.fill(value);
+    await click("Хариугаа шалгах");
+    assert.ok(await grade.isDisabled());
+  }
+  await p.getByText("Бодолтыг харах", { exact: true }).click();
+  await has(extra.challenge.explanation);
+  await numeric.fill("1 080");
+  await click("Хариугаа шалгах");
+  await grade.click();
+  assert.equal(await p.locator(".choice").count(), 3);
+  for (const [i, opt] of [extra.wrong, extra.challenge.alternative].entries()) {
+    await p.locator(".choice").filter({ hasText: opt }).click();
+    await p
+      .locator(".advice")
+      .filter({ hasText: extra.challenge.feedback[i] })
+      .waitFor();
+  }
+  await p.locator(".choice").filter({ hasText: extra.correct }).click();
   await has("Хичээл дууслаа");
   await visit("lesson/4-32");
   await p.waitForSelector(".study canvas");
@@ -166,6 +198,7 @@ try {
       "course/1",
       "lesson/1-0",
       "lesson/4-32",
+      "lesson/5-81",
       "project/4",
       "course/15",
       "lesson/17-20",
@@ -190,7 +223,7 @@ try {
   }
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 56 responsive checks",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 60 responsive checks",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

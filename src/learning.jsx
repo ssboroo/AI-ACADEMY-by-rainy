@@ -135,21 +135,37 @@ export function Course({ ctx, id }) {
           </button>
         </div>
       </div>
-      <h2>Хичээлүүд</h2>
-      <div className="list modules">
-        {sections(items).map((g) => (
-          <details key={g.offset} open={g.items.includes(next)}>
-            <summary>
-              {g.title}{" "}
+      {items
+        .filter((l) => l.challenge || l.section === "Нэмэлт дадлага")
+        .map((l) => (
+          <a key={l.id} href={"#lesson/" + l.id} className="panel extraLesson">
+            <Lightbulb />
+            <div>
               <small>
-                {" "}
-                · {g.items.filter((l) => ctx.done.has(l.id)).length} /{" "}
-                {g.items.length}
+                Нэмэлт дадлага · {l.free ? "Үнэгүй" : "Pro"} · Тооцоо ба сорил
               </small>
-            </summary>
-            <Rows items={g.items} offset={g.offset} ctx={ctx} />
-          </details>
+              <h3>{l.title}</h3>
+            </div>
+            <ArrowRight />
+          </a>
         ))}
+      <h2>Үндсэн хичээлүүд</h2>
+      <div className="list modules">
+        {sections(items)
+          .filter((g) => g.title !== "Нэмэлт дадлага")
+          .map((g) => (
+            <details key={g.offset} open={g.items.includes(next)}>
+              <summary>
+                {g.title}{" "}
+                <small>
+                  {" "}
+                  · {g.items.filter((l) => ctx.done.has(l.id)).length} /{" "}
+                  {g.items.length}
+                </small>
+              </summary>
+              <Rows items={g.items} offset={g.offset} ctx={ctx} />
+            </details>
+          ))}
       </div>
       <ProjectLink id={id} />
     </div>
@@ -185,7 +201,7 @@ export function Lesson({ ctx, id }) {
           <LockKeyhole size={36} />
           <h1>{l.title}</h1>
           <p>
-            Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 22 хичээлд
+            Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 24 хичээлд
             үнэгүй хамрагдаарай.
           </p>
           <button className="primary" onClick={() => go("plans")}>
@@ -213,7 +229,15 @@ function Study({ ctx, l }) {
     const s = shuffle(l.steps);
     return s[0] === l.steps[0] ? [s[1], s[2], s[0]] : s;
   });
-  const [choices] = useState(() => shuffle([l.wrong, l.correct]));
+  const challenge = l.challenge;
+  const [checkpoint, record] = useState(null);
+  const [choices] = useState(() =>
+    shuffle([
+      l.wrong,
+      l.correct,
+      ...(challenge ? [challenge.alternative] : []),
+    ]),
+  );
   const group = ctx.by(l.course),
     pos = group.indexOf(l),
     next =
@@ -231,7 +255,10 @@ function Study({ ctx, l }) {
     save("last" + (ctx.user?.id || 0), l.id);
   }, []);
   function advance(n) {
-    if (n <= 1) pick([]);
+    if (n <= 1) {
+      pick([]);
+      record(null);
+    }
     setStage(n);
     showExample(false);
     setTip("");
@@ -243,9 +270,11 @@ function Study({ ctx, l }) {
       setBad(s);
       miss((e) => e + 1);
       setTip(
-        "Энэ алхам арай болоогүй байна. Эхлээд “" +
-          l.steps[selected.length] +
-          "” алхмыг сонгоорой.",
+        !bad
+          ? selected.length === 0
+            ? "Эхлэхийн өмнө юу бэлэн байх хэрэгтэй вэ? Бусад үйлдэл юунаас хамаарч байгааг бодоорой."
+            : "Өмнөх алхмаар юу олж авсан бэ? Түүнийг ашиглах үйлдлийг олоорой."
+          : "Дараагийн алхам нь “" + l.steps[selected.length] + "”.",
       );
       return;
     }
@@ -253,7 +282,9 @@ function Study({ ctx, l }) {
     setBad("");
     setTip(
       selected.length === 2
-        ? "Бүх алхам зөв байна. Одоо бодит жишээ дээр шийдвэр гаргая."
+        ? challenge
+          ? "Дараалал зөв байна. Одоо өөрөө тооцоод хариугаа оруулаарай."
+          : "Бүх алхам зөв байна. Одоо бодит жишээ дээр шийдвэр гаргая."
         : "Зөв! Дараагийн алхам аль вэ?",
     );
   }
@@ -261,13 +292,23 @@ function Study({ ctx, l }) {
     if (s !== l.correct) {
       setBad(s);
       miss((e) => e + 1);
-      setTip(l.hint + " Дахиад бодоод үзье.");
+      setTip(
+        (challenge ? challenge.feedback[s === l.wrong ? 0 : 1] : l.hint) +
+          " Дахиад бодоод үзье.",
+      );
       return;
     }
+    if (challenge && checkpoint !== challenge.answer) return;
     setBusy(true);
     setError("");
     try {
-      await ctx.complete({ id: l.id, answer: s, steps: selected, errors });
+      await ctx.complete({
+        id: l.id,
+        answer: s,
+        steps: selected,
+        errors,
+        ...(challenge ? { checkpoint } : {}),
+      });
       advance(3);
     } catch (e) {
       setError(e.message);
@@ -283,7 +324,10 @@ function Study({ ctx, l }) {
           <SaveBtn ctx={ctx} id={l.id} />
         </div>
         <small>
-          Хичээл {pos + 1} / {group.length} · {l.term}
+          {challenge
+            ? "Нэмэлт дадлага"
+            : "Хичээл " + (pos + 1) + " / " + group.length}{" "}
+          · {l.term}
         </small>
         <h1>{l.title}</h1>
         <div className="phases" aria-label="Хичээлийн үе шат">
@@ -307,12 +351,14 @@ function Study({ ctx, l }) {
           <div className="advice" aria-live="polite">
             {tip ||
               [
-                camera
-                  ? light
-                    ? "Гэрлийн чиглэлийг өөрчлөхөд гэрийн сүүдэр хаашаа шилжиж байгааг ажиглаарай."
-                    : "Камерын нэг тохиргоог өөрчлөөд, өмнөх харагдацтай нь харьцуулаарай."
-                  : l.context ||
-                    "Тайлбарыг уншаад өөрийн үгээр хэлж үзээрэй. Эргэлзвэл жишээг нээж, дараа нь бие даан туршаарай.",
+                challenge
+                  ? "Энэ дадлага төгсөлтийн шаардлагад орохгүй. Эхлээд жишээг судалж, дараа нь өөр тоотой бодлогыг бие даан бодоорой."
+                  : camera
+                    ? light
+                      ? "Гэрлийн чиглэлийг өөрчлөхөд гэрийн сүүдэр хаашаа шилжиж байгааг ажиглаарай."
+                      : "Камерын нэг тохиргоог өөрчлөөд, өмнөх харагдацтай нь харьцуулаарай."
+                    : l.context ||
+                      "Тайлбарыг уншаад өөрийн үгээр хэлж үзээрэй. Эргэлзвэл жишээг нээж, дараа нь бие даан туршаарай.",
                 "Үйлдлүүдийг хийх дарааллаар нь нэг нэгээр сонгоорой.",
                 "Сурсан зүйлээ ашиглаад зөв хариултыг сонгоорой.",
                 errors
@@ -320,7 +366,7 @@ function Study({ ctx, l }) {
                   : "Сайн байна! Та бүх алхмыг зөв гүйцэтгэлээ.",
               ][stage]}
           </div>
-          {stage === 0 && (
+          {stage === 0 && !challenge && (
             <button
               className="soft"
               aria-expanded={example}
@@ -343,7 +389,7 @@ function Study({ ctx, l }) {
         {stage === 0 && (
           <>
             <p className="instruction">{l.body}</p>
-            {example && (
+            {(example || challenge) && (
               <div className="example">
                 <small>Жишээ</small>
                 <p>{l.example || l.hint}</p>
@@ -361,6 +407,7 @@ function Study({ ctx, l }) {
             {l.task && (
               <Practice
                 l={l}
+                hideExample={() => showExample(false)}
                 title={l.transfer ? "Шинэ нөхцөлд турших" : undefined}
               />
             )}
@@ -414,9 +461,23 @@ function Study({ ctx, l }) {
                 </button>
               ))}
             </div>
+            {challenge && selected.length === 3 && (
+              <Checkpoint
+                challenge={challenge}
+                onError={() => miss((e) => e + 1)}
+                onPass={(n) => {
+                  record(n);
+                  setTip(
+                    "Тооцоо зөв байна. Доорх тайлбартай бодолтоо тулгаад сорилд ороорой.",
+                  );
+                }}
+              />
+            )}
             <button
               className="primary"
-              disabled={selected.length !== 3}
+              disabled={
+                selected.length !== 3 || (challenge && checkpoint === null)
+              }
               onClick={() => advance(2)}
             >
               Өөрийгөө шалгах <ArrowRight />
@@ -434,10 +495,15 @@ function Study({ ctx, l }) {
                 onClick={() => answer(s)}
                 disabled={busy}
               >
-                <span>{"AB"[i]}</span>
+                <span>{"ABC"[i]}</span>
                 {s}
               </button>
             ))}
+            {bad && (
+              <div className="example" role="status">
+                {tip}
+              </div>
+            )}
             {error && <p role="alert">{error}</p>}
           </>
         )}
@@ -615,7 +681,7 @@ export function Certificate({ code }) {
           <b>RAINY AI ACADEMY</b>
           <h1>Сертификат</h1>
           <h2>{c.name}</h2>
-          <p>“{c.title}” сургалтын бүх дасгалыг амжилттай дуусгав.</p>
+          <p>“{c.title}” сургалтын бүх үндсэн дасгалыг амжилттай дуусгав.</p>
           <b>{date(c.created)}</b>
           <small>Хувийн платформын сургалтын батламж</small>
           <small>
@@ -630,12 +696,15 @@ export function Certificate({ code }) {
     )
   );
 }
-function Practice({ l, title = "Бие дааж туршаарай" }) {
+function Practice({ l, hideExample, title = "Бие дааж туршаарай" }) {
   const [draft, set] = useState(""),
     [shown, reveal] = useState(false);
   return (
     <section className="stack tight practice">
       <h3>{title}</h3>
+      {l.unitPart && !l.transfer && (
+        <small>Эхлээд өөрөө хариулаарай. Бичиж эхлэхэд жишээ хаагдана.</small>
+      )}
       <label>
         {l.task}
         <textarea
@@ -643,6 +712,9 @@ function Practice({ l, title = "Бие дааж туршаарай" }) {
           rows={3}
           value={draft}
           onChange={(e) => set(e.target.value)}
+          onFocus={() => {
+            if (l.unitPart && !l.transfer) hideExample();
+          }}
           placeholder="Өөрийн хариуг энд бичээрэй…"
         />
       </label>
@@ -650,6 +722,17 @@ function Practice({ l, title = "Бие дааж туршаарай" }) {
         Энэ хэсгээс гарахад бичсэн хариулт арилна. Энэ талбарт бичсэн зүйлийг
         серверт илгээхгүй.
       </small>
+      {l.challenge && (
+        <div className="stack tight">
+          <b>Өөрийгөө үнэлээрэй</b>
+          {l.challenge.criteria.map((c) => (
+            <label key={c} className="criterion">
+              <input type="checkbox" />
+              {c}
+            </label>
+          ))}
+        </div>
+      )}
       <button
         className="soft"
         aria-expanded={shown}
@@ -664,5 +747,57 @@ function Practice({ l, title = "Бие дааж туршаарай" }) {
         </div>
       )}
     </section>
+  );
+}
+
+function Checkpoint({ challenge: c, onPass, onError }) {
+  const [input, write] = useState(""),
+    [tries, retry] = useState(0),
+    [passed, pass] = useState(false),
+    [message, say] = useState("");
+  function check(e) {
+    e.preventDefault();
+    if (passed) return;
+    const s = input.trim();
+    if (!/^(?:[0-9]+|[0-9]{1,3}(?:[ ,\u00a0\u202f][0-9]{3})+)$/.test(s)) {
+      say("Зөвхөн бүхэл тоо оруулна уу. Хэмжих нэгжийг бичих шаардлагагүй.");
+      return;
+    }
+    const n = Number(s.replace(/[ ,\u00a0\u202f]/g, ""));
+    if (n !== c.answer) {
+      onError();
+      retry(tries + 1);
+      say("Дахиад бодоорой. " + c.clue);
+      return;
+    }
+    pass(true);
+    onPass(n);
+    say("Зөв! " + c.explanation);
+  }
+  return (
+    <form className="stack tight example checkpoint" onSubmit={check}>
+      <h3>Тооцоогоо шалгаарай</h3>
+      <label>
+        {c.prompt}
+        <input
+          aria-label="Тооцооны хариу"
+          type="text"
+          inputMode="numeric"
+          maxLength={18}
+          placeholder="Бүхэл тоогоор бичнэ үү"
+          value={input}
+          onChange={(e) => write(e.target.value)}
+          readOnly={passed}
+        />
+      </label>
+      {!passed && <button className="soft">Хариугаа шалгах</button>}
+      <p role="status">{message}</p>
+      {!passed && tries >= 2 && (
+        <details>
+          <summary>Бодолтыг харах</summary>
+          <p>{c.explanation}</p>
+        </details>
+      )}
+    </form>
   );
 }

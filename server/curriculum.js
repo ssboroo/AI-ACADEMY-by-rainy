@@ -1,3 +1,4 @@
+import { illustration } from "./demonstrations.js";
 import { readFileSync } from "node:fs";
 
 export const counts = [21, 26, 41, 41, 61, 81, 51, 41, 51, 46, 51];
@@ -16,41 +17,26 @@ for (const line of readFileSync(
   applications.set(name, { task, solution });
 }
 
-// Each five-part unit shares a scenario and a workflow. Finish with a new case.
-function practice(part, section, title, term, wrong, correct, hint) {
+// A worked case has five concrete decisions. Practice reconstructs one
+// decision at a time. The fifth exercise uses a separate transfer problem.
+function practice(part, section, title, term, scene, decision, principle) {
   if (part === 5) return applications.get(section);
-  const tasks = [
-    "“" +
+  const prompts = [
+    "«" +
       term +
-      "” гэсэн ойлголтыг анх сонсож буй хүнд “" +
+      "» гэдгийг энэ жишээгээр тайлбарла. Эхний үйлдлийг шинэ ажилтанд зориулж бич.",
+    "«" +
       title +
-      "” сэдвийн гол санааг хоёр өгүүлбэрээр тайлбарлаарай.",
-    "“" +
+      "» алхмыг өөрөө гүйцэтгэ. Ямар утга эсвэл үйлдлийг сонгосноо тайлбарла.",
+    "«" +
       title +
-      "” сэдвээр ажиллахдаа гаргаж болох нэг алдааг нэрлээд, түүнийг хэрхэн засахаа бичээрэй.",
-    "“" +
-      title +
-      "” сэдвийг ашиглах өөр нэг жишээ бодож олоорой. Юуг ажиглаж, ямар шийдвэр гаргахаа тайлбарлаарай.",
-    "“" +
-      title +
-      "” сэдвээр сурсан зүйлээ ашиглан ажлаа зөв хийснээ хэрхэн шалгах вэ? Нэг шалгуур бичиж, учрыг тайлбарлаарай.",
+      "» хэсгийг хамтрагчдаа зааж байна гэж төсөөл. Юу хийх, яагаад хэрэгтэйг хоёр өгүүлбэрээр бич.",
+    "«" + title + "» хэсгийн үр дүнг бич. Ямар зарчмаар шалгаснаа тайлбарла.",
   ];
-  const sample = [
-    hint + " Жишээнд тохирох шийдэл нь «" + correct + "».",
-    "«" + wrong + "» гэсэн хариултыг «" + correct + "» гэж залруулна. " + hint,
-    "Жишээний шийдэл нь «" +
-      correct +
-      "». " +
-      hint +
-      " Өөрийн жишээн дээр энэ үндэслэл хэрхэн өөрчлөгдөхийг харьцуулаарай.",
-    "Шалгахдаа «" +
-      correct +
-      "» болон «" +
-      wrong +
-      "» гэсэн хувилбарын ялгааг анхаарна. " +
-      hint,
-  ];
-  return { task: tasks[part - 1], solution: sample[part - 1] };
+  return {
+    task: scene + " " + prompts[part - 1],
+    solution: decision + " " + principle,
+  };
 }
 
 // Stable course offsets keep previous attempts, bookmarks and links valid.
@@ -77,6 +63,11 @@ export function expand(course) {
     }
     const [term, title, question, correct, wrong, hint] = fields;
     const id = course + "-" + (bases[course] + result.length);
+    const [scene, ...decisions] = illustration(
+      course + "-" + (bases[course] + result.length - part + 1),
+    );
+    const decision = decisions[part - 1];
+    const lessonNote = concepts[id] || hint;
     result.push({
       id,
       course,
@@ -86,16 +77,9 @@ export function expand(course) {
       free: false,
       context,
       unitPart: part,
-      body: principle + " " + hint,
-      example:
-        context +
-        " " +
-        title +
-        " — " +
-        hint +
-        " " +
-        steps.map((step, i) => i + 1 + ". " + step).join(" → "),
-      ...practice(part, section, title, term, wrong, correct, hint),
+      body: principle + " " + lessonNote,
+      example: scene + " " + decision,
+      ...practice(part, section, title, term, scene, decision, principle),
       transfer: part === 5,
       steps,
       question,
@@ -108,3 +92,40 @@ export function expand(course) {
     throw Error("Wrong size " + course);
   return result;
 }
+
+// Separate the general teaching point from the quiz's numerical correction.
+const concepts = {
+  "2-22": "Дунджийг олохдоо тоон утгуудыг нэмж, хэдэн тоо нэмснээрээ хуваана.",
+  "2-24":
+    "MAX функц сонгосон тоонуудаас хамгийн ихийг олно. Тэр утга аль өдөр бүртгэгдсэнийг огноотой нь тулгана.",
+  "2-34":
+    "Хамтын зардлыг тэнцүү хуваахдаа нийт дүнг зардал хуваалцах хүний тоонд хуваана.",
+  "2-37":
+    "Сонгосон бүлгийн тоог нийт оролцогчийн тоонд хувааж 100-аар үржүүлбэл эзлэх хувь гарна.",
+  "2-40":
+    "Найруулгыг өөрчилсөн ч тоон харьцаа, хэн хариулсан, ямар хугацаанд гэдгийг хэвээр үлдээнэ.",
+  "5-66": "Шинэ уртыг олохдоо эх клипийн хугацааг хурдны үржүүлэгчид хуваана.",
+  "5-72":
+    "Мегабит/секундээр өгсөн хурдыг секундээр үржүүлж, наймд хуваавал ойролцоох мегабайт гарна.",
+  "6-26":
+    "Эхлэлд зарцуулсан секундийг нийт хугацаанд хуваагаад 100-аар үржүүлнэ.",
+  "6-28":
+    "Зарцуулсан хугацааг нийт уртаас хасаж, үлдсэн хугацаанд холбоо барих мэдээллийг уншиж амжих эсэхийг шалгана.",
+  "7-17":
+    "Хүлээн авсан барааг тоолж баталгаажуулаад эхний үлдэгдэл дээр нэмнэ.",
+  "7-32": "Хяналтын ажлын минутыг 60-д хувааж цагаар илэрхийлнэ.",
+  "7-33":
+    "Нийт хугацааг нэг ажлын хугацаанд хуваагаад зөвхөн бүрэн дуусгах тоог авна.",
+  "7-34":
+    "Зэрэг эхэлсэн ажлуудаас хамгийн удаан үргэлжлэх ажлын хугацаагаар багийн хүлээлтийг тооцно.",
+  "8-34":
+    "Нийлбэрийг тэгээс эхлүүлж, жагсаалтын тоо бүрийг өмнөх дүн дээр нэг удаа нэмнэ.",
+  "9-26":
+    "Бүтэн багцуудыг эхлээд тооц. Үлдэгдэл байвал сүүлд нь нэг дутуу багц нэмнэ.",
+  "9-27": "Бүтэн багцуудаар дамжсан мөрийн тоог нийтээс хасаж үлдэгдлийг олно.",
+  "10-15":
+    "Зорилтот хувийг зууны бутархай болгож, сорилын тоогоор үржүүлнэ. Бутархай гарвал босго хангахын тулд дээш бүхэлчилнэ.",
+  "10-46":
+    "Ижил сорил дээр шинэ хувилбарын зөв хариултын тооноос өмнөх зөв хариултын тоог хасна.",
+  "10-47": "Шинэ ба хуучин хувийн зөрүүг нэгж хувиар илэрхийлнэ.",
+};
