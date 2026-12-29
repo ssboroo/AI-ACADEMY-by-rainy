@@ -1306,3 +1306,68 @@ code {
     font-size: 22px;
   }
 }
+.level {
+  min-height: 36px;
+  border-radius: 22px;
+  font-size: 13px;
+  padding: 8px 13px;
+}
+.level svg {
+  width: 16px;
+  height: 16px;
+}
+.levelTools {
+  gap: 22px;
+}
+.levelChoice.picked {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.levelChoice small {
+  display: block;
+  font-weight: 450;
+  margin-top: 5px;
+}
+@media (max-width: 760px) {
+  .levelTools .metric {
+    display: none;
+  }
+  .level {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .level svg:first-child {
+    display: none;
+  }
+  .welcome h1 {
+    font-size: clamp(17px, 4.6vw, 23px);
+  }
+  .levelTools {
+    flex-shrink: 0;
+  }
+  .welcome {
+    gap: 5px;
+  }
+  .welcome h1 span {
+    display: none;
+  }
+}
+.practice {
+  line-height: 1.65;
+}
+.practice label {
+  font-weight: 500;
+  font-size: 15px;
+}
+.practice textarea {
+  font-weight: 400;
+  line-height: 1.5;
+}
+.example p {
+  color: var(--ink);
+}
+.stack p {
+  overflow-wrap: anywhere;
+}

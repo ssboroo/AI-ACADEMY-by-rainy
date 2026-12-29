@@ -1,3 +1,4 @@
+import { googleClient, googleRoutes, gmail, displayName } from "./google.js";
 import express from "express";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
@@ -23,7 +24,11 @@ const derive = (pass, salt) =>
 const day = 86400000;
 const text = (s, min = 1, max = 200) =>
   typeof s === "string" && s.trim().length >= min && s.length <= max;
-export function academy(env = process.env, provider = merchant(env)) {
+export function academy(
+  env = process.env,
+  provider = merchant(env),
+  google = googleClient(env),
+) {
   const production = env.NODE_ENV === "production",
     origin = env.PUBLIC_ORIGIN || "http://localhost:3000";
   if (
@@ -37,6 +42,7 @@ export function academy(env = process.env, provider = merchant(env)) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000;
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,salt TEXT,secret TEXT,recovery TEXT,until INTEGER DEFAULT 0,admin INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS profile(uid INTEGER PRIMARY KEY REFERENCES users,display TEXT,email TEXT,level INTEGER);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid INTEGER REFERENCES users,expires INTEGER);
  CREATE TABLE IF NOT EXISTS progress(uid INTEGER REFERENCES users,lesson TEXT,completed INTEGER,due INTEGER,level INTEGER,attempts INTEGER,PRIMARY KEY(uid,lesson));
  CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid INTEGER REFERENCES users,invoice TEXT UNIQUE,payment TEXT UNIQUE,amount INTEGER,days INTEGER,mode TEXT,created INTEGER,paid INTEGER,detail TEXT);
@@ -104,13 +110,41 @@ export function academy(env = process.env, provider = merchant(env)) {
       );
       req.user = db
         .prepare(
-          "SELECT u.id,name,until,admin FROM users u JOIN sessions s ON u.id=s.uid WHERE token=? AND expires>?",
+          "SELECT u.id,coalesce(p.display,u.name) AS name,p.email,p.level,until,admin,u.name LIKE 'google:%' AS verified FROM users u JOIN sessions s ON u.id=s.uid LEFT JOIN profile p ON u.id=p.uid WHERE token=? AND expires>?",
         )
         .get(req.token, Date.now());
       next();
     },
   );
+  function issue(req, res, uid) {
+    const token = key();
+    db.prepare("DELETE FROM sessions WHERE expires<=? OR token=?").run(
+      Date.now(),
+      req.token,
+    );
+    db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(
+      hash(token),
+      uid,
+      Date.now() + 30 * day,
+    );
+    res.cookie("rainy", token, {
+      maxAge: 30 * day,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: production,
+    });
+  }
   const signinLimit = limit(20, 15 * 60000);
+  googleRoutes(app, db, google, signinLimit, issue, production);
+  app.post("/api/level", auth, (req, res) => {
+    const { level } = req.body;
+    if (!Number.isInteger(level) || level < 0 || level > 3)
+      return res.sendStatus(400);
+    db.prepare(
+      "INSERT INTO profile(uid,level) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET level=excluded.level",
+    ).run(req.user.id, level);
+    res.json({ level });
+  });
   app.post(
     ["/api/login", "/api/register", "/api/recover"],
     signinLimit,
@@ -120,7 +154,10 @@ export function academy(env = process.env, provider = merchant(env)) {
           .trim()
           .normalize()
           .toLowerCase();
-      if (!/^[a-zа-яёөү0-9_.-]{3,32}$/u.test(name) || !text(password, 10, 128))
+      if (
+        (!gmail(name) && !/^[a-zа-яёөү0-9_.-]{3,32}$/u.test(name)) ||
+        !text(password, 10, 128)
+      )
         return res.sendStatus(400);
       const user = db.prepare("SELECT * FROM users WHERE name=?").get(name);
       const salt = key(),
@@ -146,6 +183,10 @@ export function academy(env = process.env, provider = merchant(env)) {
             .run(name, salt, secret, hash(newKey));
           if (!r.changes) return res.sendStatus(409);
           uid = r.lastInsertRowid;
+          if (gmail(name))
+            db.prepare(
+              "INSERT INTO profile(uid,display,email) VALUES(?,?,?)",
+            ).run(uid, displayName(req.body.display, "Суралцагч " + uid), name);
         } else {
           if (
             !uid ||
@@ -161,24 +202,8 @@ export function academy(env = process.env, provider = merchant(env)) {
           db.prepare("DELETE FROM sessions WHERE uid=?").run(uid);
         }
       }
-      const token = key();
-      db.prepare("DELETE FROM sessions WHERE expires<=? OR token=?").run(
-        Date.now(),
-        req.token,
-      );
-      db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(
-        hash(token),
-        uid,
-        Date.now() + 30 * day,
-      );
-      res
-        .cookie("rainy", token, {
-          maxAge: 30 * day,
-          httpOnly: true,
-          sameSite: "lax",
-          secure: production,
-        })
-        .json({ recovery: req.path === "/api/login" ? undefined : newKey });
+      issue(req, res, uid);
+      res.json({ recovery: req.path === "/api/login" ? undefined : newKey });
     },
   );
   app.post("/api/logout", (req, res) => {
@@ -191,6 +216,7 @@ export function academy(env = process.env, provider = merchant(env)) {
     const u = req.user;
     res.json({
       user: u || null,
+      google: !!google,
       pro: pro(u),
       mode: provider?.mode || "off",
       plans,
@@ -239,7 +265,7 @@ export function academy(env = process.env, provider = merchant(env)) {
     const due =
       prev && prev.due > now && !errors
         ? prev.due
-        : now + [0.01, 1, 3, 7, 30][level] * day;
+        : now + [1 / 96, 1, 3, 7, 30][level] * day;
     db.prepare("INSERT OR REPLACE INTO progress VALUES(?,?,?,?,?,?)").run(
       uid,
       id,
@@ -266,7 +292,7 @@ export function academy(env = process.env, provider = merchant(env)) {
   app.get("/api/certificate/:code", (req, res) => {
     const r = db
       .prepare(
-        "SELECT name,course,created,code FROM certificates JOIN users ON users.id=uid WHERE code=?",
+        "SELECT coalesce(p.display,users.name) AS name,course,created,code FROM certificates c JOIN users ON users.id=c.uid LEFT JOIN profile p ON p.uid=users.id WHERE code=?",
       )
       .get(req.params.code);
     if (!r) return res.sendStatus(404);
@@ -283,6 +309,9 @@ export function academy(env = process.env, provider = merchant(env)) {
       correct,
       wrong,
       hint,
+      example,
+      task,
+      solution,
       steps,
       free,
       revision = 0,
@@ -305,6 +334,9 @@ export function academy(env = process.env, provider = merchant(env)) {
       correct,
       wrong,
       hint,
+      example,
+      task,
+      solution,
       steps,
       free,
       revision: revision + 1,

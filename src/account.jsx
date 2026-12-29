@@ -7,6 +7,17 @@ export function Sign({ ctx, close }) {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [key, setKey] = useState("");
+  const [name, setName] = useState("");
+  async function oauth() {
+    setBusy(true);
+    try {
+      const { url } = await api("google/start", {});
+      location.assign(url);
+    } catch (e) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
   const titles = {
     login: "Нэвтрэх",
     register: "Бүртгүүлэх",
@@ -42,21 +53,62 @@ export function Sign({ ctx, close }) {
         </>
       ) : (
         <form className="stack" onSubmit={submit}>
+          {ctx.google && !ctx.offline && mode !== "recover" && (
+            <>
+              <button
+                className="soft"
+                type="button"
+                onClick={oauth}
+                disabled={busy}
+              >
+                Google-ээр үргэлжлүүлэх
+              </button>
+              <small>
+                Эсвэл сургалтын бүртгэлээрээ нэвтрээрэй. Google бүртгэл тусдаа
+                үүснэ.
+              </small>
+            </>
+          )}
           <label>
-            Хэрэглэгчийн нэр
+            Gmail хаяг эсвэл хэрэглэгчийн нэр
             <input
               name="name"
               minLength={3}
-              maxLength={32}
+              maxLength={74}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoCapitalize="none"
+              spellCheck={false}
               required
               autoComplete="username"
-              placeholder="Жишээ нь boroo25"
+              placeholder="boroo25@gmail.com"
             />
           </label>
-          <small>
-            3–32 тэмдэгт. Монгол, латин үсэг, тоо, цэг, доогуур зураас, зураас
-            ашиглана. Сертификат дээр энэ нэр гарна.
-          </small>
+          {name.includes("@") ? (
+            <>
+              {mode === "register" && (
+                <label>
+                  Сертификат дээрх нэр
+                  <input
+                    name="display"
+                    maxLength={40}
+                    pattern="[a-zA-Zа-яА-ЯёЁөӨүҮ0-9 ._]{1,40}"
+                    required
+                    placeholder="Бороо"
+                  />
+                </label>
+              )}
+              <small>
+                Gmail хаягийг зөвхөн нэвтрэх нэрээр ашиглана. Google-ийн нууц
+                үгээ бүү оруулаарай. Тусдаа нууц үг сонгоно уу.
+              </small>
+            </>
+          ) : (
+            <small>
+              Хэрэглэгчийн нэр 3–32 тэмдэгттэй байна. Монгол, латин үсэг, тоо,
+              цэг, доогуур зураас эсвэл зураас ашиглана.
+            </small>
+          )}
           {mode === "recover" && (
             <label>
               Сэргээх код
@@ -277,6 +329,14 @@ export function Account({ ctx }) {
       <h1>Миний бүртгэл</h1>
       <div className="panel stack">
         <h2>{ctx.user.name}</h2>
+        {ctx.user.email && (
+          <p>
+            {ctx.user.email} ·{" "}
+            {ctx.user.verified
+              ? "Google-ээр баталгаажсан"
+              : "Нэвтрэх нэр · Хаяг баталгаажаагүй"}
+          </p>
+        )}
         <p>{ctx.pro ? "Pro эрх" : "Үнэгүй эрх"}</p>
         {pending.length > 0 && (
           <>
@@ -381,13 +441,18 @@ export function Editor({ ctx }) {
         correct: "Зөв хариу",
         wrong: "Буруу хариу",
         hint: "Алдааны тайлбар",
+        example: "Дэлгэрэнгүй жишээ",
+        task: "Бие даалт",
+        solution: "Жишиг хариу",
       }).map(([k, t]) => (
         <label key={k}>
           {t}
           <textarea
             value={l[k] || ""}
             required
-            maxLength={k === "body" ? 2000 : 200}
+            maxLength={
+              ["body", "example", "task", "solution"].includes(k) ? 2000 : 200
+            }
             onChange={(e) => set({ ...l, [k]: e.target.value })}
           />
         </label>

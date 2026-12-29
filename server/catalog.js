@@ -22,6 +22,7 @@ export function validLesson(l) {
     [title, term, question, correct, wrong, hint].every((x) => valid(x)) &&
     correct !== wrong &&
     valid(body, 5, 2000) &&
+    [l.example, l.task, l.solution].every((x) => valid(x, 5, 2000)) &&
     Array.isArray(steps) &&
     steps.length === 3 &&
     steps.every((x) => valid(x)) &&

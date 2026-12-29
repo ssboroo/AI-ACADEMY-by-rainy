@@ -152,3 +152,42 @@ test("invoice scope, forged callback, amount, currency, replay, concurrent settl
   await call(path, {}, 404);
   assert.equal((await call("state")).pro, false);
 });
+test("Gmail as a local identifier, independent display name and saved level", async (t) => {
+  const { call } = setup(t);
+  const account = { ...user, name: "Student.MN@gmail.com", display: "Болор" };
+  await call("level", { level: 0 }, 401);
+  await call("register", { ...account, name: "bad..address@gmail.com" }, 400);
+  await call("register", account);
+  await call("level", { level: 4 }, 400);
+  await call("level", { level: 2 });
+  await call("logout", {});
+  await call("login", { ...account, name: "student.mn@gmail.com" });
+  const { user: u } = await call("state");
+  assert.equal(u.level, 2);
+  assert.equal(u.name, "Болор");
+  assert.equal(u.verified, 0);
+  for (const l of lessons.slice(0, 10)) await call("attempt", solution(l));
+  const { certs } = await call("state");
+  const cert = await call("certificate/" + certs[0].code);
+  assert.equal(cert.name, "Болор");
+  assert.equal(cert.email, undefined);
+});
+test("complete all lessons, issue exactly one certificate per course and avoid private cache", async (t) => {
+  const { db, call } = setup(t);
+  await call("register", user);
+  db.exec("UPDATE users SET until=9999999999999");
+  for (const key of ["title", "example", "task", "solution", "question"])
+    assert.equal(new Set(lessons.map((l) => l[key])).size, 100, key);
+  for (const l of lessons) {
+    assert.ok(l.question.endsWith("?"));
+    assert.ok(l.example.length > 50 && l.solution.length > 45, l.id);
+    await call("attempt", solution(l));
+  }
+  const state = await call("state");
+  assert.equal(state.progress.length, 100);
+  assert.equal(state.certs.length, 11);
+  db.exec("UPDATE users SET until=0");
+  const expired = await call("state");
+  assert.equal(expired.lessons.filter((l) => l.example).length, 20);
+  assert.equal(expired.lessons.filter((l) => l.solution).length, 20);
+});

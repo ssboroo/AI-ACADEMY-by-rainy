@@ -9,6 +9,8 @@ services:
       QPAY_USER: ${QPAY_USER:-}
       QPAY_PASSWORD: ${QPAY_PASSWORD:-}
       QPAY_CODE: ${QPAY_CODE:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - academy:/app/data
     read_only: true

@@ -1,3 +1,4 @@
+import { LevelPicker, levelOf, levels } from "./level";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -85,7 +86,7 @@ function Cards({ ctx, courses }) {
                   <BookOpenText />
                   {items.length} хичээл
                   <i /> <Layers />
-                  {c.id < 3 ? "Анхан" : c.id < 8 ? "Дунд" : "Ахисан"}{" "}
+                  {levels[levelOf(c.id)].title}{" "}
                   {!free && <strong className="pro">PRO</strong>}
                 </div>
                 <div className="inline percent">
@@ -103,34 +104,52 @@ function Cards({ ctx, courses }) {
 }
 function Dashboard({ ctx }) {
   const [filter, set] = useState("Бүгд");
-  const open = ctx.lessons.filter((x) => x.body);
+  const first = ctx.level == null ? 0 : levels[ctx.level].first;
+  const ordered = [...ctx.courses.slice(first), ...ctx.courses.slice(0, first)];
+  const path = ordered.flatMap((c) => ctx.by(c.id));
+  const recent = load("last" + (ctx.user?.id || 0), null);
+  const favorite = ctx.level == null ? 1 : first;
   const last =
-    open.find((l) => l.id === load("last" + (ctx.user?.id || 0), "1-0")) ||
-    open[0];
-  const current = ctx.done.has(last?.id)
-    ? ctx.by(last.course).find((x) => x.body && !ctx.done.has(x.id)) ||
-      open.find((x) => !ctx.done.has(x.id)) ||
+    path.find(
+      (l) =>
+        l.id === recent &&
+        (ctx.level == null || levelOf(l.course) === ctx.level),
+    ) || path.find((l) => l.course === favorite);
+  const current = ctx.done.has(last.id)
+    ? ctx.by(last.course).find((l) => !ctx.done.has(l.id)) ||
+      path.find((l) => !ctx.done.has(l.id)) ||
       last
     : last;
   if (ctx.page === "courses") {
-    const items = ctx.courses.filter(
+    const items = ordered.filter(
       (c) =>
         filter === "Бүгд" ||
-        ctx
-          .by(c.id)
-          .some((l) =>
-            filter === "Үнэгүй"
-              ? l.free
-              : filter === "Эхэлсэн"
-                ? ctx.done.has(l.id)
-                : !l.free,
-          ),
+        (levels.some((x) => x.title === filter)
+          ? levels[levelOf(c.id)].title === filter
+          : ctx
+              .by(c.id)
+              .some((l) =>
+                filter === "Үнэгүй"
+                  ? l.free
+                  : filter === "Эхэлсэн"
+                    ? ctx.done.has(l.id)
+                    : !l.free,
+              )),
     );
     return (
       <div className="stack">
-        <h1>Бүх сургалт</h1>
+        <div className="between">
+          <h1>Бүх сургалт</h1>
+          <LevelPicker ctx={ctx} />
+        </div>
         <div className="inline">
-          {["Бүгд", "Үнэгүй", "Pro", "Эхэлсэн"].map((x) => (
+          {[
+            "Бүгд",
+            "Үнэгүй",
+            "Pro",
+            "Эхэлсэн",
+            ...levels.map((l) => l.title),
+          ].map((x) => (
             <button
               className={"soft " + (filter === x ? "active" : "")}
               onClick={() => set(x)}
@@ -171,20 +190,24 @@ function Dashboard({ ctx }) {
         <h1>
           Сайн байна уу{ctx.user ? ", " + ctx.user.name : ""}! <span>👋</span>
         </h1>
-        <button onClick={() => go("progress")} className="metric">
-          <span
-            className="ring"
-            style={{
-              "--progress": (ctx.done.size / ctx.lessons.length) * 360 + "deg",
-            }}
-          />
-          <span>
-            Нийт ахиц{" "}
-            <b>
-              {ctx.done.size}/{ctx.lessons.length}
-            </b>
-          </span>
-        </button>
+        <div className="inline levelTools">
+          <LevelPicker ctx={ctx} />
+          <button onClick={() => go("progress")} className="metric">
+            <span
+              className="ring"
+              style={{
+                "--progress":
+                  (ctx.done.size / ctx.lessons.length) * 360 + "deg",
+              }}
+            />
+            <span>
+              Нийт ахиц{" "}
+              <b>
+                {ctx.done.size}/{ctx.lessons.length}
+              </b>
+            </span>
+          </button>
+        </div>
       </div>
       {current && (
         <section className="hero">
@@ -203,7 +226,11 @@ function Dashboard({ ctx }) {
               className="primary"
               onClick={() => go("lesson/" + current.id)}
             >
-              {ctx.done.size ? "Үргэлжлүүлэх" : "Хичээл эхлэх"}
+              {!current.body
+                ? "Pro хичээл үзэх"
+                : ctx.done.size
+                  ? "Үргэлжлүүлэх"
+                  : "Хичээл эхлэх"}
               <ArrowRight />
             </button>
           </div>
@@ -215,7 +242,7 @@ function Dashboard({ ctx }) {
           Бүгдийг үзэх <ArrowRight />
         </button>
       </div>
-      <Cards ctx={ctx} courses={ctx.courses.slice(0, 6)} />
+      <Cards ctx={ctx} courses={ordered.slice(0, 6)} />
       <div className="between heading">
         <h2>Туршиж үзэх</h2>
       </div>
@@ -292,6 +319,18 @@ function Shell({ ctx, modal, show, refresh }) {
   function page() {
     const id = ctx.path.split("/")[1] || "";
     switch (ctx.page) {
+      case "google-error":
+        return (
+          <section className="stack panel">
+            <h1>Google-ээр нэвтрэхэд алдаа гарлаа</h1>
+            <p>
+              Хүсэлтийн хугацаа дууссан эсвэл нэвтрэлтийг цуцалсан байж болно.
+            </p>
+            <button className="primary" onClick={ctx.sign}>
+              Дахин оролдох
+            </button>
+          </section>
+        );
       case "course":
         return <Course ctx={ctx} id={+id} />;
       case "lesson":
@@ -456,9 +495,10 @@ function Shell({ ctx, modal, show, refresh }) {
           </p>
           <p>
             Зочны ахиц, хадгалсан хичээл, тохиргоо энэ төхөөрөмжид үлдэнэ.
-            Бүртгэлтэй суралцагчийн нэр, нууц үгийн хэш, ахиц, төлбөр,
-            сертификатын бүртгэл серверт хадгалагдана. Төлбөр хийхэд дотоод
-            дугаар, дүнг QPay руу илгээнэ. Нууц үг, сэргээх кодоо бусдад бүү өг.
+            Бүртгэлтэй суралцагчийн нэр, өгсөн имэйл хаяг, нууц үгийн хэш, ахиц,
+            төлбөр, сертификатын бүртгэл серверт хадгалагдана. Төлбөр хийхэд
+            дотоод дугаар, дүнг QPay руу илгээнэ. Нууц үг, сэргээх кодоо бусдад
+            бүү өг.
           </p>
           <p>
             Бүртгэл устгуулах, төлбөрийн асуудал шийдвэрлүүлэх болон санал
@@ -544,6 +584,8 @@ function App() {
     saved = load(storage, []);
   const ctx = {
     ...data,
+    level: data.user ? data.user.level : load("level", null),
+    redraw: () => update((x) => x + 1),
     path: route,
     page: route.split("/")[0],
     done,

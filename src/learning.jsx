@@ -206,12 +206,10 @@ function Study({ ctx, l }) {
             <div className="inline">
               <button
                 className="soft"
-                onClick={() =>
-                  setTip(l.question + " " + l.correct + ". " + l.hint)
-                }
+                onClick={() => setTip(l.example || l.hint)}
               >
                 <Lightbulb />
-                Жишээгээр тайлбарла
+                Жишээ үзэх
               </button>
               <button className="soft" onClick={() => setTip("")}>
                 <RotateCcw />
@@ -223,6 +221,7 @@ function Study({ ctx, l }) {
               <h3>{l.steps.join(" → ")}</h3>
               <p>Дарааллыг тогтоогоод өөрөө туршаарай.</p>
             </div>
+            {l.task && <Practice l={l} />}
             {lab && (
               <button
                 className="link"
@@ -473,5 +472,41 @@ export function Certificate({ code }) {
         </button>
       </div>
     )
+  );
+}
+function Practice({ l }) {
+  const [draft, set] = useState(""),
+    [shown, reveal] = useState(false);
+  return (
+    <section className="stack tight practice">
+      <h3>Бие дааж туршаарай</h3>
+      <label>
+        {l.task}
+        <textarea
+          maxLength={2400}
+          rows={3}
+          value={draft}
+          onChange={(e) => set(e.target.value)}
+          placeholder="Өөрийн хариуг энд бичээрэй…"
+        />
+      </label>
+      <small>
+        Энэ хэсгээс гарахад бичсэн хариулт арилна. Энэ талбарт бичсэн зүйлийг
+        серверт илгээхгүй.
+      </small>
+      <button
+        className="soft"
+        aria-expanded={shown}
+        onClick={() => reveal(!shown)}
+      >
+        {shown ? "Хариуг нуух" : "Жишиг хариутай тулгах"}
+      </button>
+      {shown && (
+        <div className="example">
+          <small>Жишиг хариу</small>
+          <p>{l.solution}</p>
+        </div>
+      )}
+    </section>
   );
 }
