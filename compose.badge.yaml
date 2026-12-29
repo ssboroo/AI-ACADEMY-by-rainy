@@ -1,0 +1,14 @@
+services:
+  academy:
+    environment:
+      BADGE_KEY_FILE: /run/secrets/badge.pem
+      CERTIFIER_MODE: ${CERTIFIER_MODE:-demo}
+      CERTIFIER_TOKEN: ${CERTIFIER_TOKEN:-}
+      CERTIFIER_GROUP_ID: ${CERTIFIER_GROUP_ID:-}
+    volumes:
+      - type: bind
+        source: ${BADGE_KEY_FILE:?Set BADGE_KEY_FILE to the private key on the host}
+        target: /run/secrets/badge.pem
+        read_only: true
+        bind:
+          create_host_path: false

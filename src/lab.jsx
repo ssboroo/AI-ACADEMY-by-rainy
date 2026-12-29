@@ -120,10 +120,61 @@ const initial = {
   distance: 10,
   pan: 0,
 };
-function Scene() {
-  const [v, set] = useState(initial),
+const cameraTasks = {
+  "4-3": [
+    "lens",
+    70,
+    "Фокусын зайг 70 мм болгож, кадрт багтах орон зайг харьцуулаарай.",
+    "Ижил байрлалаас харахад хүрээ нарийсаж, гэр томорч харагдана.",
+  ],
+  "4-31": [
+    "angle",
+    0,
+    "Тойрох өнцгийг 0° болгоод өндрийн өнцгийг 0° хүртэл буулгаарай.",
+    "Хаалга голд харагдана. Өндрийн өнцөг 0° үед камер газрын түвшнээс 1 м өндөрт байна.",
+  ],
+  "4-32": [
+    "height",
+    60,
+    "Өндрийн өнцгийг 60° болгоод гэрийн дээврийг ажиглаарай.",
+    "Дээвэр илүү их, хана бага харагдаж байна.",
+  ],
+  "4-33": [
+    "height",
+    -4,
+    "Өндрийн өнцгийг −4° болгож, доороос дээш хараарай.",
+    "Камер доошилсноор дээвэр халхлагдаж, хана өндөр харагдана.",
+  ],
+  "4-34": [
+    "height",
+    90,
+    "Өндрийн өнцгийг 90° болгож суурийн хэлбэрийг ажиглаарай.",
+    "Дээрээс эгц харахад өрхийн эргэн тойронд дугуй дээвэр харагдана.",
+  ],
+  "4-35": [
+    "angle",
+    45,
+    "Тойрох өнцгийг 45° болгоод хаалга хэрхэн харагдаж байгааг ажиглаарай.",
+    "Хаалга кадрын төвөөс зөрж, хажуу хана илүү тод харагдана.",
+  ],
+  light: [
+    "light",
+    90,
+    "Гэрлийн чиглэлийг 90° болгоорой.",
+    "Гэрэл хажуугаас тусахад гэрийн нөгөө тал сүүдэрт орно.",
+  ],
+};
+export function Scene({ embedded, light = false }) {
+  const target = cameraTasks[light ? "light" : embedded];
+  const startView = embedded ? { ...initial, distance: 13 } : initial;
+  const [v, set] = useState(startView),
     [motion, move] = useState("orbit"),
     [failed, fail] = useState(false);
+  const reached =
+    target &&
+    v[target[0]] === target[1] &&
+    (embedded !== "4-31" || v.height === 0);
+  const latest = useRef(startView);
   const canvas = useRef(null),
     app = useRef(null),
     frame = useRef(null);
@@ -133,7 +184,7 @@ function Scene() {
       .then(({ createScene }) => {
         if (active) {
           app.current = createScene(canvas.current);
-          app.current.draw(initial);
+          app.current.draw(latest.current);
         }
       })
       .catch(() => fail(true));
@@ -144,6 +195,7 @@ function Scene() {
     };
   }, []);
   useEffect(() => {
+    latest.current = v;
     app.current?.draw(v);
   }, [v]);
   function update(x) {
@@ -173,10 +225,12 @@ function Scene() {
   }
   return (
     <>
-      <Teacher>
-        Монгол гэрийн эргэн тойронд камераа хөдөлгөөрэй. Линзийг 24 мм, дараа нь
-        70 мм болгоод арын уулс хэр харагдаж байгааг харьцуулаарай.
-      </Teacher>
+      {!embedded && (
+        <Teacher>
+          Монгол гэрийн эргэн тойронд камераа хөдөлгөөрэй. Линзийг 24 мм, дараа
+          нь 70 мм болгоод арын уулс хэр харагдаж байгааг харьцуулаарай.
+        </Teacher>
+      )}
       {failed ? (
         <p>
           3D дүрслэлд WebGL 2 шаардлагатай. Хөтчийн график хурдатгалыг
@@ -187,60 +241,81 @@ function Scene() {
           <div className="scene">
             <canvas ref={canvas} aria-label="Монгол гэрийн 3D орчин" />
             <span>
-              {v.lens} мм · {v.angle}°
+              {v.lens} мм · {v.angle}° {embedded && "· 3D"}
             </span>
           </div>
-          <div className="inline">
-            {[
-              ["orbit", "Тойрох"],
-              ["dolly", "Ойртох"],
-              ["zoom", "Линз солих"],
-              ["pan", "Эргэх"],
-            ].map(([m, t]) => (
+          {embedded ? (
+            <div className="between">
+              <small role="status" className={reached ? "goalDone" : ""}>
+                {reached ? "Зөв! " + target[3] : target[2]}
+              </small>
               <button
-                key={m}
-                className={"soft " + (motion === m ? "active" : "")}
-                onClick={() => {
-                  update(initial);
-                  move(m);
-                }}
+                className="icon"
+                aria-label="Сэргээх"
+                onClick={() => update(startView)}
               >
-                {t}
+                <RotateCcw />
               </button>
-            ))}
-            <button className="primary" onClick={play}>
-              <Play />
-              Турших
-            </button>
-            <button
-              className="icon"
-              aria-label="Сэргээх"
-              onClick={() => update(initial)}
-            >
-              <RotateCcw />
-            </button>
-          </div>
-          <div className="grid">
+            </div>
+          ) : (
+            <div className="inline">
+              {[
+                ["orbit", "Тойрох"],
+                ["dolly", "Ойртох"],
+                ["zoom", "Линз солих"],
+                ["pan", "Эргэх"],
+              ].map(([m, t]) => (
+                <button
+                  key={m}
+                  className={"soft " + (motion === m ? "active" : "")}
+                  onClick={() => {
+                    update(initial);
+                    move(m);
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+              <button className="primary" onClick={play}>
+                <Play />
+                Турших
+              </button>
+              <button
+                className="icon"
+                aria-label="Сэргээх"
+                onClick={() => update(initial)}
+              >
+                <RotateCcw />
+              </button>
+            </div>
+          )}
+          <div className="grid sceneControls">
             {[
               ["lens", "Линз", 14, 100, " мм"],
               ["angle", "Тойрох өнцөг", -180, 180, "°"],
-              ["height", "Өндрийн өнцөг", 3, 70, "°"],
+              ["height", "Өндрийн өнцөг", embedded ? -4 : 0, 90, "°"],
               ["distance", "Камерын зай", 5, 18, " м"],
               ["pan", "Харах чиглэл", -30, 30, "°"],
               ["light", "Гэрлийн чиглэл", -180, 180, "°"],
-            ].map(([k, t, min, max, u]) => (
-              <label key={k}>
-                {t} · {Math.round(v[k])}
-                {u}
-                <input
-                  type="range"
-                  min={min}
-                  max={max}
-                  value={v[k]}
-                  onChange={(e) => update({ ...v, [k]: +e.target.value })}
-                />
-              </label>
-            ))}
+            ]
+              .filter(
+                ([k]) =>
+                  !embedded ||
+                  ["lens", light ? "light" : "height", "angle"].includes(k),
+              )
+              .map(([k, t, min, max, u]) => (
+                <label key={k}>
+                  {t} · {Math.round(v[k])}
+                  {u}
+                  <input
+                    type="range"
+                    min={min}
+                    max={max}
+                    value={v[k]}
+                    onChange={(e) => update({ ...v, [k]: +e.target.value })}
+                  />
+                </label>
+              ))}
           </div>
         </>
       )}
@@ -269,7 +344,7 @@ function Simulator() {
           {step === 0 ? (
             <Monitor size={42} />
           ) : (
-            <img src="/orbit.webp" alt="Бороо багш сансарт" />
+            <img src="/orbit.webp" alt="Rainy багш сансарт" />
           )}
         </div>
         {step >= 2 && (

@@ -1,3 +1,7 @@
+import { expand, counts } from "./curriculum.js";
+import practicum from "./practicum.json" with { type: "json" };
+import { paths, exercises } from "./paths.js";
+import workshop from "./workshop.json" with { type: "json" };
 import practice from "./practice.json" with { type: "json" };
 import premium from "./premium.json" with { type: "json" };
 // Stable IDs: append rows to each chapter, never reorder existing ones.
@@ -21,6 +25,12 @@ export const courses = [
   ["Программчлал", "Веб хуудас бүтээх үндсийг жишээгээр суръя.", 0],
   ["Автоматжуулалт", "Давтагдах ажлыг найдвартай урсгал болгоё.", 1],
   ["AI төслийн дадлага", "Өөрийн туслахыг төлөвлөж, туршиж, үнэлж суръя.", 4],
+  [
+    "AI туслахын чанарын шалгалт",
+    "Жишээ дэлгүүрийн хүргэлтийн нөхцөлөөр хариуг шалгаж, алдааг оношлон, шинэ хувилбарыг үнэлээрэй.",
+    2,
+  ],
+  ...paths,
 ].map(([title, description, art], id) => ({ title, description, art, id }));
 export const plans = [
   ["7 хоног", 7, 5900],
@@ -71,5 +81,7 @@ export const lessons = chapters
       };
     }),
   )
-  .concat(premium)
-  .map((l) => ({ ...l, ...practice[l.id] }));
+  .concat(premium, workshop, exercises, practicum)
+  .map((l) => ({ ...l, ...practice[l.id] }))
+  // Append the new units after all previously assigned IDs, including practicums.
+  .concat(counts.flatMap((_, course) => expand(course)));

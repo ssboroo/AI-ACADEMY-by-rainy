@@ -48,7 +48,15 @@ import {
   Empty,
 } from "./common";
 import { Sign, Plans, Account, Editor } from "./account";
-import { Course, Lesson, Progress, Glossary, Certificate } from "./learning";
+import { Project } from "./projects";
+import {
+  Syllabus,
+  Course,
+  Lesson,
+  Progress,
+  Glossary,
+  Certificate,
+} from "./learning";
 import { Lab } from "./lab";
 
 const nav = [
@@ -71,7 +79,7 @@ function Cards({ ctx, courses }) {
       {courses.map((c) => {
         const items = ctx.by(c.id),
           n = items.filter((l) => ctx.done.has(l.id)).length,
-          free = items.every((l) => l.free);
+          free = items.filter((l) => l.free).length;
         return (
           <article className="card" key={c.id}>
             <a href={"#course/" + c.id}>
@@ -87,7 +95,11 @@ function Cards({ ctx, courses }) {
                   {items.length} хичээл
                   <i /> <Layers />
                   {levels[levelOf(c.id)].title}{" "}
-                  {!free && <strong className="pro">PRO</strong>}
+                  {free ? (
+                    <small>{free} үнэгүй</small>
+                  ) : (
+                    <strong className="pro">PRO</strong>
+                  )}
                 </div>
                 <div className="inline percent">
                   <Bar done={n} total={items.length} />
@@ -219,7 +231,7 @@ function Dashboard({ ctx }) {
             <h2>{current.title}</h2>
             <p>
               {current.id === "1-0"
-                ? "Бороо багштай хамт AI хэрхэн ажилладгийг энгийн жишээгээр ойлгож авъя."
+                ? "Rainy багштай хамт AI хэрхэн ажилладгийг энгийн жишээгээр ойлгож авъя."
                 : ctx.courses[current.course].description}
             </p>
             <button
@@ -292,7 +304,12 @@ function Finder({ ctx, close }) {
 function Shell({ ctx, modal, show, refresh }) {
   const [dark, theme] = useState(load("dark", false)),
     [open, toggle] = useState(false);
-  const active = ["lesson", "course"].includes(ctx.page) ? "courses" : ctx.page;
+  const studying =
+    ctx.page === "lesson" &&
+    ctx.lessons.find((l) => l.id === ctx.path.split("/")[1] && l.body);
+  const active = ["lesson", "course", "project"].includes(ctx.page)
+    ? "courses"
+    : ctx.page;
   const label =
     [...nav, ...more].find((x) => x[0] === active)?.[1] || "Нүүр хуудас";
   useEffect(() => {
@@ -333,6 +350,8 @@ function Shell({ ctx, modal, show, refresh }) {
         );
       case "course":
         return <Course ctx={ctx} id={+id} />;
+      case "project":
+        return <Project ctx={ctx} id={+id} />;
       case "lesson":
         return <Lesson ctx={ctx} id={id} />;
       case "lab":
@@ -373,54 +392,66 @@ function Shell({ ctx, modal, show, refresh }) {
             Rainy<span>AI ACADEMY</span>
           </div>
         </a>
-        <nav>
-          {(ctx.user?.admin ? [...nav, more[2]] : nav).map(
-            ([p, title, Icon], i) => (
-              <React.Fragment key={p}>
-                {(i === 0 || i === 4) && (
-                  <small>{i ? "МИНИЙ ХЭСЭГ" : "СУРАЛЦАХ"}</small>
-                )}
-                <a
-                  href={"#" + p}
-                  onClick={() => toggle(false)}
-                  className={active === p ? "active" : ""}
-                >
-                  <Icon />
-                  {title}
-                  {p === "progress" && ctx.reviews.length > 0 && (
-                    <span className="count">{ctx.reviews.length}</span>
-                  )}
-                </a>
-              </React.Fragment>
-            ),
-          )}
-        </nav>
-        <div className="bottom">
-          <a href="#plans" className="upgrade" onClick={() => toggle(false)}>
-            <div className="inline">
-              <Crown />
-              Rainy Pro
+        {studying ? (
+          <Syllabus ctx={ctx} lesson={studying} close={() => toggle(false)} />
+        ) : (
+          <>
+            <nav>
+              {(ctx.user?.admin ? [...nav, more[2]] : nav).map(
+                ([p, title, Icon], i) => (
+                  <React.Fragment key={p}>
+                    {(i === 0 || i === 4) && (
+                      <small>{i ? "МИНИЙ ХЭСЭГ" : "СУРАЛЦАХ"}</small>
+                    )}
+                    <a
+                      href={"#" + p}
+                      onClick={() => toggle(false)}
+                      className={active === p ? "active" : ""}
+                    >
+                      <Icon />
+                      {title}
+                      {p === "progress" && ctx.reviews.length > 0 && (
+                        <span className="count">{ctx.reviews.length}</span>
+                      )}
+                    </a>
+                  </React.Fragment>
+                ),
+              )}
+            </nav>
+            <div className="bottom">
+              <a
+                href="#plans"
+                className="upgrade"
+                onClick={() => toggle(false)}
+              >
+                <div className="inline">
+                  <Crown />
+                  Rainy Pro
+                </div>
+                <p>
+                  {ctx.pro
+                    ? "Таны эрх идэвхтэй"
+                    : "Бүх хичээлийн эрхээ нээгээрэй."}
+                </p>
+                <b>
+                  Багц үзэх <ArrowRight />
+                </b>
+              </a>
+              <button
+                className="help"
+                onClick={() => {
+                  toggle(false);
+                  show("help");
+                }}
+              >
+                <CircleHelp />
+                Тусламж
+              </button>
             </div>
-            <p>
-              {ctx.pro ? "Таны эрх идэвхтэй" : "Бүх хичээлийн эрхээ нээгээрэй."}
-            </p>
-            <b>
-              Багц үзэх <ArrowRight />
-            </b>
-          </a>
-          <button
-            className="help"
-            onClick={() => {
-              toggle(false);
-              show("help");
-            }}
-          >
-            <CircleHelp />
-            Тусламж
-          </button>
-        </div>
+          </>
+        )}
       </aside>
-      <div className="workspace">
+      <div className={"workspace" + (studying ? " studyMode" : "")}>
         <header>
           <div className="between">
             <button
@@ -486,7 +517,7 @@ function Shell({ ctx, modal, show, refresh }) {
         <Modal title="Тусламж ба нууцлал" close={close}>
           <Avatar />
           <p>
-            Бороо бол урьдчилан бэлдсэн дүрмээр тайлбарлаж, алдааг засдаг
+            Rainy бол урьдчилан бэлдсэн дүрмээр тайлбарлаж, алдааг засдаг
             дижитал багш. Бодит зураг, видео үүсгэх үйлчилгээ ороогүй.
           </p>
           <p>
@@ -494,11 +525,12 @@ function Shell({ ctx, modal, show, refresh }) {
             суралцсан бол нэвтэрсний дараа “Миний бүртгэл” хэсэгт ахицаа нэмнэ.
           </p>
           <p>
-            Зочны ахиц, хадгалсан хичээл, тохиргоо энэ төхөөрөмжид үлдэнэ.
-            Бүртгэлтэй суралцагчийн нэр, өгсөн имэйл хаяг, нууц үгийн хэш, ахиц,
-            төлбөр, сертификатын бүртгэл серверт хадгалагдана. Төлбөр хийхэд
-            дотоод дугаар, дүнг QPay руу илгээнэ. Нууц үг, сэргээх кодоо бусдад
-            бүү өг.
+            Зочны ахиц, хадгалсан хичээл, тэмдэглэл, бие даах төслийн ноорог энэ
+            хөтөч дээр үлдэнэ. Төгсөлтийн төслийг илгээвэл серверт хадгалж, багш
+            үнэлнэ. Бүртгэлтэй суралцагчийн нэр, өгсөн имэйл хаяг, нууц үгийн
+            хэш, ахиц, төлбөр, сертификатын бүртгэл серверт хадгалагдана. Төлбөр
+            хийхэд дотоод дугаар, дүнг QPay руу илгээнэ. Нууц үг, сэргээх кодоо
+            бусдад бүү өг.
           </p>
           <p>
             Бүртгэл устгуулах, төлбөрийн асуудал шийдвэрлүүлэх болон санал
@@ -531,6 +563,7 @@ function App() {
               id: l.id,
               term: l.term,
               title: l.title,
+              section: l.section,
               course: l.course,
               free: false,
             },
@@ -605,8 +638,14 @@ function App() {
     },
     complete: async (attempt) => {
       if (data.user) {
-        await api("attempt", attempt);
-        await refresh();
+        const result = await api("attempt", attempt);
+        if (result.pro !== data.pro) await refresh();
+        else
+          state((d) =>
+            d?.user?.id === data.user.id
+              ? { ...d, progress: result.progress, certs: result.certs }
+              : d,
+          );
         return;
       }
       const lesson = attempt.id,

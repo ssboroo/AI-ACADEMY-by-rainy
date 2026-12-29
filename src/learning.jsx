@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { ProjectLink, Notes } from "./projects";
+import { Scene } from "./lab";
+import React, { useEffect, useState, useRef } from "react";
 import {
   go,
   load,
@@ -36,6 +38,79 @@ function Back({ to, label }) {
     </button>
   );
 }
+function sections(items) {
+  const groups = [];
+  for (const l of items) {
+    const title =
+      l.section ||
+      (/^[0-9]+-[0-9]+$/.test(l.id) ? "Үндсэн ойлголт" : "Нэмэлт хичээл");
+    if (groups.at(-1)?.title !== title)
+      groups.push({ title, items: [], offset: items.indexOf(l) });
+    groups.at(-1).items.push(l);
+  }
+  return groups;
+}
+export function Syllabus({ ctx, lesson, close }) {
+  const items = ctx.by(lesson.course),
+    n = items.filter((l) => ctx.done.has(l.id)).length;
+  const list = useRef(null);
+  useEffect(() => {
+    const current = list.current?.querySelector('[aria-current="page"]');
+    if (current)
+      list.current.scrollTop =
+        current.offsetTop - list.current.clientHeight / 3;
+  }, [lesson.id]);
+  return (
+    <div className="syllabus stack tight">
+      <a
+        href={"#course/" + lesson.course}
+        onClick={close}
+        className="inline link"
+      >
+        <ArrowLeft size={17} />
+        Сургалт руу буцах
+      </a>
+      <h3>{ctx.courses[lesson.course].title}</h3>
+      <div className="between">
+        <small>
+          {n} / {items.length} хичээл
+        </small>
+        <b>{Math.round((n / items.length) * 100)}%</b>
+      </div>
+      <Bar done={n} total={items.length} />
+      <div ref={list} className="syllabusList">
+        {sections(items).map((g) => (
+          <div key={g.offset}>
+            <small>{g.title}</small>
+            {g.items.map((x, i) => (
+              <a
+                key={x.id}
+                href={"#lesson/" + x.id}
+                onClick={close}
+                aria-current={x.id === lesson.id ? "page" : undefined}
+              >
+                <span className={ctx.done.has(x.id) ? "complete" : ""}>
+                  {ctx.done.has(x.id) ? (
+                    <Check size={15} />
+                  ) : !x.body ? (
+                    <LockKeyhole size={14} />
+                  ) : (
+                    String(g.offset + i + 1).padStart(2, "0")
+                  )}
+                </span>
+                {x.title}
+              </a>
+            ))}
+          </div>
+        ))}
+      </div>
+      <a href={"#project/" + lesson.course} onClick={close} className="soft">
+        <Trophy size={17} />
+        Бие даах төсөл
+      </a>
+    </div>
+  );
+}
 export function Course({ ctx, id }) {
   const course = ctx.courses[id];
   if (!course) return <Empty>Сургалт олдсонгүй.</Empty>;
@@ -61,7 +136,22 @@ export function Course({ ctx, id }) {
         </div>
       </div>
       <h2>Хичээлүүд</h2>
-      <Rows items={items} ctx={ctx} />
+      <div className="list modules">
+        {sections(items).map((g) => (
+          <details key={g.offset} open={g.items.includes(next)}>
+            <summary>
+              {g.title}{" "}
+              <small>
+                {" "}
+                · {g.items.filter((l) => ctx.done.has(l.id)).length} /{" "}
+                {g.items.length}
+              </small>
+            </summary>
+            <Rows items={g.items} offset={g.offset} ctx={ctx} />
+          </details>
+        ))}
+      </div>
+      <ProjectLink id={id} />
     </div>
   );
 }
@@ -70,7 +160,7 @@ export function Teacher({ children }) {
     <div className="teacher">
       <Avatar />
       <div>
-        <b>Бороо багш</b>
+        <b>Rainy багш</b>
         <div aria-live="polite">{children}</div>
       </div>
     </div>
@@ -95,7 +185,8 @@ export function Lesson({ ctx, id }) {
           <LockKeyhole size={36} />
           <h1>{l.title}</h1>
           <p>
-            Энэ хичээл Pro багцад багтсан. Эхний 20 хичээлд үнэгүй хамрагдаарай.
+            Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 22 хичээлд
+            үнэгүй хамрагдаарай.
           </p>
           <button className="primary" onClick={() => go("plans")}>
             Багц үзэх <ArrowRight />
@@ -128,12 +219,21 @@ function Study({ ctx, l }) {
     next =
       group.slice(pos + 1).find((x) => !ctx.done.has(x.id)) ||
       group.find((x) => x.id !== l.id && !ctx.done.has(x.id));
-  const lab = [3, 4, 5].includes(l.course);
+  const lab = [3, 4, 5, 12, 13, 14, 15].includes(l.course);
+  const camera =
+    l.course === 4 &&
+    (["4-3", "4-4"].includes(l.id) ||
+      ["Камерын байрлал", "Гэрэлтүүлгийн бүтэц"].includes(l.section));
+  const light = l.id === "4-4" || l.section === "Гэрэлтүүлгийн бүтэц";
+  const noteKey = "note/" + (ctx.user?.id || 0) + "/" + l.id;
+  const [example, showExample] = useState(false);
   useEffect(() => {
     save("last" + (ctx.user?.id || 0), l.id);
   }, []);
   function advance(n) {
+    if (n <= 1) pick([]);
     setStage(n);
+    showExample(false);
     setTip("");
     setBad("");
     window.scrollTo(0, 0);
@@ -176,61 +276,105 @@ function Study({ ctx, l }) {
     }
   }
   return (
-    <div className="study stack">
-      <div className="between">
-        <Back to={"course/" + l.course} label={ctx.courses[l.course].title} />
-        <SaveBtn ctx={ctx} id={l.id} />
-      </div>
-      <div className="between">
+    <div className="study lessonGrid">
+      <div className="lessonHeading stack">
+        <div className="between">
+          <Back to={"course/" + l.course} label={ctx.courses[l.course].title} />
+          <SaveBtn ctx={ctx} id={l.id} />
+        </div>
         <small>
           Хичээл {pos + 1} / {group.length} · {l.term}
         </small>
-        <small>{["Ойлгох", "Дадлага", "Шалгах", "Дууссан"][stage]}</small>
-      </div>
-      <Bar done={stage} total={3} />
-      <section className="panel stack">
         <h1>{l.title}</h1>
-        <Teacher>
-          {tip ||
-            [
-              l.body,
-              "Доорх үйлдлүүдийг хийх дарааллаар нь нэг нэгээр сонгоорой.",
-              "Одоо сурсан зүйлээ ашиглаад зөв хариултыг сонгоорой.",
-              errors
-                ? "Сайн ажиллалаа! Алдсан зүйлээ бататгахын тулд 15 минутын дараа давтаарай."
-                : "Сайн байна! Та бүх алхмыг зөв гүйцэтгэлээ.",
-            ][stage]}
-        </Teacher>
+        <div className="phases" aria-label="Хичээлийн үе шат">
+          {["Ойлгох", "Турших", "Шалгах"].map((s, i) => (
+            <button
+              key={s}
+              disabled={i >= stage || busy}
+              aria-current={i === stage ? "step" : undefined}
+              onClick={() => advance(i)}
+            >
+              <span>{i < stage ? <Check size={15} /> : i + 1}</span>
+              {s}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="coach panel stack tight">
+        <img src="/rainy.webp" alt="" width="780" height="520" />
+        <div className="coachBody stack tight">
+          <h3>Rainy багш</h3>
+          <div className="advice" aria-live="polite">
+            {tip ||
+              [
+                camera
+                  ? light
+                    ? "Гэрлийн чиглэлийг өөрчлөхөд гэрийн сүүдэр хаашаа шилжиж байгааг ажиглаарай."
+                    : "Камерын нэг тохиргоог өөрчлөөд, өмнөх харагдацтай нь харьцуулаарай."
+                  : l.context ||
+                    "Тайлбарыг уншаад өөрийн үгээр хэлж үзээрэй. Эргэлзвэл жишээг нээж, дараа нь бие даан туршаарай.",
+                "Үйлдлүүдийг хийх дарааллаар нь нэг нэгээр сонгоорой.",
+                "Сурсан зүйлээ ашиглаад зөв хариултыг сонгоорой.",
+                errors
+                  ? "Сайн ажиллалаа! Алдсан зүйлээ бататгахын тулд 15 минутын дараа давтаарай."
+                  : "Сайн байна! Та бүх алхмыг зөв гүйцэтгэлээ.",
+              ][stage]}
+          </div>
+          {stage === 0 && (
+            <button
+              className="soft"
+              aria-expanded={example}
+              onClick={() => showExample(!example)}
+            >
+              <Lightbulb />
+              {example ? "Жишээг хаах" : "Жишээ үзэх"}
+            </button>
+          )}
+          {stage !== 0 && (
+            <button className="soft" disabled={busy} onClick={() => advance(0)}>
+              <RotateCcw />
+              Дахин унших
+            </button>
+          )}
+          <Notes key={noteKey} name={noteKey} />
+        </div>
+      </div>
+      <section className="lessonContent panel stack">
         {stage === 0 && (
           <>
-            <div className="inline">
-              <button
-                className="soft"
-                onClick={() => setTip(l.example || l.hint)}
-              >
-                <Lightbulb />
-                Жишээ үзэх
-              </button>
-              <button className="soft" onClick={() => setTip("")}>
-                <RotateCcw />
-                Дахин унших
-              </button>
+            <p className="instruction">{l.body}</p>
+            {example && (
+              <div className="example">
+                <small>Жишээ</small>
+                <p>{l.example || l.hint}</p>
+              </div>
+            )}
+            {camera && <Scene embedded={l.id} light={light} />}
+            <div className="workflow">
+              <h3>{l.section ? "Ажлын дараалал" : "Хэрхэн хийх вэ?"}</h3>
+              <ol>
+                {l.steps.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ol>
             </div>
-            <div className="example">
-              <small>Хэрхэн хийх вэ?</small>
-              <h3>{l.steps.join(" → ")}</h3>
-              <p>Дарааллыг тогтоогоод өөрөө туршаарай.</p>
-            </div>
-            {l.task && <Practice l={l} />}
+            {l.task && (
+              <Practice
+                l={l}
+                title={l.transfer ? "Шинэ нөхцөлд турших" : undefined}
+              />
+            )}
             {lab && (
               <button
                 className="link"
                 onClick={() =>
                   go(
                     "lab/" +
-                      (l.course === 3
+                      ([3, 12, 13].includes(l.course)
                         ? "prompt"
-                        : l.course === 5 && ![4, 5, 6].includes(pos)
+                        : [5, 15].includes(l.course) &&
+                            ![4, 5, 6].includes(pos) &&
+                            l.section !== "Камерын зам"
                           ? "sim"
                           : "scene") +
                       "/" +
@@ -281,6 +425,7 @@ function Study({ ctx, l }) {
         )}
         {stage === 2 && (
           <>
+            {l.context && <div className="example">{l.context}</div>}
             <h2>{l.question}</h2>
             {choices.map((s, i) => (
               <button
@@ -303,6 +448,7 @@ function Study({ ctx, l }) {
               Хичээл дууслаа
             </h2>
             <p>{l.hint}</p>
+            {!next && <ProjectLink id={l.course} />}
             {!ctx.user && (
               <p>
                 Ахиц энэ төхөөрөмж дээр хадгалагдлаа. Сертификат авахын тулд
@@ -365,6 +511,16 @@ export function Progress({ ctx }) {
           {ctx.courses[c.course].title} · Сертификат
         </button>
       ))}
+      {ctx.user && (
+        <a className="panel projectLink" href="#account">
+          <GraduationCap />
+          <div>
+            <small>Багшийн үнэлгээ · 5 шалгуур</small>
+            <h3>Төгсөлтийн төсөл ба батламж</h3>
+          </div>
+          <ArrowRight />
+        </a>
+      )}
       <h2>Давтлага</h2>
       {ctx.reviews.length ? (
         <Rows items={ctx.reviews} ctx={ctx} />
@@ -474,12 +630,12 @@ export function Certificate({ code }) {
     )
   );
 }
-function Practice({ l }) {
+function Practice({ l, title = "Бие дааж туршаарай" }) {
   const [draft, set] = useState(""),
     [shown, reveal] = useState(false);
   return (
     <section className="stack tight practice">
-      <h3>Бие дааж туршаарай</h3>
+      <h3>{title}</h3>
       <label>
         {l.task}
         <textarea

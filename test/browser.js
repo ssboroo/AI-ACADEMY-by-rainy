@@ -50,7 +50,7 @@ try {
   await has("Хичээл дууслаа");
   await p.reload();
   await visit("home");
-  await has("1/100");
+  await has("1/748");
   await visit("home");
   await p.locator(".card .save").first().click();
   await visit("saved");
@@ -67,6 +67,7 @@ try {
   await p.locator("dialog form").evaluate((el) => el.requestSubmit());
   await click("Хадгаллаа");
   await visit("account");
+  await has("Төгсөлтийн төсөл");
   await click("Зочны ахиц нэмэх");
   await has("Ахиц нэмэгдлээ.");
   await visit("home");
@@ -86,6 +87,60 @@ try {
   await click("Лабораторид турших");
   await p.locator("select").first().selectOption("2");
   await p.waitForSelector("[lang=en]");
+  await visit("course/21");
+  await p.locator(".projectLink").click();
+  await p.waitForSelector(".project textarea");
+  await visit("lesson/12-4");
+  await p.waitForSelector(".study");
+  await has(lessons.find((l) => l.id === "12-4").title);
+  await click("Дасгал хийх");
+  const applied = lessons.find((l) => l.id === "12-4");
+  for (const step of applied.steps)
+    await p.locator(".choice").filter({ hasText: step }).click();
+  await click("Өөрийгөө шалгах");
+  await has(applied.context);
+  await p.locator(".choice").filter({ hasText: applied.correct }).click();
+  await has("Хичээл дууслаа");
+  await visit("lesson/4-32");
+  await p.waitForSelector(".study canvas");
+  await p.waitForFunction(() => document.querySelector("canvas")?.width > 300);
+  await p.locator(".sceneControls input").nth(2).focus();
+  await p.keyboard.press("Home");
+  await p.keyboard.press("ArrowRight");
+  await p
+    .locator(".sceneControls input")
+    .nth(2)
+    .evaluate((i) => {
+      i.valueAsNumber = 60;
+      i.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  await p.waitForSelector(".goalDone");
+  await p.locator(".notes summary").click();
+  await p.fill(".notes textarea", "Дээвэр илүү харагдана");
+  await p.reload();
+  await p.locator(".notes summary").click();
+  assert.equal(
+    await p.locator(".notes textarea").inputValue(),
+    "Дээвэр илүү харагдана",
+  );
+  await visit("course/10");
+  await p.locator(".modules summary").last().click();
+  await p.locator(".modules details").last().locator(".rowbtn").last().click();
+  await has(lessons.find((l) => l.id === "10-50").title);
+  await visit("course/10");
+  await p.locator(".projectLink").click();
+  await p.fill(".project textarea", "Номын сангийн жишээ");
+  await p.locator(".criterion input").first().check();
+  await p.reload();
+  await p.waitForSelector(".project textarea");
+  assert.equal(
+    await p.locator(".project textarea").inputValue(),
+    "Номын сангийн жишээ",
+  );
+  assert.equal(await p.locator(".criterion input:checked").count(), 1);
+  const download = p.waitForEvent("download");
+  await click("Төслөө татах");
+  assert.equal((await download).suggestedFilename(), "Rainy-project-11.txt");
   await visit("lab/sim");
   for (const title of ["Upload", "Prompt", "Generate", "Download"])
     await click(title);
@@ -110,6 +165,11 @@ try {
       "courses",
       "course/1",
       "lesson/1-0",
+      "lesson/4-32",
+      "project/4",
+      "course/15",
+      "lesson/17-20",
+      "project/21",
       "plans",
       "lab/prompt",
       "progress",
@@ -130,7 +190,7 @@ try {
   }
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, 36 responsive checks",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 56 responsive checks",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

@@ -53,7 +53,9 @@ export async function api(path, body) {
         403: "Энэ үйлдлийг хийх эрхгүй байна.",
         404: "Мэдээлэл олдсонгүй.",
         409: "Мэдээлэл давхардсан эсвэл өөрчлөгдсөн байна.",
-        422: "Хичээл шинэчлэгдсэн байна. Дахин нээнэ үү.",
+        422: path.startsWith("graduation/")
+          ? "Хэсэг бүрийн бичвэр, шалгуур болон тэмдэгтийн тоог нягтална уу."
+          : "Хичээл шинэчлэгдсэн байна. Дахин нээнэ үү.",
         429: "Хэт олон хүсэлт ирлээ. Түр хүлээгээрэй.",
       }[r.status] || "Үйлдэл амжилтгүй. Дахин оролдоно уу.",
     );
@@ -88,7 +90,7 @@ export function Modal({ title, close, children }) {
   );
 }
 export function Avatar() {
-  return <div className="avatar" role="img" aria-label="Бороо багш" />;
+  return <div className="avatar" role="img" aria-label="Rainy багш" />;
 }
 export function Bar({ done, total }) {
   return (
@@ -134,7 +136,7 @@ export function SaveBtn({ ctx, id }) {
     </button>
   );
 }
-export function Rows({ ctx, items }) {
+export function Rows({ ctx, items, offset = 0 }) {
   return items.length ? (
     <div className="list">
       {items.map((l, i) => (
@@ -144,7 +146,7 @@ export function Rows({ ctx, items }) {
               {ctx.done.has(l.id) ? (
                 <Check />
               ) : l.body ? (
-                String(i + 1).padStart(2, "0")
+                String(offset + i + 1).padStart(2, "0")
               ) : (
                 <LockKeyhole size={16} />
               )}

@@ -11,3 +11,6 @@ coverage/
 generated_images/
 test-results/
 playwright-report/
+
+*.pem
+*.key

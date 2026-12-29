@@ -1,3 +1,4 @@
+import { Graduation } from "./Graduation";
 import React, { useState } from "react";
 import { Modal, api, go, price, date, load, save } from "./common";
 import { ShieldCheck, ArrowRight, Crown, Check, LogOut } from "lucide-react";
@@ -94,7 +95,7 @@ export function Sign({ ctx, close }) {
                     maxLength={40}
                     pattern="[a-zA-Zа-яА-ЯёЁөӨүҮ0-9 ._]{1,40}"
                     required
-                    placeholder="Бороо"
+                    placeholder="Болор"
                   />
                 </label>
               )}
@@ -192,9 +193,9 @@ export function Plans({ ctx }) {
     <div className="stack">
       <h1>Сургалтын эрх</h1>
       <p>
-        Эхний 20 хичээл, лаборатори үнэгүй. Pro багцаар бүх чиглэл, дасгал,
-        давтлага, сургалтын сертификат нээгдэнэ. Нэг удаа төлнө. Автоматаар
-        сунгахгүй. Гаднын AI үйлчилгээний төлбөр ороогүй.
+        Суурь, анхан түвшний 22 хичээл, лаборатори үнэгүй. Pro багцаар бүх
+        чиглэл, дасгал, давтлага, сургалтын сертификат нээгдэнэ. Нэг удаа төлнө.
+        Автоматаар сунгахгүй. Гаднын AI үйлчилгээний төлбөр ороогүй.
       </p>
       {ctx.pro && (
         <div className="example">
@@ -377,6 +378,7 @@ export function Account({ ctx }) {
         </button>
         <p role="status">{msg}</p>
       </div>
+      <Graduation key={ctx.user.id + "-" + ctx.done.size} user={ctx.user} />
     </div>
   );
 }

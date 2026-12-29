@@ -1371,3 +1371,382 @@ code {
 .stack p {
   overflow-wrap: anywhere;
 }
+/* Lesson navigation and guided practice */
+.modules summary {
+  line-height: 1.6;
+}
+.modules details[open] summary {
+  margin-bottom: 14px;
+}
+.modules .list {
+  border-radius: 14px;
+}
+.projectLink {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+}
+.projectLink > svg {
+  color: var(--strong);
+}
+.projectLink > svg:last-child {
+  margin-left: auto;
+}
+.projectLink:hover {
+  border-color: var(--accent);
+}
+.criterion {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.criterion input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.project textarea {
+  line-height: 1.65;
+  font-weight: 450;
+}
+.syllabus {
+  flex: 1;
+  min-height: 420px;
+  gap: 14px;
+}
+.syllabus .link {
+  font-weight: 560;
+  gap: 7px;
+}
+.syllabus h3 {
+  font-size: 17px;
+}
+.syllabus b,
+.syllabusList a[aria-current] {
+  color: var(--strong);
+}
+.syllabus > .soft {
+  align-self: stretch;
+  padding-inline: 6px;
+}
+.syllabusList {
+  overflow: auto;
+  flex: 1;
+  scrollbar-width: thin;
+  position: relative;
+  border-block: 1px solid var(--line);
+  padding: 4px 0 10px;
+  overscroll-behavior: contain;
+}
+.syllabusList a {
+  font-size: 13px;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 8px;
+  border-radius: 11px;
+  overflow-wrap: anywhere;
+  font-weight: 530;
+}
+.syllabusList a:hover {
+  background: var(--sub);
+}
+.syllabusList small {
+  display: block;
+  padding: 16px 6px 7px;
+  font-weight: 650;
+  font-size: 12px;
+}
+.syllabusList a span,
+.phases span {
+  width: 26px;
+  height: 26px;
+  background: var(--sub);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+  flex: none;
+}
+.syllabusList svg,
+.phases svg {
+  width: 15px;
+  height: 15px;
+}
+.syllabusList a[aria-current] {
+  background: var(--tint);
+  font-weight: 690;
+}
+.phases button:enabled span,
+.syllabusList a span.complete {
+  color: #11754a;
+  background: #def6e9;
+}
+.syllabusList a[aria-current] span,
+.phases [aria-current] span {
+  background: var(--accent);
+  color: #161313;
+}
+.studyMode {
+  --max: 1230px;
+}
+.studyMode main {
+  padding-top: 23px;
+}
+.lessonGrid {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(235px, 21vw, 300px);
+  gap: 20px clamp(18px, 2vw, 30px);
+  align-items: start;
+}
+.lessonHeading {
+  gap: 10px;
+}
+.lessonHeading small {
+  color: var(--strong);
+  font-weight: 650;
+}
+.phases {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 7px;
+}
+.phases button {
+  opacity: 1;
+  color: var(--muted);
+  padding: 8px 0 13px;
+  border-bottom: 3px solid var(--line);
+  font-size: 14px;
+}
+.phases button[aria-current] {
+  color: var(--strong);
+  border-color: var(--accent);
+}
+.phases button:enabled {
+  border-color: #37b581;
+}
+.lessonContent {
+  grid-column: 1;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 30px);
+}
+.instruction,
+.project p {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.coach {
+  padding: 0;
+  overflow: hidden;
+  position: sticky;
+  top: 16px;
+  grid-column: 2;
+  grid-row: 1/3;
+  margin-top: 10px;
+  gap: 0;
+}
+.coach img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+}
+.coachBody {
+  padding: 19px;
+  line-height: 1.65;
+  font-size: 14px;
+  gap: 15px;
+}
+.coachBody > .soft {
+  width: 100%;
+  padding-inline: 3px;
+  background: var(--tint);
+  color: var(--strong);
+  border: none;
+}
+.coachBody > .soft:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.advice {
+  overflow-wrap: anywhere;
+}
+.notes {
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.notes summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.notes summary::after {
+  content: "+";
+  margin-left: auto;
+}
+.notes[open] summary::after {
+  content: "−";
+}
+.notes textarea {
+  margin-top: 10px;
+}
+.notes:hover {
+  background: transparent;
+}
+.study .scene {
+  grid-template-columns: minmax(0, 1fr);
+}
+.study .scene canvas {
+  height: clamp(220px, 22vw, 330px);
+  min-width: 0;
+}
+.study .sceneControls {
+  gap: 12px;
+}
+.study .sceneControls label {
+  font-size: 13px;
+}
+.goalDone {
+  background: #def6e9;
+  color: #11754a;
+  padding: 8px;
+  border-radius: 8px;
+}
+.workflow {
+  padding: 18px 20px;
+  border-radius: 15px;
+  background: var(--sub);
+}
+.workflow h3 {
+  font-size: 16px;
+}
+.workflow ol {
+  padding-left: 21px;
+  margin: 10px 0 0;
+  line-height: 1.8;
+}
+.workflow li::marker {
+  color: var(--strong);
+  font-weight: 650;
+}
+@media (min-width: 981px) {
+  .studyMode {
+    --space: clamp(22px, 2.6vw, 54px);
+  }
+}
+@media (max-width: 1100px) {
+  .study .sceneControls {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 820px) {
+  .lessonGrid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+  .coach {
+    position: relative;
+    top: auto;
+    margin: 0;
+  }
+  .coach img {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .coachBody {
+    padding: 14px;
+    gap: 10px;
+  }
+  .coachBody h3 {
+    padding: 7px 0 7px 52px;
+    font-size: 17px;
+  }
+  .coachBody > .soft {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 7px;
+  }
+  .notes {
+    padding-top: 9px;
+  }
+  .phases button {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .lessonHeading {
+    gap: 7px;
+  }
+  .studyMode main {
+    padding-top: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .phases button {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .phases span {
+    width: 21px;
+    height: 21px;
+  }
+  .modules details {
+    padding: 13px;
+  }
+  .modules .rowbtn {
+    padding: 12px 7px;
+  }
+  .modules .end {
+    display: none;
+  }
+}
+.stack > .bar {
+  flex: none;
+}
+.syllabusList {
+  scroll-padding-block: 8px;
+}
+
+.graduation details {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  line-height: 1.6;
+}
+.graduation details[open] {
+  background: var(--sub);
+}
+.graduation label {
+  line-height: 1.6;
+}
+.graduation label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+}
+.graduation label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.graduation a {
+  color: var(--strong);
+  text-decoration: underline;
+}
+.graduation textarea {
+  font-weight: 450;
+  line-height: 1.6;
+}

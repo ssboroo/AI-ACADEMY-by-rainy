@@ -24,7 +24,14 @@ export const levels = [
     first: 8,
   },
 ];
-export const levelOf = (id) => (id === 0 ? 0 : id < 3 ? 1 : id < 8 ? 2 : 3);
+export const levelOf = (id) =>
+  id === 0
+    ? 0
+    : id < 3
+      ? 1
+      : id < 8 || [12, 13, 14, 15, 19].includes(id)
+        ? 2
+        : 3;
 export function LevelPicker({ ctx }) {
   const [open, set] = useState(false),
     [busy, wait] = useState(false),

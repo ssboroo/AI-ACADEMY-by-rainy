@@ -1,3 +1,4 @@
+import { graduation } from "./graduation.js";
 import { googleClient, googleRoutes, gmail, displayName } from "./google.js";
 import express from "express";
 import helmet from "helmet";
@@ -60,7 +61,11 @@ export function academy(
       ].map((l) => [l.id, l]),
     ).values(),
   ];
-  if (seed.length !== 100 || !seed.every(validLesson))
+  if (
+    seed.length !== 748 ||
+    new Set(seed.map((l) => l.id)).size !== seed.length ||
+    !seed.every(validLesson)
+  )
     throw Error("Incomplete catalog");
   const app = express();
   const auth = (req, res, next) => (req.user ? next() : res.sendStatus(401));
@@ -227,6 +232,7 @@ export function academy(
           : {
               id: l.id,
               title: l.title,
+              section: l.section,
               term: l.term,
               course: l.course,
               free: false,
@@ -275,10 +281,11 @@ export function academy(
       (prev?.attempts || 0) + 1,
     );
     const rows = progress(uid);
+    const completed = new Set(rows.map((p) => p.lesson));
     if (
       all()
         .filter((x) => x.course === l.course)
-        .every((x) => rows.some((p) => p.lesson === x.id))
+        .every((x) => completed.has(x.id))
     ) {
       db.prepare("INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)").run(
         key().slice(0, 20),
@@ -287,7 +294,12 @@ export function academy(
         now,
       );
     }
-    res.json({ due });
+    res.json({
+      due,
+      progress: rows,
+      certs: db.prepare("SELECT * FROM certificates WHERE uid=?").all(uid),
+      pro: pro(req.user),
+    });
   });
   app.get("/api/certificate/:code", (req, res) => {
     const r = db
@@ -340,6 +352,10 @@ export function academy(
       steps,
       free,
       revision: revision + 1,
+      section: existing?.section,
+      context: existing?.context,
+      transfer: existing?.transfer,
+      unitPart: existing?.unitPart,
     };
     db.prepare("INSERT OR REPLACE INTO edits VALUES(?,?,?)").run(
       lesson.id,
@@ -349,6 +365,7 @@ export function academy(
     res.json(lesson);
   });
 
+  graduation(app, db, env, origin, auth, admin, seed);
   payments(app, db, provider, auth, limit(12));
   app.use("/api", (_, res) => res.sendStatus(404));
   app.use(
