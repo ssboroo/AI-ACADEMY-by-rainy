@@ -1,0 +1,30 @@
+import { courses } from "./content.js";
+const valid = (s, min = 1, max = 200) =>
+  typeof s === "string" && s.trim().length >= min && s.length <= max;
+export function validLesson(l) {
+  if (!l || typeof l !== "object") return false;
+  const {
+    course,
+    title,
+    term,
+    body,
+    question,
+    correct,
+    wrong,
+    hint,
+    steps,
+    free,
+  } = l;
+  return (
+    Number.isInteger(course) &&
+    !!courses[course] &&
+    typeof free === "boolean" &&
+    [title, term, question, correct, wrong, hint].every((x) => valid(x)) &&
+    correct !== wrong &&
+    valid(body, 5, 2000) &&
+    Array.isArray(steps) &&
+    steps.length === 3 &&
+    steps.every((x) => valid(x)) &&
+    new Set(steps).size === 3
+  );
+}

@@ -1,0 +1,38 @@
+services:
+  academy:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN}
+      TRUST_PROXY: "1"
+      QPAY_MODE: ${QPAY_MODE:-off}
+      QPAY_USER: ${QPAY_USER:-}
+      QPAY_PASSWORD: ${QPAY_PASSWORD:-}
+      QPAY_CODE: ${QPAY_CODE:-}
+    volumes:
+      - academy:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      academy:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - config:/config
+volumes:
+  academy:
+  certificates:
+  config:

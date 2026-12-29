@@ -1,0 +1,154 @@
+import { once } from "node:events";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { academy } from "../server/index.js";
+import { lessons } from "../server/content.js";
+import { validLesson } from "../server/catalog.js";
+const user = { name: "Бороо1", password: "sample-user-secret" };
+const premium = lessons.filter((l) => !l.free);
+function setup(t, provider = null) {
+  const { app, db } = academy({ DB_PATH: ":memory:" }, provider);
+  const srv = app.listen(0, "127.0.0.1");
+  const ready = once(srv, "listening");
+  t.after(() => {
+    srv.close();
+    db.close();
+  });
+  let cookie = "";
+  async function call(
+    path,
+    body,
+    status = 200,
+    origin = "http://localhost:3000",
+  ) {
+    await ready;
+    const r = await fetch(
+      "http://127.0.0.1:" + srv.address().port + "/api/" + path,
+      {
+        headers: { origin, cookie, "content-type": "application/json" },
+        method: body ? "POST" : "GET",
+        body: JSON.stringify(body),
+      },
+    );
+    if (r.headers.get("set-cookie"))
+      cookie = r.headers.get("set-cookie").split(";")[0];
+    assert.equal(r.status, status, path);
+    return r.headers.get("content-type")?.includes("json")
+      ? r.json()
+      : r.text();
+  }
+  return { call, db };
+}
+const solution = (l) => ({
+  id: l.id,
+  answer: l.correct,
+  steps: l.steps,
+  errors: 0,
+});
+test("100 unique validated lessons, 20 free, 80 Pro", (t) => {
+  const { db } = setup(t);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 100);
+  assert.ok(lessons.every(validLesson));
+  assert.equal(premium.length, 80);
+});
+test("identity, origin checks, session termination and single-use recovery", async (t) => {
+  const { call } = setup(t);
+  await call("register", user, 403, "https://example.com");
+  const { recovery } = await call("register", user);
+  await call("register", user, 409);
+  const { user: u } = await call("state");
+  assert.equal(u.name, "бороо1");
+  assert.equal(u.secret, undefined);
+  await call("logout", {});
+  assert.equal((await call("state")).user, null);
+  await call("login", { ...user, password: "incorrect-password" }, 401);
+  await call("login", user);
+  await call("recover", { ...user, password: "new-password", recovery });
+  await call("recover", { ...user, recovery }, 401);
+  await call("login", user, 401);
+  await call("login", { ...user, password: "new-password" });
+});
+test("verified completion, repeated reviews, certificate and premium isolation", async (t) => {
+  const { call, db } = setup(t);
+
+  const guest = await call("state");
+  assert.equal(guest.lessons.filter((l) => l.body).length, 20);
+  assert.ok(!guest.lessons[20].correct);
+  await call("attempt", solution(lessons[0]), 401);
+  await call("register", user);
+  await call("attempt", solution(premium[0]), 403);
+  await call("attempt", { ...solution(lessons[0]), answer: "bad" }, 422);
+  await call("attempt", { ...solution(lessons[0]), steps: [] }, 422);
+  for (const l of lessons.slice(0, 10)) await call("attempt", solution(l));
+  await call("attempt", { ...solution(lessons[0]), errors: 2 });
+  const { certs, progress } = await call("state");
+  assert.equal(certs.length, 1);
+  assert.equal(progress.length, 10);
+  assert.equal(progress.find((p) => p.lesson === lessons[0].id).level, 0);
+  await call("logout", {});
+  assert.equal((await call("certificate/" + certs[0].code)).name, "бороо1");
+  await call("register", { ...user, name: "other" });
+  assert.equal((await call("state")).progress.length, 0);
+});
+test("admin only editing and version conflict prevention", async (t) => {
+  const { call, db } = setup(t);
+  await call("register", user);
+  await call("admin/lesson", lessons[0], 403);
+  db.exec("UPDATE users SET admin=1");
+  const updated = await call("admin/lesson", {
+    ...lessons[0],
+    title: "Шинэ гарчиг",
+  });
+  assert.equal(updated.revision, 1);
+  await call("admin/lesson", lessons[0], 409);
+  await call("admin/lesson", { ...updated, steps: ["a", "a", "b"] }, 400);
+  assert.equal((await call("state")).lessons[0].title, "Шинэ гарчиг");
+});
+test("no payment provider, no checkout", async (t) => {
+  const { call, db } = setup(t);
+
+  await call("register", user);
+  await call("orders", { plan: 1 }, 503);
+});
+test("invoice scope, forged callback, amount, currency, replay, concurrent settlement", async (t) => {
+  let payment = {
+    payment_status: "NEW",
+    payment_amount: "19900.00",
+    payment_currency: "MNT",
+    payment_id: "tx",
+  };
+  const { call, db } = setup(t, {
+    mode: "sandbox",
+    create: async (id) => ({ invoice_id: id }),
+    check: async () => ({ rows: [payment] }),
+  });
+  await call("register", user);
+  await call("orders", { plan: 99 }, 400);
+  const order = await call("orders", { plan: 1, amount: 1 });
+  assert.equal(order.amount, 19900);
+  assert.equal((await call("orders", { plan: 1 })).id, order.id);
+  const path = "orders/" + order.id + "/check";
+  await call("qpay/" + order.id, { paid: true }, 503, "");
+  for (const attrs of [
+    { payment_amount: "1" },
+    { payment_currency: "USD" },
+    { object_id: "other" },
+    { payment_status: "REFUNDED" },
+  ]) {
+    const old = payment;
+    payment = { ...payment, payment_status: "PAID", ...attrs };
+    assert.equal((await call(path, {})).paid, false);
+    payment = old;
+  }
+  assert.equal((await call("state")).pro, false);
+  payment.payment_status = "PAID";
+  await Promise.all([call("qpay/" + order.id, {}, 200, ""), call(path, {})]);
+  const state = await call("state");
+  assert.equal(state.pro, true);
+  assert.ok(Math.abs(state.user.until - Date.now() - 30 * 86400000) < 3000);
+  await call("attempt", solution(premium[0]));
+  await call("register", { ...user, name: "other" });
+  await call(path, {}, 404);
+  assert.equal((await call("state")).pro, false);
+});

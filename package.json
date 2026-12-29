@@ -1,0 +1,30 @@
+{
+  "name": "rainy-ai-academy",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "build": "vite build && node build.js",
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "e2e": "node test/browser.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "helmet": "9.0.0",
+    "lucide-react": "1.96.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3",
+    "vite": "8.4.6"
+  }
+}
