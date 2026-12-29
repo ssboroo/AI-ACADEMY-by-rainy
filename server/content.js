@@ -1,3 +1,4 @@
+import practicum from "./practicum.json" with { type: "json" };
 import { paths, exercises } from "./paths.js";
 import workshop from "./workshop.json" with { type: "json" };
 import practice from "./practice.json" with { type: "json" };
@@ -75,6 +76,6 @@ export const lessons = chapters
       };
     }),
   )
-  .concat(premium, workshop, exercises)
+  .concat(premium, workshop, exercises, practicum)
   .map((l) => ({ ...l, ...practice[l.id] }));
 

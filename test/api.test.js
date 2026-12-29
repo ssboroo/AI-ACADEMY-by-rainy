@@ -46,11 +46,11 @@ const solution = (l) => ({
   steps: l.steps,
   errors: 0,
 });
-test("326 unique validated lessons, 20 free, 306 Pro", (t) => {
+test("348 unique validated lessons, 22 free, 326 Pro", (t) => {
   const { db } = setup(t);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 326);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 348);
   assert.ok(lessons.every(validLesson));
-  assert.equal(premium.length, 306);
+  assert.equal(premium.length, 326);
 });
 test("identity, origin checks, session termination and single-use recovery", async (t) => {
   const { call } = setup(t);
@@ -73,18 +73,19 @@ test("verified completion, repeated reviews, certificate and premium isolation",
   const { call, db } = setup(t);
 
   const guest = await call("state");
-  assert.equal(guest.lessons.filter((l) => l.body).length, 20);
+  assert.equal(guest.lessons.filter((l) => l.body).length, 22);
   assert.ok(!guest.lessons[20].correct);
   await call("attempt", solution(lessons[0]), 401);
   await call("register", user);
   await call("attempt", solution(premium[0]), 403);
   await call("attempt", { ...solution(lessons[0]), answer: "bad" }, 422);
   await call("attempt", { ...solution(lessons[0]), steps: [] }, 422);
-  for (const l of lessons.slice(0, 10)) await call("attempt", solution(l));
+  for (const l of lessons.filter((l) => l.course === 0))
+    await call("attempt", solution(l));
   await call("attempt", { ...solution(lessons[0]), errors: 2 });
   const { certs, progress } = await call("state");
   assert.equal(certs.length, 1);
-  assert.equal(progress.length, 10);
+  assert.equal(progress.length, 11);
   assert.equal(progress.find((p) => p.lesson === lessons[0].id).level, 0);
   await call("logout", {});
   assert.equal((await call("certificate/" + certs[0].code)).name, "бороо1");
@@ -166,7 +167,8 @@ test("Gmail as a local identifier, independent display name and saved level", as
   assert.equal(u.level, 2);
   assert.equal(u.name, "Болор");
   assert.equal(u.verified, 0);
-  for (const l of lessons.slice(0, 10)) await call("attempt", solution(l));
+  for (const l of lessons.filter((l) => l.course === 0))
+    await call("attempt", solution(l));
   const { certs } = await call("state");
   const cert = await call("certificate/" + certs[0].code);
   assert.equal(cert.name, "Болор");
@@ -177,7 +179,7 @@ test("complete all lessons, issue exactly one certificate per course and avoid p
   await call("register", user);
   db.exec("UPDATE users SET until=9999999999999");
   for (const key of ["title", "example", "task", "solution", "question"])
-    assert.equal(new Set(lessons.map((l) => l[key])).size, 326, key);
+    assert.equal(new Set(lessons.map((l) => l[key])).size, 348, key);
   for (const l of lessons) {
     // Allow the 240 requests/minute window to reset during the full sweep.
     if (l === lessons[200])
@@ -187,12 +189,12 @@ test("complete all lessons, issue exactly one certificate per course and avoid p
     await call("attempt", solution(l));
   }
   const state = await call("state");
-  assert.equal(state.progress.length, 326);
+  assert.equal(state.progress.length, 348);
   assert.equal(state.certs.length, 22);
   db.exec("UPDATE users SET until=0");
   const expired = await call("state");
-  assert.equal(expired.lessons.filter((l) => l.example).length, 20);
-  assert.equal(expired.lessons.filter((l) => l.solution).length, 20);
+  assert.equal(expired.lessons.filter((l) => l.example).length, 22);
+  assert.equal(expired.lessons.filter((l) => l.solution).length, 22);
 });
 
 test("graduation: independent grading, resubmission, signed badge and demo delivery", async (t) => {
