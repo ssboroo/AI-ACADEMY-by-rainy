@@ -19,21 +19,27 @@ p.on("pageerror", (e) => issues.push(e.message));
 const click = (t) =>
   p.getByRole("button", { name: t, exact: true }).first().click();
 const has = (t) => p.getByText(t, { exact: true }).first().waitFor();
+// A lesson title can also appear in the dashboard and the left-hand syllabus.
+// Wait for the route that React rendered, not just the browser hash.
+const rendered = (path) =>
+  p.locator('main[data-route="' + path + '"]').waitFor();
 const visit = async (path) => {
   await p.goto(origin + "/#" + path);
-  await p.waitForSelector("main");
+  await rendered(path);
 };
 try {
   await visit("home");
   await has("AI ашиглаж сурах зам");
   assert.equal(await p.locator(".routeSteps button").count(), 5);
   await p.locator(".routeList a").first().click();
+  await rendered("lesson/0-0/path");
   await has("Анхны зурвасаа илгээх");
   assert.ok(p.url().endsWith("#lesson/0-0/path"));
   assert.equal(await p.locator(".stepRail button").count(), 7);
   await click("Дараагийн алхам");
   await has("Бүртгүүлж нэвтрэх");
   await click("Дараагийн алхам");
+  await p.locator(".studioPage ol").waitFor();
   assert.equal(await p.locator(".studioPage ol li").count(), 3);
   await click("Дараагийн алхам");
   await p.locator(".promptText").waitFor();
@@ -67,6 +73,7 @@ try {
   assert.equal((await report).suggestedFilename(), "Rainy-level-1.txt");
   await click("Түвшин сонгох");
   await p.locator(".levelChoice").first().click();
+  await has("Суурь түвшин");
   await has("Анхны зурвасаа илгээх");
   await p.reload();
   await click("Суурь түвшин");
@@ -89,6 +96,7 @@ try {
   await p.locator(".choice").filter({ hasText: l.correct }).click();
   await has("Хичээл дууслаа");
   await click("Дараагийн хичээл");
+  await rendered("lesson/1-4/path");
   await has("Нэг санаанаас хоёр эх гаргах");
   assert.ok(p.url().endsWith("#lesson/1-4/path"));
   await p.reload();
@@ -137,7 +145,8 @@ try {
   assert.equal(await p.locator(".practiceNote textarea").inputValue(), "");
   await visit("home");
   await p.locator(".routeSteps button").last().click();
-  await p.locator(".routeList a").last().click();
+  await p.locator('.routeList a[href="#lesson/21-20/path"]').click();
+  await rendered("lesson/21-20/path");
   await has("Бүтээлээ өөр хүнд хүлээлгэн өгөх");
   await visit("admin");
   await p.waitForSelector("textarea");

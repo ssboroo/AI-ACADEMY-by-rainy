@@ -513,7 +513,7 @@ function Shell({ ctx, modal, show, refresh }) {
             </div>
           </div>
         </header>
-        <main key={ctx.path}>
+        <main key={ctx.path} data-route={ctx.path}>
           {ctx.offline && (
             <div className="example">
               Офлайн горим · Үнэгүй хичээлүүдийг зочноор үзэж байна.
