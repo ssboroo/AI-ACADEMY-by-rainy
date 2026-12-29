@@ -161,7 +161,9 @@ test("Gmail as a local identifier, independent display name and saved level", as
   await call("level", { level: 0 }, 401);
   await call("register", { ...account, name: "bad..address@gmail.com" }, 400);
   await call("register", account);
-  await call("level", { level: 4 }, 400);
+  await call("level", { level: 5 }, 400);
+  await call("level", { level: 4 });
+  assert.equal((await call("state")).user.level, 4);
   await call("level", { level: 2 });
   await call("logout", {});
   await call("login", { ...account, name: "student.mn@gmail.com" });
@@ -376,4 +378,64 @@ test("all core lessons are sufficient without optional practice", async (t) => {
   const s = await call("state");
   assert.equal(s.certs.length, 1);
   assert.equal(s.certs[0].course, 0);
+});
+
+test("five guided levels map every lesson to an actionable Mongolian practice", async (t) => {
+  const { curriculum, fieldwork, toolbook, purpose } =
+    await import("../server/tools.js");
+  assert.deepEqual(
+    curriculum.flat().sort((a, b) => a - b),
+    Array.from({ length: 22 }, (_, i) => i),
+  );
+  const route = curriculum.map((ids) =>
+    ids.flatMap((id) => lessons.filter((l) => l.course === id && l.focus)),
+  );
+  assert.deepEqual(
+    route.map((x) => x.length),
+    [7, 8, 16, 8, 7],
+  );
+  assert.equal(route[0][0].id, "0-0");
+  assert.equal(route[4].at(-1).id, "21-20");
+  assert.equal(new Set(route.flat().map((l) => l.course)).size, 22);
+  const prompts = new Set();
+  for (const l of lessons) {
+    const g = fieldwork(l);
+    const t = toolbook[g.tool];
+    assert.ok(t, l.id);
+    assert.ok(purpose[g.tool].length > 45);
+    assert.equal(t.clicks.length, 3);
+    for (const u of [t.url, t.docs])
+      assert.equal(new URL(u).protocol, "https:");
+    for (const item of [
+      t.access,
+      ...t.clicks,
+      g.prompt,
+      g.expect,
+      g.fix,
+      g.project,
+    ]) {
+      assert.ok(
+        item.length > 12 &&
+          /[А-Яа-яӨҮөү]/.test(item) &&
+          !item.includes("[object Object]"),
+        l.id + " " + item,
+      );
+    }
+    prompts.add(g.prompt);
+  }
+  assert.equal(prompts.size, 770);
+  assert.equal(lessons.filter((l) => l.guide?.english).length, 56);
+  const { call, db } = setup(t);
+  const guest = await call("state");
+  const locked = guest.lessons.find((l) => l.id === "5-4");
+  assert.equal(locked.tool, "seed");
+  assert.ok(locked.focus);
+  assert.equal(locked.guide, undefined);
+  assert.ok(!guest.lessons.some((l) => !l.free && l.guide));
+  await call("register", user);
+  db.exec("UPDATE users SET admin=1");
+  const pro = await call("state");
+  assert.ok(
+    pro.lessons.find((l) => l.id === "5-4").guide.english.includes("pan"),
+  );
 });

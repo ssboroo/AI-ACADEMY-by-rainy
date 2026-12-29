@@ -25,13 +25,53 @@ const visit = async (path) => {
 };
 try {
   await visit("home");
+  await has("AI ашиглаж сурах зам");
+  assert.equal(await p.locator(".routeSteps button").count(), 5);
+  await p.locator(".routeList a").first().click();
+  await has("Анхны зурвасаа илгээх");
+  assert.ok(p.url().endsWith("#lesson/0-0/path"));
+  assert.equal(await p.locator(".stepRail button").count(), 7);
+  await click("Дараагийн алхам");
+  await has("Бүртгүүлж нэвтрэх");
+  await click("Дараагийн алхам");
+  assert.equal(await p.locator(".studioPage ol li").count(), 3);
+  await click("Дараагийн алхам");
+  await p.locator(".promptText").waitFor();
+  await p.locator(".copyPrompt").click();
+  await p
+    .locator(".studio [role=status]")
+    .filter({ hasText: /Хууллаа|Сонгосон/ })
+    .waitFor();
+  await click("Дараагийн алхам");
+  await p.locator(".practiceNote textarea").fill("Хариунд нэг асуулт байна.");
+  await click("Дараагийн алхам");
+  await has("Алдаагаа засах");
+  await click("Дараагийн алхам");
+  await p.locator(".practiceNote textarea").fill("Анхны бүтээлийн тэмдэглэл");
+  for (const box of await p.locator(".studio .criterion input").all())
+    await box.check();
+  await p.reload();
+  await has("Бие даан бүтээх");
+  assert.equal(
+    await p.locator(".practiceNote textarea").inputValue(),
+    "Анхны бүтээлийн тэмдэглэл",
+  );
+  assert.equal(await p.locator(".studio .criterion input:checked").count(), 3);
+  const file = p.waitForEvent("download");
+  await click("Дадлагаа татах");
+  assert.equal((await file).suggestedFilename(), "Rainy-practice-0-0.txt");
+  await visit("home");
+  await has("Энэ хөтөч дээр өөрөө шалгасан бүтээл · 1 / 7");
+  const report = p.waitForEvent("download");
+  await click("Түвшний тайлан татах");
+  assert.equal((await report).suggestedFilename(), "Rainy-level-1.txt");
   await click("Түвшин сонгох");
   await p.locator(".levelChoice").first().click();
-  await has("Хулгана ба товшилт");
+  await has("Анхны зурвасаа илгээх");
   await p.reload();
   await click("Суурь түвшин");
   await p.locator(".levelChoice").nth(1).click();
-  await has("Хиймэл оюун гэж юу вэ?");
+  await has("Хиймэл оюунаар мэдээлэл ялгуулах");
   await click("Хичээл эхлэх");
   await click("Жишээ үзэх");
   await has(lessons[10].example);
@@ -48,6 +88,9 @@ try {
   await p.locator(".choice").filter({ hasText: l.wrong }).click();
   await p.locator(".choice").filter({ hasText: l.correct }).click();
   await has("Хичээл дууслаа");
+  await click("Дараагийн хичээл");
+  await has("Нэг санаанаас хоёр эх гаргах");
+  assert.ok(p.url().endsWith("#lesson/1-4/path"));
   await p.reload();
   await visit("home");
   await has("1/770");
@@ -73,14 +116,29 @@ try {
   await visit("home");
   await click("Түвшин сонгох");
   await p.locator(".levelChoice").last().click();
-  await has("Хуудасны бүтэц");
+  await has("AI агентын эрхийг хязгаарлах");
   await p.reload();
-  await has("Ахисан түвшин");
+  await has("Мэргэжлийн түвшин");
   await visit("lesson/3-0");
   await click("Багц үзэх");
   await has("Сургалтын эрх");
   db.exec("UPDATE users SET admin=1");
   await p.reload();
+  await visit("lesson/5-4/path");
+  await p.locator(".stepRail button").nth(3).click();
+  await has(lessons.find((l) => l.id === "5-4").guide.prompt);
+  await click("English");
+  await has(lessons.find((l) => l.id === "5-4").guide.english);
+  await click("Монгол");
+  await p.locator(".stepRail button").nth(4).click();
+  await p.locator(".practiceNote textarea").fill("Зорилго биелсэн");
+  await visit("lesson/0-0/path");
+  await p.locator(".stepRail button").last().click();
+  assert.equal(await p.locator(".practiceNote textarea").inputValue(), "");
+  await visit("home");
+  await p.locator(".routeSteps button").last().click();
+  await p.locator(".routeList a").last().click();
+  await has("Бүтээлээ өөр хүнд хүлээлгэн өгөх");
   await visit("admin");
   await p.waitForSelector("textarea");
   await visit("lesson/3-0");
@@ -199,6 +257,8 @@ try {
       "lesson/1-0",
       "lesson/4-32",
       "lesson/5-81",
+      "lesson/5-4/path",
+      "lesson/21-20/path",
       "project/4",
       "course/15",
       "lesson/17-20",
@@ -223,7 +283,7 @@ try {
   }
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 60 responsive checks",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 68 responsive checks",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

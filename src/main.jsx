@@ -1,4 +1,11 @@
-import { LevelPicker, levelOf, levels } from "./level";
+import {
+  Roadmap,
+  courseOrder,
+  studioPath,
+  LevelPicker,
+  levelOf,
+  levels,
+} from "./level";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
@@ -85,7 +92,7 @@ function Cards({ ctx, courses }) {
             <a href={"#course/" + c.id}>
               <Art art={c.art}>
                 <span className="number">
-                  {String(c.id + 1).padStart(2, "0")}
+                  {String(courseOrder.indexOf(c.id) + 1).padStart(2, "0")}
                 </span>
               </Art>
               <div className="info stack tight">
@@ -117,19 +124,24 @@ function Cards({ ctx, courses }) {
 function Dashboard({ ctx }) {
   const [filter, set] = useState("Бүгд");
   const first = ctx.level == null ? 0 : levels[ctx.level].first;
-  const ordered = [...ctx.courses.slice(first), ...ctx.courses.slice(0, first)];
+  const start = courseOrder.indexOf(first);
+  const ordered = [
+    ...courseOrder.slice(start),
+    ...courseOrder.slice(0, start),
+  ].map((id) => ctx.courses[id]);
   const path = ordered.flatMap((c) => ctx.by(c.id));
   const recent = load("last" + (ctx.user?.id || 0), null);
-  const favorite = ctx.level == null ? 1 : first;
-  const last =
-    path.find(
-      (l) =>
-        l.id === recent &&
-        (ctx.level == null || levelOf(l.course) === ctx.level),
-    ) || path.find((l) => l.course === favorite);
+  const recentLesson = path.find((l) => l.id === recent);
+  const guided =
+    load("guided" + (ctx.user?.id || 0), true) &&
+    (recentLesson?.focus || !recentLesson);
+  const journey = guided ? studioPath(ctx) : path;
+  const last = recentLesson || path.find((l) => l.course === first);
   const current = ctx.done.has(last.id)
-    ? ctx.by(last.course).find((l) => !ctx.done.has(l.id)) ||
-      path.find((l) => !ctx.done.has(l.id)) ||
+    ? journey
+        .slice(journey.indexOf(last) + 1)
+        .find((l) => !ctx.done.has(l.id)) ||
+      journey.find((l) => !ctx.done.has(l.id)) ||
       last
     : last;
   if (ctx.page === "courses") {
@@ -228,15 +240,19 @@ function Dashboard({ ctx }) {
               <Sparkles />
               {ctx.done.size ? "ҮРГЭЛЖЛҮҮЛЭХ ХИЧЭЭЛ" : "ЭХНИЙ ХИЧЭЭЛ"}
             </div>
-            <h2>{current.title}</h2>
+            <h2>{current.focus || current.title}</h2>
             <p>
-              {current.id === "1-0"
-                ? "Rainy багштай хамт AI хэрхэн ажилладгийг энгийн жишээгээр ойлгож авъя."
-                : ctx.courses[current.course].description}
+              {current.id === "0-0"
+                ? levels[0].body
+                : current.id === "1-0"
+                  ? "Rainy багштай хамт AI хэрхэн ажилладгийг энгийн жишээгээр ойлгож авъя."
+                  : ctx.courses[current.course].description}
             </p>
             <button
               className="primary"
-              onClick={() => go("lesson/" + current.id)}
+              onClick={() =>
+                go("lesson/" + current.id + (guided ? "/path" : ""))
+              }
             >
               {!current.body
                 ? "Pro хичээл үзэх"
@@ -248,8 +264,9 @@ function Dashboard({ ctx }) {
           </div>
         </section>
       )}
+      <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
       <div className="between heading">
-        <h2>Сургалтын зам</h2>
+        <h2>Санал болгох сургалтууд</h2>
         <button className="link" onClick={() => go("courses")}>
           Бүгдийг үзэх <ArrowRight />
         </button>
@@ -564,6 +581,8 @@ function App() {
               term: l.term,
               title: l.title,
               section: l.section,
+              tool: l.tool,
+              focus: l.focus,
               course: l.course,
               free: false,
             },
@@ -615,9 +634,13 @@ function App() {
     done = new Set(progress.map((p) => p.lesson));
   const storage = "saved" + (data.user?.id || 0),
     saved = load(storage, []);
+  const selectedLevel = data.user ? data.user.level : load("level", null);
   const ctx = {
     ...data,
-    level: data.user ? data.user.level : load("level", null),
+    level:
+      Number.isInteger(selectedLevel) && levels[selectedLevel]
+        ? selectedLevel
+        : null,
     redraw: () => update((x) => x + 1),
     path: route,
     page: route.split("/")[0],

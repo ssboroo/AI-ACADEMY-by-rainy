@@ -1,3 +1,4 @@
+import { toolbook } from "../server/tools";
 import React, { useEffect, useRef, useState } from "react";
 import {
   X,
@@ -152,9 +153,9 @@ export function Rows({ ctx, items, offset = 0 }) {
               )}
             </span>
             <div>
-              <b>{l.title}</b>
+              <b>{l.focus || l.title}</b>
               <small>
-                {l.term} · {l.free ? "Үнэгүй" : "Pro"}
+                {toolbook[l.tool]?.name || l.term} · {l.free ? "Үнэгүй" : "Pro"}
               </small>
             </div>
             <ChevronRight className="end" />
@@ -185,7 +186,11 @@ export function search(q, items) {
         { ө: "u", ү: "u", ё: "yo" }[c],
     );
   return items.filter((l) => {
-    const value = clean(l.title + " " + l.term);
+    const value = clean(
+      [l.title, l.term, l.focus, toolbook[l.tool]?.name]
+        .filter(Boolean)
+        .join(" "),
+    );
     return (
       value.includes(term) ||
       translit(value).includes(term) ||

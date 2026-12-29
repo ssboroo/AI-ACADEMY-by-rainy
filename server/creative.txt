@@ -1,0 +1,72 @@
+4-2|mid|A single red wool scarf hanging vertically from a pale wooden rack, all fringes visible, clean background --ar 9:16|Босоо хүрээнд ороолтын хоёр үзүүр тасраагүй.
+4-3|banana|Цагаан гэрийг нүдний түвшнээс, хол зайнаас, дурангаар татсан мэт эгц урдаас харуул. Хаалга хүрээний төвд байна.|Хаалганы хоёр тал тэгш, зах руу хэт суналтгүй.
+4-5|flux|A sharp blue cup in the foreground, soft out-of-focus ger camp in the distance, very shallow depth of field.|Аяганы хээ тод, алсын гэрийн дүрс бүдэг.
+4-6|banana|Хавсаргасан өөрийн аяганы зурагнаас зөвхөн хэлбэр ба хээг хадгалж, орчныг цагаан эсгий дэвсгэрээр соль.|Эхтэй нь тулгахад аяганы амсар, хээ хэвээр.
+4-11|flux|Side by side a brushed copper cup and a matte felt sleeve, soft daylight grazing both surfaces.|Металлын гэрэлт зурвас ба эсгийний ширхэг ялгарсан.
+4-12|flux|A polished copper teapot, one broad white reflection along the left edge, no blown highlights.|Тусгал данхны хэлбэрийг дагаж, хээ дарагдаагүй.
+4-13|flux|Dark blue felt hat on a charcoal backdrop, narrow backlight tracing the entire outer edge.|Малгайн бараан ирмэг арын хананд уусаагүй.
+4-14|banana|Жижиг шаазан аяга, энгийн цайны халбага хоёрыг ширээн дээр зэрэгцүүлж нэг ижил өндрөөс харуул.|Хэмжээг жиших халбага бүтнээрээ, аягатай ижил хавтгайд байна.
+4-15|banana|Модон ширээн дээр цагаан аяга тавь. Суурийн дэргэд нарийн бараан, цаашлах тусам зөөлөрсөн сүүдэр үүсгэ.|Аяга агаарт хөвж харагдахгүй.
+4-16|mid|Twin wheel tracks on the Mongolian steppe leading from the lower corners to a lone white ger at sunset.|Замын хоёр зураас гэр рүү хөтөлнө.
+4-17|mid|Wide Mongolian summer steppe, grass in the lower third, dramatic cloudscape filling the upper two thirds.|Тэнгэрийн хаяа хүрээний доод гуравны нэгд байна.
+4-18|mid|Portrait of an adult Mongolian artisan in a tall felt hat, a small clear gap above the hat, neutral wall.|Малгайн оройд багахан зай үлдсэн.
+4-19|mid|One blue felt boot on the far left, unbroken pale background filling the right half for a headline, no text.|Баруун талд гарчиг тавих зай сул үлдсэн.
+4-20|mid|Front view of a single ger entrance, centered door, balanced red posts on both sides, level horizon.|Хоёр баганын хүрээний зах хүртэлх зай тэнцүү.
+4-21|flux|Portrait of an adult musician, one large main light high on the left, simple charcoal background.|Хамрын сүүдэр баруун доош унасан.
+4-22|flux|Portrait of an adult musician, left main light and a white reflector on the right, gentle shadow detail.|Сүүдэртэй талд хацрын хэлбэр харагдана.
+4-23|flux|Adult musician in a black hat against a dark wall, fine golden light from behind outlining the hat.|Малгайн үзүүр дагуу нарийн гэрэл ажиглагдана.
+4-24|flux|Portrait of an adult musician beside a window with a thin white curtain, soft diffused daylight.|Нүүрэн дээрх сүүдрийн зах аажмаар бүдгэрнэ.
+4-25|flux|Close portrait of an adult musician looking toward a broad window, small natural catchlight in both eyes.|Хоёр нүдэнд туссан гэрлийн цэгийн чиглэл ижил.
+4-26|banana|Цагаан эсгий, саарал даавуу хоёрыг үдийн жигд гэрэлд өнгөний туяагүйгээр харуул.|Цагаан эсгий шар эсвэл цэнхэр туяагүй.
+4-27|banana|Дулаан саарал дэвсгэр дээр бүдэг улаан ороолтыг зөөлөн, ханалт багатай өнгөөр харуул.|Ороолтын утасны ялгаа харагдаж, улаан өнгө хэт хурцраагүй.
+4-28|banana|Хар модон самбар дээр цагаан шаазан аяга байрлуул. Гэрэлтэй ба сүүдэртэй хэсэгт гадаргуугийн жижиг хээг харуул.|Харанхуй ба цайвар хэсэгт дүрсний мэдээлэл үлдсэн.
+4-29|banana|Зөвхөн хөх, цайвар саарал, цагаан өнгөтэй өвлийн аяллын бичиггүй постер зур.|Өөр хурц өнгө санаандгүй нэмэгдээгүй.
+4-30|banana|Саарал өвлийн талд ганц улаан майхан харуул. Бусад бүх зүйл бараг өнгөгүй байна.|Анхаарал татах нэг л улаан цэг байна.
+4-31|banana|Цагаан монгол гэрийг хүний нүдний өндрөөс эгц урдаас харуул. Хаалга төвд байна.|Хаалга шулуун, дээврийн багахан хэсэг харагдана.
+4-32|banana|Зуны талд байрлах нэг цагаан гэрийг урд талаас, хэвтээ түвшнээс 60 градус доош чиглэсэн өндрийн өнцгөөр харуул.|Дээвэр хананаас илүү талбай эзэлнэ. 3D орчинтой жишиж, дүрслэлээс яг өнцөг хэмжиж болохгүйг анхаар.
+4-33|banana|Цагаан гэрийн урдаас өвсний үзүүрийн өндрөөс дээш харсан зураг бүтээ. Хөх тэнгэр цаана нь байна.|Өвсний үзүүр ойрхон, гэрийн хана өндөр мэт харагдана.
+4-34|banana|Дээрээс эгц доош харсан монгол гэрийн зураг бүтээ. Голд тооно, гадуур дугуй дээвэр байна.|Дээвэр тойрог хэлбэртэй, хана бараг харагдахгүй.
+4-35|banana|Улаан модон хайрцгийн урд нүүр, баруун хажууг хамтад нь харуулах ташуу өнцгийн зураг бүтээ.|Хоёр талын өргөн ялгаж харагдана.
+4-36|banana|Бор малгай, хөх дээлтэй зохиомол насанд хүрсэн аялагчийг нэг зурагт урд, хажуу, ар талаас зэрэгцүүлэн харуул.|Гурван дүрслэлд малгай, дээл, бүсний өнгө ижил.
+4-37|banana|Хавсаргасан өөрийн зохиомол аялагчийн зургаас хөх дээл, хүрэн бүсийг хэвээр хадгалж, орчныг нуурын эрэг болго.|Хувцасны хээ болон бүсний өргөн эхтэй таарсан.
+4-38|banana|Хөх дээлтэй насанд хүрсэн аялагч баруун өвдгөө нугалан нэг хөлөө намхан чулуун дээр тавьсан байна. Бүтэн биеэр харуул.|Газарт тулсан хөл, биеийн жин бодитой харагдана.
+4-39|banana|Аялагч хүрээний зүүн талд зогсож, баруун талын уулын орой руу харж байна. Хоёуланг нь нэг зурагт багтаа.|Харц болон уулын чиглэл таарна.
+4-40|banana|Насанд хүрсэн аялагч газрын зураг хоёр гараараа дэлгэн барьж буйг урдаас нь харуул. Хоёр гар бүтэн харагдана.|Гарын үе, хуруу, цаас атгасан цэгүүд боломжтой байрлалд байна.
+4-41|banana|Өөрийн ширээний зурагт байгаа жижиг толбыг ижил модны хээгээр нөхөж, бусад хэсгийг өөрчлөхгүй үлдээ.|Толбоны хоёр талын модны ширхэг залгасан.
+4-42|banana|Хавсаргасан өөрийн зургийн дээд талыг тэнгэрийн өнгөөр сунга. Гол биетийн хэмжээг өөрчлөхгүйгээр босоо хүрээ үүсгэ.|Шинэ тэнгэрийн хэсэгт залгаа зураас байхгүй.
+4-43|banana|Хавсаргасан өөрийн эсгий малгайн арын ханыг цайвар саарал болгож ирмэгийн нарийн ширхэгийг хадгал.|Захад цагаан хүрээ үүсээгүй, ширхэг тасраагүй.
+4-44|banana|Эх зургийн зүүн захын илүү савыг хүрээнээс хасаж, төвийн аяга ба түүний сүүдрийг бүтнээр үлдээ.|Төвийн биет тасраагүй.
+4-45|banana|Өөрийн авсан барааны зургийн арын ханан дээрх ганц цэгийг арилга. Барааны бодит согог, хэлбэр, өнгийг өөрчлөхгүй хадгал.|Арилгасан цэгийн гаднах хэсэг эхтэй таарна.
+4-51|mid|A small white ger beside a lake in transparent watercolor washes, visible white paper grain, soft bleeding edges.|Ус шингэсэн мэт зөөлөн зах, цаасны ширхэг харагдана.
+4-52|mid|A ger beside a lake in monochrome pen linework, dense cross hatching for shadows, white paper.|Сүүдрийг жигд өнгөөр бус зураасны нягтралаар ялгасан.
+4-53|mid|Miniature clay sculpture of a ger beside a lake, tiny hand-shaped surface marks, soft studio light.|Шаврын гадаргуу, эзлэхүүн тодорсон.
+4-54|mid|Isometric miniature summer ger camp, parallel roof beams and fences, clean white base.|Ижил чиглэлийн шулуун ирмэгүүд зэрэгцээ байна.
+4-55|mid|Layered paper cutout of a ger beside a lake, overlapping coloured paper, narrow shadows between layers.|Цаасан давхарга хоорондын нарийн сүүдэр харагдана.
+5-1|kling|Medium shot of an adult potter holding a single cup, framed from waist to head, camera stays still.|Дүр бүсэлхийнээс дээш харагдаж, аяга бүтнээр багтана.
+5-5|veo|Camera moves slowly straight toward a blue tea bowl on a table. The bowl stays still. No cuts, no zoom.|Аяга аажмаар томорч, арын орчинтой харьцах байрлал өөрчлөгдөнө.
+5-6|seed|Camera travels along a short arc around a stationary copper kettle, keeping its spout centered. Background shifts sideways.|Данх өөрөө эргээгүй, арын орчин хажуу тийш шилжинэ.
+5-16|veo|Wide establishing view of one ger beside a river in a Mongolian valley at dawn. The river flows, fixed camera.|Гэр ба голын харилцан байрлал тодорхой.
+5-17|kling|Waist-up shot of an adult traveler sitting by a river and opening a notebook, fixed camera.|Гарын үйлдэл болон нүүрний хувирал хамт харагдана.
+5-18|kling|Extreme close-up of a single droplet sliding down the surface of a metal tea kettle, no camera motion.|Дусал хүрээний голд тод харагдана.
+5-19|veo|Cutaway shot of a loose red ribbon on a ger door moving gently in the breeze, close framing.|Орчны тухай нэмэлт мэдээллийг нэг эд зүйлээр харуулна.
+5-20|seed|Close-up of an adult traveler hearing a distant bell, looking up slowly and smiling, static camera.|Чимээнд хариу үзүүлсэн хөдөлгөөн дараалалтай.
+5-21|veo|Camera tilts up from the doorway of a white ger to the smoke above its roof, rotating in place on a fixed tripod.|Камер дээш эргэж, хаалга аажмаар доод захаар гарна.
+5-22|kling|A smooth sideways camera slide to the right past a near wooden fence, distant ger remains in view, no rotation.|Ойрын хашаа алсын гэрээс хурдан шилжиж харагдана.
+5-23|seed|Camera rises vertically from grass level to above a wooden table, staying level without tilting.|Харах өндрийн өөрчлөлтөөр ширээний дээд тал ил гарна.
+5-24|veo|Camera moves straight backward from a white cup to reveal a whole breakfast table, continuous movement, no optical zoom.|Хүрээ аажмаар тэлж бусад эд зүйл тодорно.
+5-25|kling|First-person view walking slowly toward a red ger door, subtle natural head movement, no cuts.|Камер явж буй хүний харах чиглэлийг дагана.
+5-26|seed|At first the red door is closed. It slowly opens and ends fully open. The camera stays fixed throughout.|Эхний болон төгсгөлийн байрлал тодорхой ялгарна.
+5-27|veo|A blue toy car moves left to right at constant speed on a level table. Locked side view.|Ижил хугацааны завсар бүрд ойролцоо зай туулна.
+5-28|kling|A toy car begins at rest and gradually accelerates to the right on a straight track, fixed camera.|Эхний хагасаас хоёр дахь хагаст илүү хол явна.
+5-29|seed|A moving toy car gradually slows to a complete stop before a white line. Fixed side view.|Сүүл рүүгээ ижил хугацаанд туулах зай багасна.
+5-30|kling|A wooden ball rolls into the center of the frame and stops. Hold the final position for the last two seconds.|Сүүлийн хоёр секундэд бөмбөгийн байрлал хэвээр.
+5-31|veo|A single yellow flower bud slowly opens beside a sunlit window. Locked macro shot.|Дэлбээ нээгдэх үйл явц бүтнээр харагдана.
+5-32|kling|A fisherman stands still beside a lake. Only small ripples spread across the water. Locked tripod.|Ус хөдөлж, хүн ба камер хөдөлгөөнгүй байна.
+5-33|seed|A paper airplane crosses a stationary wide frame. Camera locked to a tripod. Background stays perfectly still.|Хүрээний захын моддын байрлал өөрчлөгдөхгүй.
+5-34|veo|An adult cyclist crosses the landscape from screen left to screen right in a continuous side view.|Зүүнээс баруун чиглэл бүх хугацаанд хадгалагдана.
+5-35|kling|One hand places a closed book on the desk and releases it. No additional action, single steady shot.|Номыг нээх, буцааж авах нэмэлт үйлдэлгүй.
+5-36|kling|Start from my uploaded image of a wooden door slightly ajar. The door opens slowly without moving the camera.|Эхний агшин эх зурагтай таарна.
+5-37|kling|End on my reference photo of the open wooden door. The door gradually opens, camera fixed.|Төгсгөлийн кадрын лавлах тохиргоо байвал зургаа тэнд нэм. Сүүлчийн хүрээний өнцөг эхтэй тохирно.
+5-38|seed|A toy train moves behind a small cardboard tunnel and emerges on the other side, continuous side view.|Халхлагдах ба эргэж гарах агшинд зүтгүүрийн өнгө, хэлбэр таарна.
+5-39|kling|Use my uploaded photo of a desk and a curtain. Only the bottom edge of the curtain sways. Desk remains still.|Зөвхөн хөшигний зах хөдлөнө.
+5-40|seed|A white paper sheet gradually folds into a paper boat on a tabletop, fixed overhead camera, continuous transformation.|Цаас завсрын байрлалуудаар дамжиж завь болно.

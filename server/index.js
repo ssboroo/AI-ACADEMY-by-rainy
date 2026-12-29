@@ -1,3 +1,5 @@
+import { withStudio } from "./studio.js";
+import { curriculum } from "./tools.js";
 import { graduation } from "./graduation.js";
 import { googleClient, googleRoutes, gmail, displayName } from "./google.js";
 import express from "express";
@@ -57,7 +59,7 @@ export function academy(
         ...db
           .prepare("SELECT json FROM edits ORDER BY rowid")
           .all()
-          .map((r) => JSON.parse(r.json)),
+          .map((r) => withStudio(JSON.parse(r.json))),
       ].map((l) => [l.id, l]),
     ).values(),
   ];
@@ -143,7 +145,7 @@ export function academy(
   googleRoutes(app, db, google, signinLimit, issue, production);
   app.post("/api/level", auth, (req, res) => {
     const { level } = req.body;
-    if (!Number.isInteger(level) || level < 0 || level > 3)
+    if (!Number.isInteger(level) || level < 0 || level >= curriculum.length)
       return res.sendStatus(400);
     db.prepare(
       "INSERT INTO profile(uid,level) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET level=excluded.level",
@@ -234,6 +236,8 @@ export function academy(
               title: l.title,
               section: l.section,
               term: l.term,
+              tool: l.tool,
+              focus: l.focus,
               course: l.course,
               free: false,
             },
@@ -370,7 +374,7 @@ export function academy(
       JSON.stringify(lesson),
       lesson.revision,
     );
-    res.json(lesson);
+    res.json(withStudio(lesson));
   });
 
   graduation(

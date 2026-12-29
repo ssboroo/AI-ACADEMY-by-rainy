@@ -1,3 +1,6 @@
+import { Studio } from "./studio";
+import { studioPath, levels, levelOf } from "./level";
+import { toolbook } from "../server/tools";
 import { ProjectLink, Notes } from "./projects";
 import { Scene } from "./lab";
 import React, { useEffect, useState, useRef } from "react";
@@ -98,7 +101,7 @@ export function Syllabus({ ctx, lesson, close }) {
                     String(g.offset + i + 1).padStart(2, "0")
                   )}
                 </span>
-                {x.title}
+                {x.focus || x.title}
               </a>
             ))}
           </div>
@@ -125,6 +128,13 @@ export function Course({ ctx, id }) {
         <div className="stack">
           <h1>{course.title}</h1>
           <p>{course.description}</p>
+          <small>
+            {[
+              ...new Set(
+                items.map((l) => toolbook[l.tool]?.name).filter(Boolean),
+              ),
+            ].join(" · ")}
+          </small>
           <small>
             {n} / {items.length} хичээл
           </small>
@@ -199,7 +209,10 @@ export function Lesson({ ctx, id }) {
         <Back to={"course/" + l.course} label={ctx.courses[l.course].title} />
         <div className="panel center stack">
           <LockKeyhole size={36} />
-          <h1>{l.title}</h1>
+          <h1>{l.focus || l.title}</h1>
+          <small>
+            {toolbook[l.tool]?.name} · {levels[levelOf(l.course)].title} түвшин
+          </small>
           <p>
             Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 24 хичээлд
             үнэгүй хамрагдаарай.
@@ -215,7 +228,7 @@ export function Lesson({ ctx, id }) {
         </div>
       </div>
     );
-  return <Study ctx={ctx} l={l} />;
+  return <Study key={l.id + "/" + (ctx.user?.id || 0)} ctx={ctx} l={l} />;
 }
 function Study({ ctx, l }) {
   const [stage, setStage] = useState(0),
@@ -238,11 +251,15 @@ function Study({ ctx, l }) {
       ...(challenge ? [challenge.alternative] : []),
     ]),
   );
+  const pathMode = !!l.focus && ctx.path.endsWith("/path");
+  const featured = pathMode ? studioPath(ctx) : [];
+  const stop = featured.findIndex((x) => x.id === l.id);
   const group = ctx.by(l.course),
     pos = group.indexOf(l),
-    next =
-      group.slice(pos + 1).find((x) => !ctx.done.has(x.id)) ||
-      group.find((x) => x.id !== l.id && !ctx.done.has(x.id));
+    next = pathMode
+      ? featured[stop + 1]
+      : group.slice(pos + 1).find((x) => !ctx.done.has(x.id)) ||
+        group.find((x) => x.id !== l.id && !ctx.done.has(x.id));
   const lab = [3, 4, 5, 12, 13, 14, 15].includes(l.course);
   const camera =
     l.course === 4 &&
@@ -251,8 +268,13 @@ function Study({ ctx, l }) {
   const light = l.id === "4-4" || l.section === "Гэрэлтүүлгийн бүтэц";
   const noteKey = "note/" + (ctx.user?.id || 0) + "/" + l.id;
   const [example, showExample] = useState(false);
+  const sample = useRef(null);
+  useEffect(() => {
+    if (example) sample.current?.scrollIntoView({ block: "center" });
+  }, [example]);
   useEffect(() => {
     save("last" + (ctx.user?.id || 0), l.id);
+    save("guided" + (ctx.user?.id || 0), pathMode);
   }, []);
   function advance(n) {
     if (n <= 1) {
@@ -324,14 +346,20 @@ function Study({ ctx, l }) {
           <SaveBtn ctx={ctx} id={l.id} />
         </div>
         <small>
-          {challenge
-            ? "Нэмэлт дадлага"
-            : "Хичээл " + (pos + 1) + " / " + group.length}{" "}
+          {pathMode
+            ? levels[levelOf(l.course)].title +
+              " · Дадлага " +
+              (stop + 1) +
+              " / " +
+              featured.length
+            : challenge
+              ? "Нэмэлт дадлага"
+              : "Хичээл " + (pos + 1) + " / " + group.length}{" "}
           · {l.term}
         </small>
-        <h1>{l.title}</h1>
+        <h1>{l.focus || l.title}</h1>
         <div className="phases" aria-label="Хичээлийн үе шат">
-          {["Ойлгох", "Турших", "Шалгах"].map((s, i) => (
+          {["AI дадлага", "Дараалал", "Сорил"].map((s, i) => (
             <button
               key={s}
               disabled={i >= stage || busy}
@@ -357,8 +385,7 @@ function Study({ ctx, l }) {
                     ? light
                       ? "Гэрлийн чиглэлийг өөрчлөхөд гэрийн сүүдэр хаашаа шилжиж байгааг ажиглаарай."
                       : "Камерын нэг тохиргоог өөрчлөөд, өмнөх харагдацтай нь харьцуулаарай."
-                    : l.context ||
-                      "Тайлбарыг уншаад өөрийн үгээр хэлж үзээрэй. Эргэлзвэл жишээг нээж, дараа нь бие даан туршаарай.",
+                    : "Эхлээд хүсэлтээ туршаарай. Тав дахь алхамд хариугаа жишигтэй тулгаад, долоо дахь алхамд бие даан бүтээл хийнэ.",
                 "Үйлдлүүдийг хийх дарааллаар нь нэг нэгээр сонгоорой.",
                 "Сурсан зүйлээ ашиглаад зөв хариултыг сонгоорой.",
                 errors
@@ -388,9 +415,14 @@ function Study({ ctx, l }) {
       <section className="lessonContent panel stack">
         {stage === 0 && (
           <>
-            <p className="instruction">{l.body}</p>
+            <Studio l={l} ctx={ctx} onQuiz={() => advance(1)} />
+            <div className="stack tight">
+              <small>Хичээлийн тайлбар{l.focus ? " · " + l.title : ""}</small>
+              <p className="instruction">{l.body}</p>
+              {l.context && <p>{l.context}</p>}
+            </div>
             {(example || challenge) && (
-              <div className="example">
+              <div className="example" ref={sample}>
                 <small>Жишээ</small>
                 <p>{l.example || l.hint}</p>
               </div>
@@ -514,6 +546,18 @@ function Study({ ctx, l }) {
               Хичээл дууслаа
             </h2>
             <p>{l.hint}</p>
+            {pathMode &&
+              (next ? (
+                <p>
+                  Дараагийн дадлага · {next.focus} · {toolbook[next.tool].name}
+                  {next.free ? "" : " · Pro"}
+                </p>
+              ) : (
+                <p>
+                  Сонгосон замын сүүлийн дадлага. Өмнөх дадлагын ажлуудаа
+                  шалгаж, төслийн тайлангаа бэлтгээрэй.
+                </p>
+              ))}
             {!next && <ProjectLink id={l.course} />}
             {!ctx.user && (
               <p>
@@ -524,7 +568,13 @@ function Study({ ctx, l }) {
             <div className="inline">
               <button
                 className="primary"
-                onClick={() => go(next ? "lesson/" + next.id : "progress")}
+                onClick={() =>
+                  go(
+                    next
+                      ? "lesson/" + next.id + (pathMode ? "/path" : "")
+                      : "progress",
+                  )
+                }
               >
                 {next ? "Дараагийн хичээл" : "Миний ахиц"}
                 <ArrowRight />

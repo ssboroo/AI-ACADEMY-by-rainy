@@ -198,7 +198,7 @@ export function ProjectLink({ id }) {
     </a>
   );
 }
-function useDraft(key, initial) {
+export function useDraft(key, initial) {
   const [value, set] = useState(() => load(key, initial)),
     [ok, status] = useState(true);
   return [
@@ -210,7 +210,7 @@ function useDraft(key, initial) {
     ok,
   ];
 }
-function Privacy({ ok }) {
+export function Privacy({ ok }) {
   return (
     <small role="status">
       {ok
@@ -287,6 +287,23 @@ function ProjectDraft({ ctx, id }) {
         <small>Бие даах төсөл</small>
         <h1>{title}</h1>
         <p>{brief}</p>
+        <p>
+          Эхлээд өөрийн шийдлийг бич. Дараа нь энэ сургалтын AI хэрэгслээр нэг
+          хувилбар гаргуулж, зөрүүг шалгуур бүрээр тайлбарла. Хэрэглэсэн промпт,
+          өөрөө зассан хэсэг, шалгалтын нотолгоог ажилдаа оруулаарай.
+        </p>
+        {ctx
+          .by(id)
+          .filter((l) => l.focus)
+          .map((l) => (
+            <a
+              className="link inline"
+              href={"#lesson/" + l.id + "/path"}
+              key={l.id}
+            >
+              {l.focus} <ArrowRight />
+            </a>
+          ))}
         <label>
           Миний ажил
           <textarea

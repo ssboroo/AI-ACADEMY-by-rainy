@@ -1,3 +1,4 @@
+import { studioCatalog } from "./studio.js";
 import { challenges } from "./challenges.js";
 import { expand, counts } from "./curriculum.js";
 import practicum from "./practicum.json" with { type: "json" };
@@ -62,28 +63,30 @@ Hallucination|Зохиомол баримтыг таних|Загвар үнэм
 Privacy|Хувийн мэдээллээ хамгаалах|Зааварт зорилгод хамаарах мэдээллээ л ашиглана. Жишээ зохиохдоо бодит хүнийг таних мэдээллийг зохиомол утгаар солиорой.|Захиалгын жишээнд ямар мэдээлэл үлдээх вэ?|Барааны төрөл, тоо ширхэг|Захиалагчийн регистр|Регистрийн дугаар бараа тоолоход хэрэггүй.|Зорилгоо тогтоох>Таних мэдээллийг хасах>Үлдсэнийг дахин шалгах
 Bias|Өрөөсгөл үр дүн|Зарим бүлгийн жишээ хэт цөөн байвал тэдгээрт загварын алдаа ихсэж болно. Нийт дунджаас гадна бүлэг бүрийг шалгана.|Хотын яриан дээр сайн ажилладаг системийг орон нутагт яаж шалгах вэ?|Нутгийн аялгуу бүрээр турших|Зөвхөн өмнөх бичлэгээ давтах|Өмнөх туршилт шинэ аялгууны алдааг харуулахгүй.|Бүлгүүдээ ялгах>Ижил даалгавраар турших>Алдааны хувийг харьцуулах`,
 ];
-export const lessons = chapters
-  .flatMap((chapter, course) =>
-    chapter.split("\n").map((row, index) => {
-      const [term, title, body, question, correct, wrong, hint, order] =
-        row.split("|");
-      return {
-        id: course + "-" + index,
-        course,
-        term,
-        title,
-        body,
-        question,
-        correct,
-        wrong,
-        hint,
-        steps: order.split(">"),
-        free: course < 2,
-      };
-    }),
-  )
-  .concat(premium, workshop, exercises, practicum)
-  .map((l) => ({ ...l, ...practice[l.id] }))
-  // Append the new units after all previously assigned IDs, including practicums.
-  .concat(counts.flatMap((_, course) => expand(course)))
-  .concat(challenges);
+export const lessons = studioCatalog(
+  chapters
+    .flatMap((chapter, course) =>
+      chapter.split("\n").map((row, index) => {
+        const [term, title, body, question, correct, wrong, hint, order] =
+          row.split("|");
+        return {
+          id: course + "-" + index,
+          course,
+          term,
+          title,
+          body,
+          question,
+          correct,
+          wrong,
+          hint,
+          steps: order.split(">"),
+          free: course < 2,
+        };
+      }),
+    )
+    .concat(premium, workshop, exercises, practicum)
+    .map((l) => ({ ...l, ...practice[l.id] }))
+    // Append the new units after all previously assigned IDs, including practicums.
+    .concat(counts.flatMap((_, course) => expand(course)))
+    .concat(challenges),
+);
