@@ -46,11 +46,11 @@ const solution = (l) => ({
   steps: l.steps,
   errors: 0,
 });
-test("106 unique validated lessons, 20 free, 86 Pro", (t) => {
+test("326 unique validated lessons, 20 free, 306 Pro", (t) => {
   const { db } = setup(t);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 106);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 326);
   assert.ok(lessons.every(validLesson));
-  assert.equal(premium.length, 86);
+  assert.equal(premium.length, 306);
 });
 test("identity, origin checks, session termination and single-use recovery", async (t) => {
   const { call } = setup(t);
@@ -177,15 +177,18 @@ test("complete all lessons, issue exactly one certificate per course and avoid p
   await call("register", user);
   db.exec("UPDATE users SET until=9999999999999");
   for (const key of ["title", "example", "task", "solution", "question"])
-    assert.equal(new Set(lessons.map((l) => l[key])).size, 106, key);
+    assert.equal(new Set(lessons.map((l) => l[key])).size, 326, key);
   for (const l of lessons) {
+    // Allow the 240 requests/minute window to reset during the full sweep.
+    if (l === lessons[200])
+      await new Promise((resolve) => setTimeout(resolve, 61000));
     assert.ok(l.question.endsWith("?"));
     assert.ok(l.example.length > 50 && l.solution.length > 45, l.id);
     await call("attempt", solution(l));
   }
   const state = await call("state");
-  assert.equal(state.progress.length, 106);
-  assert.equal(state.certs.length, 12);
+  assert.equal(state.progress.length, 326);
+  assert.equal(state.certs.length, 22);
   db.exec("UPDATE users SET until=0");
   const expired = await call("state");
   assert.equal(expired.lessons.filter((l) => l.example).length, 20);

@@ -1,3 +1,4 @@
+import { paths, exercises } from "./paths.js";
 import workshop from "./workshop.json" with { type: "json" };
 import practice from "./practice.json" with { type: "json" };
 import premium from "./premium.json" with { type: "json" };
@@ -23,6 +24,7 @@ export const courses = [
   ["Автоматжуулалт", "Давтагдах ажлыг найдвартай урсгал болгоё.", 1],
   ["AI төслийн дадлага", "Өөрийн туслахыг төлөвлөж, туршиж, үнэлж суръя.", 4],
   ["AI туслахын чанарын шалгалт", "Жишээ дэлгүүрийн хүргэлтийн нөхцөлөөр хариуг шалгаж, алдааг оношлон, шинэ хувилбарыг үнэлээрэй.", 2],
+  ...paths,
 ].map(([title, description, art], id) => ({ title, description, art, id }));
 export const plans = [
   ["7 хоног", 7, 5900],
@@ -73,5 +75,6 @@ export const lessons = chapters
       };
     }),
   )
-  .concat(premium, workshop)
+  .concat(premium, workshop, exercises)
   .map((l) => ({ ...l, ...practice[l.id] }));
+

@@ -50,7 +50,7 @@ try {
   await has("Хичээл дууслаа");
   await p.reload();
   await visit("home");
-  await has("1/106");
+  await has("1/326");
   await visit("home");
   await p.locator(".card .save").first().click();
   await visit("saved");
@@ -140,3 +140,4 @@ try {
   server.close();
   db.close();
 }
+

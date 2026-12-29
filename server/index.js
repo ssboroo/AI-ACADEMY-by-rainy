@@ -60,7 +60,7 @@ export function academy(
       ].map((l) => [l.id, l]),
     ).values(),
   ];
-  if (seed.length !== 106 || !seed.every(validLesson))
+  if (seed.length !== 326 || !seed.every(validLesson))
     throw Error("Incomplete catalog");
   const app = express();
   const auth = (req, res, next) => (req.user ? next() : res.sendStatus(401));
@@ -375,3 +375,4 @@ if (
   for (const sig of ["SIGINT", "SIGTERM"])
     process.on(sig, () => server.close(() => db.close()));
 }
+
