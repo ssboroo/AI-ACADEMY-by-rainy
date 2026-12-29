@@ -194,3 +194,76 @@ test("complete all lessons, issue exactly one certificate per course and avoid p
   assert.equal(expired.lessons.filter((l) => l.example).length, 20);
   assert.equal(expired.lessons.filter((l) => l.solution).length, 20);
 });
+
+test("graduation: independent grading, resubmission, signed badge and demo delivery", async (t) => {
+  const { call, db } = setup(t);
+  const submit = {
+    parts: Array.from(
+      { length: 5 },
+      (_, i) => i + " Example project answer with enough detail",
+    ),
+  };
+  await call("register", user);
+  await call("graduation/submit", submit, 403);
+  const insert = db.prepare("INSERT INTO progress VALUES(1,?,0,0,0,1)");
+  for (const l of lessons) insert.run(l.id);
+  await call("graduation/submit", submit);
+  const review = {
+    id: db.prepare("SELECT id FROM projects").get().id,
+    marks: [true, true, true, false, false],
+    feedback: "Нотолгоогоо дахин шалга.",
+  };
+  await call("graduation/review", review, 403);
+  db.exec("UPDATE users SET admin=1");
+  await call("graduation/review", review, 403);
+  const teacher = { ...user, name: "teacher1" };
+  await call("register", teacher);
+  db.exec("UPDATE users SET admin=1 WHERE id=2");
+  assert.equal((await call("graduation/review", review)).passed, false);
+  await call("login", user);
+  await call("graduation/download", undefined, 404);
+  await call("graduation/submit", submit);
+  await call("login", teacher);
+  review.id = (await call("graduation")).queue[0].id;
+  review.marks[3] = true;
+  assert.equal((await call("graduation/review", review)).passed, true);
+  await call("login", user);
+  const token = await call("graduation/download");
+  const badge = JSON.parse(Buffer.from(token.split(".")[1], "base64url"));
+  assert.equal(badge.type[1], "OpenBadgeCredential");
+  const check = await call("graduation/verify/" + review.id);
+  assert.equal(check.valid, true);
+  assert.equal(check.badge, token);
+  assert.ok(!JSON.stringify(check).includes(user.name));
+  await call("graduation/send", { live: false }, 403);
+  const consent = { live: false, consent: true };
+  assert.equal((await call("graduation/send", consent)).status, "demo");
+  await call("graduation/send", consent, 409);
+});
+test("Certifier request shape and duplicate handling", async () => {
+  const { deliver } = await import("../server/graduation.js");
+  const recipient = { name: "Example", email: "test@example.invalid" };
+  assert.equal(
+    await deliver("fake", "g", recipient, async (url, init) => {
+      assert.equal(
+        url,
+        "https://api.certifier.io/v1/credentials/create-issue-send",
+      );
+      assert.deepEqual(JSON.parse(init.body), { groupId: "g", recipient });
+      assert.equal(init.headers.Authorization, "Bearer fake");
+      return Response.json(
+        { id: "ok", groupId: "g", status: "issued" },
+        { status: 201 },
+      );
+    }),
+    "ok",
+  );
+  await assert.rejects(
+    deliver(
+      "fake",
+      "g",
+      recipient,
+      async () => new Response(null, { status: 409 }),
+    ),
+  );
+});

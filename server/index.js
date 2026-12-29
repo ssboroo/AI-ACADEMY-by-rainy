@@ -1,3 +1,4 @@
+import { graduation } from "./graduation.js";
 import { googleClient, googleRoutes, gmail, displayName } from "./google.js";
 import express from "express";
 import helmet from "helmet";
@@ -349,6 +350,7 @@ export function academy(
     res.json(lesson);
   });
 
+  graduation(app, db, env, origin, auth, admin, seed);
   payments(app, db, provider, auth, limit(12));
   app.use("/api", (_, res) => res.sendStatus(404));
   app.use(
@@ -375,4 +377,3 @@ if (
   for (const sig of ["SIGINT", "SIGTERM"])
     process.on(sig, () => server.close(() => db.close()));
 }
-

@@ -1,3 +1,4 @@
+import { Graduation } from "./Graduation";
 import React, { useState } from "react";
 import { Modal, api, go, price, date, load, save } from "./common";
 import { ShieldCheck, ArrowRight, Crown, Check, LogOut } from "lucide-react";
@@ -327,6 +328,7 @@ export function Account({ ctx }) {
   return (
     <div className="stack">
       <h1>Миний бүртгэл</h1>
+      <Graduation key={ctx.user.id} user={ctx.user} />
       <div className="panel stack">
         <h2>{ctx.user.name}</h2>
         {ctx.user.email && (
@@ -484,3 +486,4 @@ export function Editor({ ctx }) {
     </form>
   );
 }
+
