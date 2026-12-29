@@ -60,7 +60,7 @@ export function academy(
       ].map((l) => [l.id, l]),
     ).values(),
   ];
-  if (seed.length !== 100 || !seed.every(validLesson))
+  if (seed.length !== 106 || !seed.every(validLesson))
     throw Error("Incomplete catalog");
   const app = express();
   const auth = (req, res, next) => (req.user ? next() : res.sendStatus(401));
