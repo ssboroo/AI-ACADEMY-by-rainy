@@ -1,4 +1,4 @@
-import { comparison } from "./demonstrations.js";
+import { comparison, methodHint } from "./demonstrations.js";
 import groups from "./cases.json" with { type: "json" };
 
 // Append only. The positions identify saved progress and certificates.
@@ -109,7 +109,9 @@ export const exercises = groups.flatMap(({ cases }, g) =>
         hint:
           k === 4
             ? change + " анхны нөхцөлөөс юу ялгаатайг анхаар."
-            : method + ".",
+            : k === 1
+              ? methodHint(course + "-" + (5 * j + k))[0]
+              : method + ".",
         task:
           topic + " • " + prompt + (k === 4 ? " " + change + " яах вэ?" : ""),
         solution:

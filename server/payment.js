@@ -54,6 +54,7 @@ export function merchant(env) {
   }
   return {
     mode,
+    authenticate: authorize,
     create: (id, uid, amount) =>
       call("invoice", {
         invoice_code: code,
@@ -149,9 +150,11 @@ export function payments(app, db, provider, auth, limited) {
     if (!order || order.uid !== req.user.id) return res.sendStatus(404);
     res.json({ paid: await settle(order) });
   });
-  app.post("/api/qpay/:id", async (req, res) => {
+  const callback = async (req, res) => {
     const order = row(req.params.id);
     if (!order) return res.sendStatus(404);
     res.sendStatus((await settle(order)) ? 200 : 503);
-  });
+  };
+  app.post("/api/qpay/:id", callback);
+  app.get("/api/qpay/:id", callback);
 }

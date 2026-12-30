@@ -133,6 +133,7 @@ test("invoice scope, forged callback, amount, currency, replay, concurrent settl
   assert.equal((await call("orders", { plan: 1 })).id, order.id);
   const path = "orders/" + order.id + "/check";
   await call("qpay/" + order.id, { paid: true }, 503, "");
+  await call("qpay/" + order.id + "?payment_status=PAID", undefined, 503, "");
   for (const attrs of [
     { payment_amount: "1" },
     { payment_currency: "USD" },
@@ -515,4 +516,18 @@ test("course certificates require only the original core even where new elective
   for (const l of lessons.slice(0, 748).filter((l) => l.course === 1))
     await call("attempt", solution(l));
   assert.equal((await call("state")).certs[0].course, 1);
+});
+
+test("hints do not repeat the complete answer and quiz options remain distinct", () => {
+  const normalize = (s) =>
+    s
+      .normalize("NFC")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .replace(/[.!?]+$/, "");
+  for (const l of lessons) {
+    assert.notEqual(normalize(l.correct), normalize(l.wrong), l.id);
+    assert.notEqual(normalize(l.correct), normalize(l.hint), l.id);
+  }
 });

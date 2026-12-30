@@ -24,3 +24,5 @@ function readCases(file, size, count) {
 }
 export const illustration = readCases("./examples.txt", 6, 80);
 export const comparison = readCases("./comparisons.txt", 3, 44);
+
+export const methodHint = readCases("./method-hints.txt", 1, 44);
