@@ -1,3 +1,10 @@
+import { practiceCase } from "../server/rehearsal";
+import {
+  TrySteps,
+  DraftEditor,
+  ReviewPair,
+  practiceText,
+} from "./localPractice";
 import React, { useRef, useState } from "react";
 import {
   ArrowRight,
@@ -13,7 +20,7 @@ import {
 import { fieldwork, toolbook, purpose } from "../server/tools";
 import { Privacy, useDraft } from "./projects";
 
-const names = [
+const manual = [
   "Хэрэгслээ сонгох",
   "Бүртгүүлж нэвтрэх",
   "Аль товчийг дарах вэ?",
@@ -106,12 +113,32 @@ export function Studio({ l, ctx, onQuiz }) {
     checked: [],
   });
   const step = book.step;
+  const [external, openExternal] = useState(false);
+  const names = external
+    ? manual
+    : [
+        "Хэрэгслээ таних",
+        "Эхлэхийн өмнө",
+        "Дарааллыг турших",
+        "Хүсэлтээ бичих",
+        "Үр дүнгээ шалгах",
+        "Хүсэлтээ сайжруулах",
+        "Бие даан бүтээх",
+      ];
+  const scenario = practiceCase(l, g);
+  const update = (patch) => write({ ...book, ...patch });
+  const practice = {
+    book,
+    update,
+    scenario,
+    ok,
+  };
+
   const criteria = [
     "Хүсэлтээ өөрийн нөхцөлд тохируулж туршсан.",
-    "Бодит үр дүнг шалгууртай харьцуулсан.",
+    "Өөрийн шийдлийг жишиг ба шалгууртай харьцуулсан.",
     "Зөрүүгээ засаж эсвэл яагаад хэвээр үлдээхээ тайлбарласан.",
   ];
-  const update = (patch) => write({ ...book, ...patch });
   const show = (step) => {
     update({ step });
     requestAnimationFrame(() => {
@@ -145,6 +172,7 @@ export function Studio({ l, ctx, onQuiz }) {
         names[3],
         g.prompt,
         g.english || "",
+        ...practiceText(book),
         "",
         names[4],
         g.expect,
@@ -154,7 +182,7 @@ export function Studio({ l, ctx, onQuiz }) {
         names[5],
         g.fix,
         "",
-        g.project,
+        external ? g.project : scenario.task,
         book.work,
         "",
         ...criteria.map(
@@ -175,6 +203,14 @@ export function Studio({ l, ctx, onQuiz }) {
           {tool.name}
         </small>
         <small>Алхам {step + 1} / 7</small>
+      </div>
+      <div className="practiceMode" role="group" aria-label="Дадлагын горим">
+        <button aria-pressed={!external} onClick={() => openExternal(false)}>
+          Rainy дотор
+        </button>
+        <button aria-pressed={external} onClick={() => openExternal(true)}>
+          Хэрэгслийн заавар
+        </button>
       </div>
       <div className="stepRail" role="group" aria-label="Дадлагын алхам">
         {names.map((name, i) => (
@@ -198,57 +234,80 @@ export function Studio({ l, ctx, onQuiz }) {
         {step === 0 && (
           <>
             <p>{purpose[g.tool]}</p>
-            <small>
-              Хэрэгслээ шинэ табд нээгээд, дараагийн алхмыг үзэхдээ Rainy руу
-              буцаж ороорой.
-            </small>
-            <Links id={g.tool} />
-            <small>
-              Гаднын үйлчилгээ тусдаа бүртгэл, төлбөр эсвэл кредит шаардаж
-              болно. Эрхгүй бол хүсэлтээ бэлдэж, хүлээх үр дүнг 5-р алхамтай
-              тулгаарай.
-            </small>
+            {external ? (
+              <>
+                <Links id={g.tool} />
+                <small>
+                  Гаднын үйлчилгээнд тусдаа бүртгэл, төлбөр эсвэл кредит
+                  хэрэгтэй байж болно. Хүсэлтээ зөвхөн өөрөө илгээнэ.
+                </small>
+              </>
+            ) : (
+              <div className="localReview stack tight">
+                <b>Энэ хичээлд</b>
+                <p>
+                  {l.guide?.scenario
+                    ? scenario.task
+                    : "Жишээний гол нөхцөлийг ялгаад, өөрийн хүсэлтээ бичиж туршаарай. «" +
+                      l.title +
+                      "» сэдвээр зассан хувилбараа хадгална."}
+                </p>
+                <small>
+                  Дадлагаа энд хийнэ. Гаднын бүртгэл, AI түлхүүр, кредит
+                  хэрэггүй. Жишээ, шалгалтыг Rainy урьдчилан бэлдсэн.
+                </small>
+              </div>
+            )}
           </>
         )}
         {step === 1 && (
           <>
-            <p>{tool.access}</p>
-            <Links id={g.tool} />
+            {external ? (
+              <>
+                <p>{tool.access}</p>
+                <Links id={g.tool} />
+              </>
+            ) : (
+              <>
+                <p>
+                  Жишээний нөхцөлийг уншаад, ямар үр дүн гарах ёстойг өөрийн
+                  үгээр бодож үзээрэй.
+                </p>
+                <div className="promptText">
+                  {l.guide
+                    ? g.prompt
+                    : (l.context && l.course >= 12 ? l.context + " " : "") +
+                      l.task}
+                </div>
+                <details>
+                  <summary>Бодит хэрэгсэлд нэвтрэх заавар</summary>
+                  <p>{tool.access}</p>
+                </details>
+              </>
+            )}
             <small>
-              Rainy руу нууц үг, баталгаажуулах код, API түлхүүр оруулах
-              шаардлагагүй.
+              Нууц үг, хувийн мэдээлэл, баталгаажуулах кодоо хичээлд бүү
+              оруулаарай.
             </small>
           </>
         )}
-        {step === 2 && (
-          <>
-            <ol>
-              {tool.clicks.map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ol>
-            {[
-              "0-8",
-              "4-7",
-              "4-6",
-              "4-37",
-              "5-3",
-              "5-36",
-              "5-37",
-              "5-39",
-              "14-0",
-            ].includes(l.id) || l.section === "Засварын хил" ? (
-              <p>
-                Илгээхээсээ өмнө өөрийн эсвэл ашиглах зөвшөөрөлтэй эх зургийг
-                хавсарга. Хувийн мэдээлэл харагдахгүйг шалга.
-              </p>
-            ) : null}
-            <small>
-              Товчны нэр хэл, төхөөрөмж, хувилбараас хамаарч өөр байж болно.
-            </small>
-            <Links id={g.tool} docs />
-          </>
-        )}
+        {step === 2 &&
+          (external ? (
+            <>
+              <ol>
+                {tool.clicks.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ol>
+              <small>
+                Зураг шаардсан бол ашиглах эрхтэй, хувийн мэдээлэлгүй эхийг
+                хавсаргаарай. Товчны нэр хувилбараас шалтгаалж өөр байж болно.
+              </small>
+              <Links id={g.tool} docs />
+            </>
+          ) : (
+            <TrySteps steps={tool.clicks} {...practice} />
+          ))}
         {step === 3 && (
           <>
             {g.english && (
@@ -271,37 +330,57 @@ export function Studio({ l, ctx, onQuiz }) {
               key={String(!!book.english)}
               content={book.english && g.english ? g.english : g.prompt}
             />
-            <small>
-              {g.tool === "voice"
-                ? "Өгүүлбэрүүдийг дангаар нь уншуул."
-                : g.tool === "n8n"
-                  ? "Хүсэлтээ ChatGPT-д өгч, n8n дээр зааврыг шалгана."
-                  : "Сонгосон хэрэгсэлдээ буулгаж, мэдээллээ нягтлаад илгээгээрэй."}{" "}
-              Хүсэлтийг Rainy автоматаар илгээхгүй.
-            </small>
-            <Links id={g.tool} />
+            {external ? (
+              <>
+                <small>
+                  {g.tool === "voice"
+                    ? "Өгүүлбэрүүдийг дангаар нь уншуул."
+                    : g.tool === "n8n"
+                      ? "Хүсэлтээ ChatGPT-д өгч, n8n дээр зааврыг шалгана."
+                      : "Сонгосон хэрэгсэлдээ буулгаж, мэдээллээ нягтлаад илгээгээрэй."}{" "}
+                  Хүсэлтийг Rainy автоматаар илгээхгүй.
+                </small>
+                <Links id={g.tool} />
+              </>
+            ) : (
+              <DraftEditor {...practice} />
+            )}
           </>
         )}
         {step === 4 && (
           <>
-            <small>Жишиг үр дүн ба шалгуур</small>
-            <p>{g.expect}</p>
-            {g.check && <p>{g.check}</p>}
+            {!external && <ReviewPair {...practice} l={l} />}
+            <details open={external || book.choice === scenario.right}>
+              <summary>Жишиг үр дүн ба шалгуур</summary>
+              <p>{g.expect}</p>
+              {g.check && <p>{g.check}</p>}
+            </details>
             {notes(
               "result",
               "Миний ажиглалт",
-              "Хүлээсэн зүйл, бодит үр дүн хоёрын ялгаа юу байв?",
+              "Аль хэсэг нь нөхцөлтэй таарч, аль нь зөрөв?",
             )}
             <Privacy ok={ok} />
           </>
         )}
         {step === 5 && (
           <>
-            <p>{g.fix}</p>
+            {external ? (
+              <p>{g.fix}</p>
+            ) : (
+              <>
+                <p>{scenario.why}</p>
+                <details>
+                  <summary>Rainy багшийн нэмэлт зөвлөгөө</summary>
+                  <p>{g.fix}</p>
+                </details>
+              </>
+            )}
             <p>
               Анхны хувилбараа хадгал. Нэг удаад ганц нөхцөл өөрчлөөд өмнөхтэй
               нь харьцуул.
             </p>
+            {!external && <DraftEditor {...practice} revision />}
             <button className="soft" onClick={() => show(3)}>
               Хүсэлт рүү буцах
             </button>
@@ -309,7 +388,7 @@ export function Studio({ l, ctx, onQuiz }) {
         )}
         {step === 6 && (
           <>
-            <p>{g.project}</p>
+            <p>{external ? g.project : scenario.task}</p>
             {notes(
               "work",
               "Миний бүтээл",
@@ -334,8 +413,8 @@ export function Studio({ l, ctx, onQuiz }) {
               </label>
             ))}
             <small>
-              Гаднын хэрэгслээр хийсэн бүтээлийг Rainy автоматаар үнэлэхгүй.
-              Доорх сорил нь хичээлийн ойлголтыг шалгана.
+              Бүтээлээ та өөрөө үнэлнэ. Доорх сорил нь хичээлийн ойлголтыг
+              шалгана.
             </small>
             <div className="inline">
               <button className="soft" onClick={exportWork}>

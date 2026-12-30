@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import { academy } from "../server/index.js";
 import { lessons } from "../server/content.js";
+import { toolbook } from "../server/tools.js";
 const port = 3147,
   origin = "http://127.0.0.1:" + port;
 const { app, db } = academy({ DB_PATH: ":memory:", PUBLIC_ORIGIN: origin });
@@ -15,6 +16,19 @@ const b = await chromium.launch(config);
 const p = await b.newPage();
 p.setDefaultTimeout(16000);
 const issues = [];
+const network = [];
+const sentinel = "rainy-local-only-315";
+p.context().on("request", (r) => {
+  if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin)
+    network.push(new URL(r.url()).origin);
+  if (r.postData()?.includes(sentinel) || r.url().includes(sentinel))
+    issues.push("workbook text left the browser");
+});
+await p
+  .context()
+  .route(/^https?:\/\//, (r) =>
+    new URL(r.request().url()).origin === origin ? r.continue() : r.abort(),
+  );
 p.on("pageerror", (e) => issues.push(e.message));
 const click = (t) =>
   p.getByRole("button", { name: t, exact: true }).first().click();
@@ -37,21 +51,60 @@ try {
   assert.ok(p.url().endsWith("#lesson/0-0/path"));
   assert.equal(await p.locator(".stepRail button").count(), 7);
   await click("Дараагийн алхам");
+  await has("Эхлэхийн өмнө");
+  assert.equal(await p.locator('.studio a[href^="http"]').count(), 0);
+  await click("Хэрэгслийн заавар");
   await has("Бүртгүүлж нэвтрэх");
+  assert.equal(
+    await p.locator('.studio a[target="_blank"]').getAttribute("href"),
+    "https://chatgpt.com/",
+  );
   await click("Дараагийн алхам");
   await p.locator(".studioPage ol").waitFor();
   assert.equal(await p.locator(".studioPage ol li").count(), 3);
+  await click("Rainy дотор");
+  await p
+    .locator(".trialSteps button")
+    .filter({ hasText: toolbook.chat.clicks[2] })
+    .click();
+  await p
+    .locator(".trialSteps + div [role=status]")
+    .filter({ hasText: "арай эрт" })
+    .waitFor();
+  for (const instruction of toolbook.chat.clicks)
+    await p
+      .locator(".trialSteps button")
+      .filter({ hasText: instruction })
+      .click();
+  await has("Дараалал зөв боллоо. Одоо хүсэлтээ туршаарай.");
   await click("Дараагийн алхам");
   await p.locator(".promptText").waitFor();
+  const first = lessons.find((l) => l.id === "0-0");
+  await p.locator(".localEditor textarea").fill("МонголООР " + sentinel);
+  await click("Түлхүүр үгээ шалгах");
+  await has("Тохирсон түлхүүр үг · 1 / 3");
   await p.locator(".copyPrompt").click();
   await p
     .locator(".studio [role=status]")
     .filter({ hasText: /Хууллаа|Сонгосон/ })
     .waitFor();
   await click("Дараагийн алхам");
+  await p
+    .locator(".localPair button")
+    .filter({ hasText: first.guide.scenario.wrong })
+    .click();
+  await has("Дахин бодоод үзээрэй");
+  await p
+    .locator(".localPair button")
+    .filter({ hasText: first.guide.scenario.right })
+    .click();
+  await has("Зөв сонголт");
   await p.locator(".practiceNote textarea").fill("Хариунд нэг асуулт байна.");
   await click("Дараагийн алхам");
-  await has("Алдаагаа засах");
+  await has("Хүсэлтээ сайжруулах");
+  await p.locator(".localEditor textarea").fill(first.guide.prompt);
+  await click("Түлхүүр үгээ шалгах");
+  await has("Тохирсон түлхүүр үг · 1 → 3 / 3");
   await click("Дараагийн алхам");
   await p.locator(".practiceNote textarea").fill("Анхны бүтээлийн тэмдэглэл");
   for (const box of await p.locator(".studio .criterion input").all())
@@ -255,6 +308,18 @@ try {
   await p.context().setOffline(true);
   await p.reload();
   await has("Офлайн горим · Үнэгүй хичээлүүдийг зочноор үзэж байна.");
+  await visit("lesson/0-0/path");
+  await p.locator(".stepRail button").nth(3).click();
+  assert.ok(
+    (await p.locator(".localEditor textarea").inputValue()).includes(sentinel),
+  );
+  await click("Түлхүүр үгээ шалгах");
+  await has("Тохирсон түлхүүр үг · 1 / 3");
+  await visit("lesson/1-1");
+  await p.locator(".stepRail button").nth(4).click();
+  await has("Орхисон үгийг олох дасгал");
+  await p.locator(".localPair button").first().click();
+  await p.locator(".localPair [role=status]").waitFor();
   await p.context().setOffline(false);
   await p.reload();
   for (const width of [320, 390, 768, 1280]) {
@@ -290,9 +355,10 @@ try {
       );
     }
   }
+  assert.deepEqual(network, []);
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 68 responsive checks",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 68 responsive checks, no third-party requests",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

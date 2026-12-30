@@ -2004,3 +2004,126 @@ code {
     padding: 9px 12px;
   }
 }
+
+.practiceMode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--sub);
+  border-radius: 14px;
+}
+.practiceMode button {
+  font-size: 14px;
+  line-height: 1.3;
+  padding: 9px 6px;
+  min-height: 40px;
+  color: var(--muted);
+  border-radius: 11px;
+}
+.practiceMode [aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--strong);
+  box-shadow: 0 1px 5px #17192b14;
+}
+.studioPage details {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  line-height: 1.6;
+}
+.studioPage summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.studioPage details p {
+  margin-top: 10px;
+}
+.localReview {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--sub);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.localReview b {
+  color: var(--strong);
+}
+.localReview .inline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 620;
+  padding: 5px 10px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.localReview svg {
+  width: 17px;
+}
+.localReview .absent {
+  background: var(--tint);
+  color: var(--strong);
+}
+.trialSteps {
+  display: grid;
+  gap: 10px;
+}
+.trialAction {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  padding: 14px 16px;
+  text-align: left;
+  font-weight: 520;
+  line-height: 1.6;
+  background: var(--surface);
+  font-size: 14px;
+}
+.trialAction > span {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--sub);
+  font-weight: 720;
+  color: var(--muted);
+}
+.trialAction:hover:not(:disabled),
+.trialAction.retry {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.trialAction:disabled,
+.trialAction.pass,
+.localReview .matched {
+  background: #e4f6ed;
+  color: #176648;
+  opacity: 1;
+}
+.dark .trialAction:disabled,
+.dark .trialAction.pass,
+.dark .localReview .matched {
+  color: #8ce6bd;
+  background: #143a31;
+}
+.studioPage .localEditor .practiceNote textarea {
+  line-height: 1.6;
+}
+@media (max-width: 460px) {
+  .practiceMode button {
+    font-size: 12px;
+    padding: 7px 4px;
+  }
+  .localReview {
+    padding: 12px;
+  }
+  .trialAction {
+    padding: 11px;
+    font-size: 13px;
+  }
+}

@@ -1,3 +1,4 @@
+import { practiceText } from "./localPractice";
 import { practiceKey, download } from "./studio";
 import React, { useState } from "react";
 import { Modal, api, save, load } from "./common";
@@ -62,7 +63,13 @@ export function Roadmap({ ctx, active }) {
   const featured = all.filter((l) => level.courses.includes(l.course));
   const reports = featured
     .map((l) => ({ l, entry: load(practiceKey(ctx, l), null) }))
-    .filter(({ entry }) => entry?.result?.trim() || entry?.work?.trim());
+    .filter(
+      ({ entry }) =>
+        entry?.result?.trim() ||
+        entry?.work?.trim() ||
+        entry?.draft?.trim() ||
+        entry?.revision?.trim(),
+    );
   const reviewed = reports.filter(
     ({ entry }) =>
       entry.work.trim() && entry.result.trim() && entry.checked.length === 3,
@@ -77,6 +84,7 @@ export function Roadmap({ ctx, active }) {
           "",
           l.focus,
           toolbook[l.tool].name,
+          ...practiceText(entry),
           "Миний ажиглалт",
           entry.result,
           "Миний бүтээл",
@@ -153,7 +161,8 @@ export function Roadmap({ ctx, active }) {
       </div>
       <small>
         Сонгосон дадлагуудын сорилыг нийт ахицад тооцно. Бүтээлийн үнэлгээг
-        өөрөө хийнэ. Гаднын үйлчилгээ тусдаа эрх эсвэл төлбөр шаардаж болно.
+        өөрөө хийнэ. Rainy дотор дадлага хийхэд гаднын AI бүртгэл, кредит
+        хэрэггүй.
       </small>
     </section>
   );

@@ -40,6 +40,23 @@ for (const line of read("prompt-mn.txt").split(/\r?\n/)) {
   entry.guide.english = entry.guide.prompt;
   entry.guide.prompt = mn;
 }
+for (const line of read("feedback.txt").split(/\r?\n/)) {
+  const [id, keywords, question, right, wrong, why, task, ...extra] =
+    line.split("|");
+  const entry = studios.get(id);
+  const keys = keywords.split(",");
+  if (
+    !entry?.focus ||
+    entry.guide.scenario ||
+    extra.length ||
+    ![question, right, wrong, why, task].every((x) => x?.trim()) ||
+    new Set(keys).size !== 3 ||
+    keys.length !== 3 ||
+    right === wrong
+  )
+    throw Error("Invalid feedback " + id);
+  entry.guide.scenario = { keys, question, right, wrong, why, task };
+}
 export function withStudio(l) {
   // Also applies to earlier admin revisions that predate these fields.
   return { ...l, ...(studios.get(l.id) ?? { tool: courseTools[l.course] }) };

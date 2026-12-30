@@ -88,6 +88,7 @@ export function academy(
         directives: {
           "default-src": ["'self'"],
           "script-src": ["'self'"],
+          "connect-src": ["'self'"],
           "img-src": ["'self'", "data:"],
           "frame-ancestors": ["'none'"],
           "upgrade-insecure-requests": production ? [] : null,
