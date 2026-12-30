@@ -1,3 +1,4 @@
+import { notes } from "./fieldnotes.js";
 import { comparison, methodHint } from "./demonstrations.js";
 import groups from "./cases.json" with { type: "json" };
 
@@ -12,6 +13,7 @@ export const exercises = groups.flatMap(({ cases }, g) =>
     ([topic, input, goal, error, method, result, change, next], j) => {
       const course = 12 + g;
       const [sample, worked, review] = comparison(course + "-" + 5 * j);
+      const [principle, drill, answer] = notes[topic];
       const units = [
         [
           "Зорилго",
@@ -78,13 +80,10 @@ export const exercises = groups.flatMap(({ cases }, g) =>
         term: topic + " · " + term,
         title: topic + " — " + term,
         body: [
-          body + " Энэ удаа «" + topic + "» сэдвээр ажиллая.",
-          body + " Ажлын зорилго нь «" + goal + "».",
-          body +
-            " «" +
-            topic +
-            "» сэдэвт анхны шаардлага ба үр дүнг мөр бүрээр харьцуул.",
-          body + " Ашиглах арга — " + method + ".",
+          principle,
+          methodHint(course + "-" + (5 * j + 1))[0] + " " + body,
+          "Ноорогт «" + error + "» гэж санал болгожээ. " + body,
+          body + " " + method + ".",
           body + " Эхний үр дүн — " + result.replace(/[.]+$/, "") + ".",
         ][k],
         example: [
@@ -113,6 +112,7 @@ export const exercises = groups.flatMap(({ cases }, g) =>
               ? methodHint(course + "-" + (5 * j + k))[0]
               : method + ".",
         task:
+          k === 3 ? prompt + " Дараа нь өөр нөхцөлд бодоорой. " + drill :
           topic + " • " + prompt + (k === 4 ? " " + change + " яах вэ?" : ""),
         solution:
           topic +
@@ -121,7 +121,7 @@ export const exercises = groups.flatMap(({ cases }, g) =>
             goal + ". Шалгах жишиг — " + result,
             method + ". Ингэснээр дараах зорилгод хүрнэ — " + goal,
             "«" + error + "» гэсэн саналыг засна. " + method,
-            method + ". Үр дүн — " + result,
+            method + ". Үр дүн — " + result.replace(/[.]+$/, "") + ". Нэмэлт дасгал. " + answer,
             "Анх — " +
               result.replace(/[.]+$/, "") +
               ". " +
