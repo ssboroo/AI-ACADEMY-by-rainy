@@ -232,7 +232,7 @@ export function Plans({ ctx }) {
               onClick={() =>
                 ctx.user
                   ? run(async () => {
-                      set(await api("orders", { plan }));
+                      set(await api("orders", { plan, amount, days }));
                       await ctx.refresh();
                     })
                   : ctx.sign()

@@ -410,6 +410,9 @@ export function payments({
     const { plan } = req.body;
     if (!provider) return res.sendStatus(503);
     if (!Number.isInteger(plan) || !plans[plan]) return res.sendStatus(400);
+    // Reject stale checkout pages where index 0 represented a different price.
+    if (req.body.amount !== plans[plan][2] || req.body.days !== plans[plan][1])
+      return res.sendStatus(409);
     const [, days, amount] = plans[plan],
       uid = req.user.id,
       now = Date.now();
