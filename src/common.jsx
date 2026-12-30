@@ -187,7 +187,7 @@ export function search(q, items) {
     );
   return items.filter((l) => {
     const value = clean(
-      [l.title, l.term, l.focus, toolbook[l.tool]?.name]
+      [l.title, l.term, l.focus, l.series, toolbook[l.tool]?.name]
         .filter(Boolean)
         .join(" "),
     );

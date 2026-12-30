@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { toolbook, courseTools } from "./tools.js";
+import { workshopNotes } from "./series.js";
 
 const studios = new Map();
 function add(id, tool, focus, guide) {
@@ -59,7 +60,11 @@ for (const line of read("feedback.txt").split(/\r?\n/)) {
 }
 export function withStudio(l) {
   // Also applies to earlier admin revisions that predate these fields.
-  return { ...l, ...(studios.get(l.id) ?? { tool: courseTools[l.course] }) };
+  return {
+    ...l,
+    ...(workshopNotes(l) ??
+      studios.get(l.id) ?? { tool: courseTools[l.course] }),
+  };
 }
 export function studioCatalog(lessons) {
   const ids = new Set(lessons.map((l) => l.id));

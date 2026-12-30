@@ -1,3 +1,4 @@
+import { Experiment } from "./series";
 import { Studio } from "./studio";
 import { studioPath, levels, levelOf } from "./level";
 import { toolbook } from "../server/tools";
@@ -159,10 +160,20 @@ export function Course({ ctx, id }) {
             <ArrowRight />
           </a>
         ))}
+      {items.some((l) => l.series) && (
+        <section className="stack tight">
+          <h2>Сонгон суралцах дадлага</h2>
+          <Rows
+            ctx={ctx}
+            items={items.filter((l) => l.series)}
+            offset={items.findIndex((l) => l.series)}
+          />
+        </section>
+      )}
       <h2>Үндсэн хичээлүүд</h2>
       <div className="list modules">
         {sections(items)
-          .filter((g) => g.title !== "Нэмэлт дадлага")
+          .filter((g) => g.title !== "Нэмэлт дадлага" && !g.items[0].series)
           .map((g) => (
             <details key={g.offset} open={g.items.includes(next)}>
               <summary>
@@ -214,7 +225,7 @@ export function Lesson({ ctx, id }) {
             {toolbook[l.tool]?.name} · {levels[levelOf(l.course)].title} түвшин
           </small>
           <p>
-            Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 24 хичээлд
+            Энэ хичээл Pro багцад багтсан. Суурь болон анхан түвшний 30 хичээлд
             үнэгүй хамрагдаарай.
           </p>
           <button className="primary" onClick={() => go("plans")}>
@@ -252,14 +263,19 @@ function Study({ ctx, l }) {
     ]),
   );
   const pathMode = !!l.focus && ctx.path.endsWith("/path");
-  const featured = pathMode ? studioPath(ctx) : [];
+  const featured = l.series
+    ? ctx.lessons.filter((x) => x.series === l.series)
+    : pathMode
+      ? studioPath(ctx)
+      : [];
   const stop = featured.findIndex((x) => x.id === l.id);
   const group = ctx.by(l.course),
     pos = group.indexOf(l),
-    next = pathMode
-      ? featured[stop + 1]
-      : group.slice(pos + 1).find((x) => !ctx.done.has(x.id)) ||
-        group.find((x) => x.id !== l.id && !ctx.done.has(x.id));
+    next =
+      pathMode || l.series
+        ? featured[stop + 1]
+        : group.slice(pos + 1).find((x) => !ctx.done.has(x.id)) ||
+          group.find((x) => x.id !== l.id && !ctx.done.has(x.id));
   const lab = [3, 4, 5, 12, 13, 14, 15].includes(l.course);
   const camera =
     l.course === 4 &&
@@ -346,15 +362,17 @@ function Study({ ctx, l }) {
           <SaveBtn ctx={ctx} id={l.id} />
         </div>
         <small>
-          {pathMode
-            ? levels[levelOf(l.course)].title +
-              " · Дадлага " +
-              (stop + 1) +
-              " / " +
-              featured.length
-            : challenge
-              ? "Нэмэлт дадлага"
-              : "Хичээл " + (pos + 1) + " / " + group.length}{" "}
+          {l.series
+            ? l.series + " · Дадлага " + (stop + 1) + " / " + featured.length
+            : pathMode
+              ? levels[levelOf(l.course)].title +
+                " · Дадлага " +
+                (stop + 1) +
+                " / " +
+                featured.length
+              : challenge
+                ? "Нэмэлт дадлага"
+                : "Хичээл " + (pos + 1) + " / " + group.length}{" "}
           · {l.term}
         </small>
         <h1>{l.focus || l.title}</h1>
@@ -393,7 +411,7 @@ function Study({ ctx, l }) {
                   : "Сайн байна! Та бүх алхмыг зөв гүйцэтгэлээ.",
               ][stage]}
           </div>
-          {stage === 0 && !challenge && (
+          {stage === 0 && !challenge && !l.series && (
             <button
               className="soft"
               aria-expanded={example}
@@ -415,12 +433,27 @@ function Study({ ctx, l }) {
       <section className="lessonContent panel stack">
         {stage === 0 && (
           <>
+            {l.series && (
+              <div className="stack tight">
+                <small>
+                  Сонгон суралцах дадлага · Батламж авахад заавал үзэхгүй
+                </small>
+                <p className="instruction">{l.body}</p>
+                <div className="example">
+                  <small>Жишээ</small>
+                  <p>{l.example}</p>
+                </div>
+                <Experiment id={l.id} />
+              </div>
+            )}
             <Studio l={l} ctx={ctx} onQuiz={() => advance(1)} />
-            <div className="stack tight">
-              <small>Хичээлийн тайлбар{l.focus ? " · " + l.title : ""}</small>
-              <p className="instruction">{l.body}</p>
-              {l.context && <p>{l.context}</p>}
-            </div>
+            {!l.series && (
+              <div className="stack tight">
+                <small>Хичээлийн тайлбар{l.focus ? " · " + l.title : ""}</small>
+                <p className="instruction">{l.body}</p>
+                {l.context && <p>{l.context}</p>}
+              </div>
+            )}
             {(example || challenge) && (
               <div className="example" ref={sample}>
                 <small>Жишээ</small>
@@ -546,6 +579,13 @@ function Study({ ctx, l }) {
               Хичээл дууслаа
             </h2>
             <p>{l.hint}</p>
+            {l.series && (
+              <p>
+                {next
+                  ? "Дараагийн дадлага · " + next.title
+                  : "Энэ сэдвийн сүүлийн дадлага. Нүүр хуудаснаас өөр сэдэв сонгож болно."}
+              </p>
+            )}
             {pathMode &&
               (next ? (
                 <p>
@@ -558,7 +598,7 @@ function Study({ ctx, l }) {
                   шалгаж, төслийн тайлангаа бэлтгээрэй.
                 </p>
               ))}
-            {!next && <ProjectLink id={l.course} />}
+            {!next && !l.series && <ProjectLink id={l.course} />}
             {!ctx.user && (
               <p>
                 Ахиц энэ төхөөрөмж дээр хадгалагдлаа. Сертификат авахын тулд
@@ -572,11 +612,17 @@ function Study({ ctx, l }) {
                   go(
                     next
                       ? "lesson/" + next.id + (pathMode ? "/path" : "")
-                      : "progress",
+                      : l.series
+                        ? "home"
+                        : "progress",
                   )
                 }
               >
-                {next ? "Дараагийн хичээл" : "Миний ахиц"}
+                {next
+                  ? "Дараагийн хичээл"
+                  : l.series
+                    ? "Сэдэв сонгох"
+                    : "Миний ахиц"}
                 <ArrowRight />
               </button>
               <button className="soft" onClick={() => go("course/" + l.course)}>

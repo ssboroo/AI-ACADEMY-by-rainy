@@ -47,11 +47,11 @@ const solution = (l) => ({
   steps: l.steps,
   errors: 0,
 });
-test("770 unique validated lessons, 24 free, 746 Pro", (t) => {
+test("800 unique validated lessons, 30 free, 770 Pro", (t) => {
   const { db } = setup(t);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 770);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 800);
   assert.ok(lessons.every(validLesson));
-  assert.equal(premium.length, 746);
+  assert.equal(premium.length, 770);
 });
 test("identity, origin checks, session termination and single-use recovery", async (t) => {
   const { call } = setup(t);
@@ -74,7 +74,7 @@ test("verified completion, repeated reviews, certificate and premium isolation",
   const { call, db } = setup(t);
 
   const guest = await call("state");
-  assert.equal(guest.lessons.filter((l) => l.body).length, 24);
+  assert.equal(guest.lessons.filter((l) => l.body).length, 30);
   assert.ok(!guest.lessons[20].correct);
   await call("attempt", solution(lessons[0]), 401);
   await call("register", user);
@@ -179,13 +179,18 @@ test("Gmail as a local identifier, independent display name and saved level", as
   assert.equal(cert.name, "Болор");
   assert.equal(cert.email, undefined);
 });
-test("course counts, legacy identifiers and distinct 770-lesson content", () => {
+test("course counts, legacy identifiers and distinct 800-lesson content", () => {
   const counts = [
     21, 26, 41, 41, 61, 81, 51, 41, 51, 46, 51, 7, 21, 16, 26, 31, 31, 26, 21,
     21, 16, 21,
   ];
   counts
-    .map((n) => n + 1)
+    .map(
+      (n, i) =>
+        n +
+        1 +
+        [0, 2, 4, 3, 4, 4, 0, 1, 0, 0, 0, 1, 1, 1, 2, 2, 0, 4, 0, 0, 0, 1][i],
+    )
     .forEach((count, i) =>
       assert.deepEqual(
         lessons.filter((l) => l.course === i).map((l) => l.id),
@@ -200,7 +205,7 @@ test("course counts, legacy identifiers and distinct 770-lesson content", () => 
     "question",
     "body",
   ])
-    assert.equal(new Set(lessons.map((l) => l[key])).size, 770, key);
+    assert.equal(new Set(lessons.map((l) => l[key])).size, 800, key);
   for (const l of lessons) {
     assert.ok(l.question.endsWith("?"), l.id);
     assert.ok(l.example.length > 50 && l.solution.length > 45, l.id);
@@ -243,8 +248,8 @@ for (const courses of [
       assert.equal(state.certs.length, courses.length);
       db.exec("UPDATE users SET until=0");
       const expired = await call("state");
-      assert.equal(expired.lessons.filter((l) => l.example).length, 24);
-      assert.equal(expired.lessons.filter((l) => l.solution).length, 24);
+      assert.equal(expired.lessons.filter((l) => l.example).length, 30);
+      assert.equal(expired.lessons.filter((l) => l.solution).length, 30);
     },
   );
 
@@ -423,7 +428,7 @@ test("five guided levels map every lesson to an actionable Mongolian practice", 
     }
     prompts.add(g.prompt);
   }
-  assert.equal(prompts.size, 770);
+  assert.equal(prompts.size, 800);
   assert.equal(lessons.filter((l) => l.guide?.english).length, 56);
   const { call, db } = setup(t);
   const guest = await call("state");
@@ -438,4 +443,76 @@ test("five guided levels map every lesson to an actionable Mongolian practice", 
   assert.ok(
     pro.lessons.find((l) => l.id === "5-4").guide.english.includes("pan"),
   );
+});
+
+test("five elective series retain their sources, steps and Pro boundaries after an edit", async (t) => {
+  const { call, db } = setup(t);
+  const series = lessons.filter((l) => l.series);
+  assert.deepEqual(series, lessons.slice(770));
+  assert.equal(series.filter((l) => l.free).length, 6);
+  assert.deepEqual(
+    [...Map.groupBy(series, (l) => l.series).values()].map((x) => x.length),
+    [6, 6, 6, 6, 6],
+  );
+  for (const l of series) {
+    assert.match(
+      l.source,
+      /^https:\/\/github\.com\/(microsoft|huggingface)\/[\w-]+\/blob\/[a-f0-9]{40}\/.+\.md$/,
+    );
+    assert.equal(l.guide.scenario.task, l.task);
+    assert.ok(l.guide.scenario.question.endsWith("?"), l.id);
+    assert.notEqual(l.question, l.guide.scenario.question);
+    assert.notEqual(l.guide.project, l.task);
+  }
+  const guest = (await call("state")).lessons.filter(
+    (l) => l.series && !l.free,
+  );
+  assert.equal(guest.length, 24);
+  for (const l of guest)
+    for (const key of [
+      "body",
+      "solution",
+      "source",
+      "guide",
+      "steps",
+      "correct",
+    ])
+      assert.equal(l[key], undefined);
+  await call("register", user);
+  const paid = series.find((l) => !l.free);
+  await call("attempt", solution(paid), 403);
+  db.exec("UPDATE users SET admin=1");
+  const task = "Шинэчилсэн дасгалын нөхцөлийг шалга.";
+  const saved = await call("admin/lesson", {
+    ...paid,
+    task,
+    series: "",
+    source: "",
+    guide: null,
+  });
+  assert.equal(saved.source, paid.source);
+  assert.equal(saved.guide.scenario.task, task);
+  assert.equal(saved.series, paid.series);
+  assert.deepEqual(
+    (await call("state")).lessons.find((l) => l.id === paid.id),
+    saved,
+  );
+  for (const l of series) await call("attempt", solution(l));
+  assert.equal((await call("state")).certs.length, 0);
+  assert.equal((await call("graduation")).remaining, 748);
+  const course = paid.course;
+  for (const l of lessons.filter(
+    (l) => l.course === course && !l.challenge && !l.series,
+  ))
+    await call("attempt", solution(l));
+  assert.equal((await call("state")).certs[0].course, course);
+});
+
+test("course certificates require only the original core even where new electives exist", async (t) => {
+  const { call, db } = setup(t);
+  await call("register", user);
+  db.exec("UPDATE users SET until=9999999999999");
+  for (const l of lessons.slice(0, 748).filter((l) => l.course === 1))
+    await call("attempt", solution(l));
+  assert.equal((await call("state")).certs[0].course, 1);
 });

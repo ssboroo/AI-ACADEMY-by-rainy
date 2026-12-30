@@ -1,0 +1,19 @@
+{
+  "prompt": "https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/04-prompt-engineering-fundamentals/README.md",
+  "advanced": "https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/05-advanced-prompts/README.md",
+  "ux": "https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/12-designing-ux-for-ai-applications/README.md",
+  "rag": "https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/15-rag-and-vector-databases/README.md",
+  "compare": "https://github.com/microsoft/generative-ai-for-beginners/blob/899f0de456385848e639b37ec639ad6ea097f97a/02-exploring-and-comparing-different-llms/README.md",
+  "edit": "https://github.com/huggingface/diffusers/blob/a3159a156ea2e7de15ec981de18517ead8ba8a36/docs/source/en/using-diffusers/img2img.md",
+  "mask": "https://github.com/huggingface/diffusers/blob/a3159a156ea2e7de15ec981de18517ead8ba8a36/docs/source/en/using-diffusers/inpaint.md",
+  "video": "https://github.com/huggingface/diffusers/blob/a3159a156ea2e7de15ec981de18517ead8ba8a36/docs/source/en/using-diffusers/text-img2vid.md",
+  "seed": "https://github.com/huggingface/diffusers/blob/a3159a156ea2e7de15ec981de18517ead8ba8a36/docs/source/en/using-diffusers/reusing_seeds.md",
+  "control": "https://github.com/huggingface/diffusers/blob/a3159a156ea2e7de15ec981de18517ead8ba8a36/docs/source/en/using-diffusers/controlnet.md",
+  "plan": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/07-planning-design/README.md",
+  "handoff": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/08-multi-agent/README.md",
+  "context": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/12-context-engineering/README.md",
+  "memory": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/13-agent-memory/README.md",
+  "eval": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/10-ai-agents-production/README.md",
+  "trust": "https://github.com/microsoft/ai-agents-for-beginners/blob/f0de570ad689264df1af32b379bc1c1fce498363/06-building-trustworthy-agents/README.md",
+  "diffusion": "https://github.com/huggingface/diffusion-models-class/blob/72bf3dd739da641075dcff0ee54ce28e7a38a8ab/README.md"
+}

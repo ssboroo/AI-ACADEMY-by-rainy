@@ -24,6 +24,7 @@ const derive = (pass, salt) =>
     p: 3,
     maxmem: 64 * 1024 * 1024,
   });
+const required = (l) => !l.challenge && !l.series;
 const day = 86400000;
 const text = (s, min = 1, max = 200) =>
   typeof s === "string" && s.trim().length >= min && s.length <= max;
@@ -64,7 +65,7 @@ export function academy(
     ).values(),
   ];
   if (
-    seed.length !== 770 ||
+    seed.length !== 800 ||
     new Set(seed.map((l) => l.id)).size !== seed.length ||
     !seed.every(validLesson)
   )
@@ -239,6 +240,7 @@ export function academy(
               term: l.term,
               tool: l.tool,
               focus: l.focus,
+              series: l.series,
               course: l.course,
               free: false,
             },
@@ -289,9 +291,9 @@ export function academy(
     const rows = progress(uid);
     const completed = new Set(rows.map((p) => p.lesson));
     if (
-      !l.challenge &&
+      required(l) &&
       all()
-        .filter((x) => x.course === l.course && !x.challenge)
+        .filter((x) => x.course === l.course && required(x))
         .every((x) => completed.has(x.id))
     ) {
       db.prepare("INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)").run(
@@ -378,15 +380,7 @@ export function academy(
     res.json(withStudio(lesson));
   });
 
-  graduation(
-    app,
-    db,
-    env,
-    origin,
-    auth,
-    admin,
-    seed.filter((l) => !l.challenge),
-  );
+  graduation(app, db, env, origin, auth, admin, seed.filter(required));
   payments(app, db, provider, auth, limit(12));
   app.use("/api", (_, res) => res.sendStatus(404));
   app.use(

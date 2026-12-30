@@ -154,7 +154,43 @@ try {
   assert.ok(p.url().endsWith("#lesson/1-4/path"));
   await p.reload();
   await visit("home");
-  await has("1/770");
+  await has("1/800");
+  assert.equal(await p.locator(".electives button").count(), 5);
+  assert.equal(await p.locator(".electiveList a").count(), 6);
+  await click("AI видео төлөвлөлт");
+  await p.locator('.electiveList a[href="#lesson/5-84"]').click();
+  await rendered("lesson/5-84");
+  await has("Багц үзэх");
+  await visit("home");
+  await p.locator('.electiveList a[href="#lesson/1-28"]').click();
+  await rendered("lesson/1-28");
+  const daily = lessons.find((l) => l.id === "1-28");
+  await click("Хэрэгслийн заавар");
+  assert.equal(
+    await p
+      .locator('.studio a[href^="https://github.com/"]')
+      .getAttribute("href"),
+    daily.source,
+  );
+  await click("Rainy дотор");
+  await p.locator(".stepRail button").nth(4).click();
+  await p
+    .locator(".localPair button")
+    .filter({ hasText: daily.guide.scenario.wrong })
+    .click();
+  await has(daily.guide.scenario.why);
+  await p
+    .locator(".localPair button")
+    .filter({ hasText: daily.guide.scenario.right })
+    .click();
+  await has("Зөв сонголт");
+  await click("Дасгал хийх");
+  for (const step of daily.steps)
+    await p.locator(".choice").filter({ hasText: step }).click();
+  await click("Өөрийгөө шалгах");
+  await p.locator(".choice").filter({ hasText: daily.correct }).click();
+  await click("Дараагийн хичээл");
+  await rendered("lesson/2-42");
   await visit("home");
   await p.locator(".card .save").first().click();
   await visit("saved");
@@ -185,6 +221,15 @@ try {
   await has("Сургалтын эрх");
   db.exec("UPDATE users SET admin=1");
   await p.reload();
+  await visit("lesson/4-64");
+  const sim = p.locator(".simulator");
+  await sim.locator("input").first().fill("190");
+  await sim.locator("input").last().fill("15");
+  await has("Толбо бүтэн багтлаа. Хайрцаг хамгаалагдсан.");
+  await visit("lesson/5-84");
+  await sim.locator("select").selectOption("24");
+  await sim.locator("input").fill("120");
+  await has("120 ÷ 24 = 5 секунд. Яг 5 секунд боллоо.");
   await visit("lesson/5-4/path");
   await p.locator(".stepRail button").nth(3).click();
   await has(lessons.find((l) => l.id === "5-4").guide.prompt);
@@ -320,6 +365,10 @@ try {
   await has("Орхисон үгийг олох дасгал");
   await p.locator(".localPair button").first().click();
   await p.locator(".localPair [role=status]").waitFor();
+  await visit("lesson/1-27");
+  await has(lessons.find((l) => l.id === "1-27").body);
+  await visit("lesson/5-84");
+  await has("Багц үзэх");
   await p.context().setOffline(false);
   await p.reload();
   for (const width of [320, 390, 768, 1280]) {
@@ -330,6 +379,9 @@ try {
       "course/1",
       "lesson/1-0",
       "lesson/4-32",
+      "lesson/4-64",
+      "lesson/5-84",
+      "lesson/21-22",
       "lesson/5-81",
       "lesson/5-4/path",
       "lesson/21-20/path",
@@ -358,7 +410,7 @@ try {
   assert.deepEqual(network, []);
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 68 responsive checks, no third-party requests",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 80 responsive checks, no third-party requests",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

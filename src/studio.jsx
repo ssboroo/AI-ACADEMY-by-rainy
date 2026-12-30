@@ -182,7 +182,7 @@ export function Studio({ l, ctx, onQuiz }) {
         names[5],
         g.fix,
         "",
-        external ? g.project : scenario.task,
+        external || l.series ? g.project : scenario.task,
         book.work,
         "",
         ...criteria.map(
@@ -237,6 +237,16 @@ export function Studio({ l, ctx, onQuiz }) {
             {external ? (
               <>
                 <Links id={g.tool} />
+                {l.source && (
+                  <a
+                    className="link inline"
+                    href={l.source}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    Сэдвийн эх сурвалж · GitHub (англи)
+                  </a>
+                )}
                 <small>
                   Гаднын үйлчилгээнд тусдаа бүртгэл, төлбөр эсвэл кредит
                   хэрэгтэй байж болно. Хүсэлтээ зөвхөн өөрөө илгээнэ.
@@ -388,7 +398,7 @@ export function Studio({ l, ctx, onQuiz }) {
         )}
         {step === 6 && (
           <>
-            <p>{external ? g.project : scenario.task}</p>
+            <p>{external || l.series ? g.project : scenario.task}</p>
             {notes(
               "work",
               "Миний бүтээл",

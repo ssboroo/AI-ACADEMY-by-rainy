@@ -2127,3 +2127,93 @@ code {
     font-size: 13px;
   }
 }
+
+.electives {
+  margin: 22px 0;
+}
+.electiveList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 335px), 1fr));
+  gap: 8px;
+}
+.electiveList a {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.electiveList a:hover {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.electiveList a > b {
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  color: var(--strong);
+  border-radius: 10px;
+  min-width: 34px;
+  height: 34px;
+}
+.electiveList a > svg {
+  color: var(--muted);
+  width: 17px;
+}
+.electiveList small {
+  display: block;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.simulator {
+  background: var(--sub);
+  padding: 16px;
+  border-radius: 16px;
+}
+.simulator svg {
+  width: 100%;
+  height: auto;
+  max-width: 460px;
+  align-self: center;
+}
+.simulator label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.simulator p {
+  color: var(--ink);
+}
+.timeStrip {
+  height: 22px;
+  position: relative;
+  background: var(--line);
+  border-radius: 4px;
+}
+.timeStrip div {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.timeStrip span {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  background: var(--ink);
+}
+
+.seriesMenu {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+}
+.seriesMenu button {
+  line-height: 1.4;
+  padding: 9px;
+  text-wrap: balance;
+}

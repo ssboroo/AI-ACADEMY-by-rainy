@@ -64,6 +64,7 @@ import {
   Glossary,
   Certificate,
 } from "./learning";
+import { Series } from "./series";
 import { Lab } from "./lab";
 
 const nav = [
@@ -135,7 +136,11 @@ function Dashboard({ ctx }) {
   const guided =
     load("guided" + (ctx.user?.id || 0), true) &&
     (recentLesson?.focus || !recentLesson);
-  const journey = guided ? studioPath(ctx) : path;
+  const journey = recentLesson?.series
+    ? ctx.lessons.filter((l) => l.series === recentLesson.series)
+    : guided
+      ? studioPath(ctx)
+      : path;
   const last = recentLesson || path.find((l) => l.course === first);
   const current = ctx.done.has(last.id)
     ? journey
@@ -265,6 +270,7 @@ function Dashboard({ ctx }) {
         </section>
       )}
       <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
+      <Series ctx={ctx} recent={recentLesson} />
       <div className="between heading">
         <h2>Санал болгох сургалтууд</h2>
         <button className="link" onClick={() => go("courses")}>
@@ -586,6 +592,7 @@ function App() {
               section: l.section,
               tool: l.tool,
               focus: l.focus,
+              series: l.series,
               course: l.course,
               free: false,
             },
