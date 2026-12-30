@@ -188,6 +188,14 @@ export function Plans({ ctx }) {
         note("Төлбөр баталгаажлаа. Эрх нээгдсэн.");
       } else note("Төлбөр хараахан баталгаажаагүй байна.");
     });
+  const gateway = ctx.mode === "wire" ? "Wire.mn" : "QPay";
+  React.useEffect(() => {
+    const order = new URLSearchParams(location.search).get("order");
+    if (ctx.user && ctx.mode === "wire" && /^[a-f0-9]{24}$/.test(order)) {
+      history.replaceState(null, "", location.pathname + "#plans");
+      check(order);
+    }
+  }, [ctx.user?.id, ctx.mode]);
   const active = ctx.mode !== "off";
   return (
     <div className="stack">
@@ -206,7 +214,7 @@ export function Plans({ ctx }) {
       )}
       {!active && (
         <div className="example">
-          Одоогоор QPay төлбөр идэвхгүй байна. Үнэгүй хичээлээ үзэх боломжтой.
+          Одоогоор онлайн төлбөр идэвхгүй байна. Үнэгүй хичээлээ үзэх боломжтой.
         </div>
       )}
       {ctx.mode === "sandbox" && (
@@ -230,14 +238,14 @@ export function Plans({ ctx }) {
                   : ctx.sign()
               }
             >
-              {!active ? "Түр хаалттай" : ctx.user ? "QPay" : "Нэвтрэх"}
+              {!active ? "Түр хаалттай" : ctx.user ? gateway : "Нэвтрэх"}
             </button>
           </div>
         ))}
       </div>
       {invoice && (
         <Modal
-          title={"QPay · " + price(invoice.amount)}
+          title={gateway + " · " + price(invoice.amount)}
           close={() => set(null)}
         >
           <p>
