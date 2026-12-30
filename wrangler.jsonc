@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rainy-ai-academy",
+  "main": "edge/worker.js",
+  "compatibility_date": "2026-08-10",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "keep_vars": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/healthz"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ACADEMY", "class_name": "Academy" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Academy"] }],
+  "vars": {
+    "PUBLIC_ORIGIN": "https://rainy-ai-academy.ai-social-shop-cloudflare.workers.dev",
+    "CERTIFIER_GROUP_ID": "01mb18w8rdwcj5kagcrhbdp8t8",
+  },
+}

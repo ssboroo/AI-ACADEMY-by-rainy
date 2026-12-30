@@ -14,3 +14,7 @@ playwright-report/
 
 *.pem
 *.key
+
+.wrangler/
+.dev.vars*
+.edge-build/

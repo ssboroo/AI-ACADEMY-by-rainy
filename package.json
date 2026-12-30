@@ -7,10 +7,12 @@
     "node": ">=24.14"
   },
   "scripts": {
-    "build": "vite build && node build.js",
+    "build": "vite build && node build.js && node edge/build.js",
     "start": "node server/index.js",
     "test": "node --test test/*.test.js",
-    "e2e": "node test/browser.js"
+    "e2e": "node test/browser.js",
+    "build:worker": "npm run build && wrangler deploy --dry-run",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
@@ -18,6 +20,7 @@
     "express-rate-limit": "8.7.6",
     "google-auth-library": "11.4.1",
     "helmet": "9.0.0",
+    "jose": "6.3.1",
     "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -26,6 +29,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "prettier": "3.10.3",
-    "vite": "8.4.6"
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
   }
 }

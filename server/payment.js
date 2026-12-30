@@ -87,8 +87,7 @@ export function payments(app, db, provider, auth, limited) {
         (!p.object_id || p.object_id === order.invoice),
     );
     if (!payment) return false;
-    db.exec("BEGIN IMMEDIATE");
-    try {
+    const applyPayment = () => {
       const now = Date.now();
       const paid = db
         .prepare(
@@ -101,6 +100,14 @@ export function payments(app, db, provider, auth, limited) {
           order.days * 86400000,
           order.uid,
         );
+    };
+    if (db.transactionSync) {
+      db.transactionSync(applyPayment);
+      return true;
+    }
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      applyPayment();
       db.exec("COMMIT");
       return true;
     } catch (e) {

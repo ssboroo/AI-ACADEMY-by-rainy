@@ -31,18 +31,17 @@ export async function deliver(token, groupId, recipient, request = fetch) {
   return data.id;
 }
 export function graduation(app, db, env, origin, auth, admin, seed) {
+  const signing = env.BADGE_KEY_FILE || env.BADGE_KEY;
   const live = env.CERTIFIER_MODE === "live",
     token = env.CERTIFIER_TOKEN,
     group = env.CERTIFIER_GROUP_ID;
-  if (
-    live &&
-    (!token || !group || !origin.startsWith("https://") || !env.BADGE_KEY_FILE)
-  )
+  if (live && (!token || !group || !origin.startsWith("https://") || !signing))
     throw Error("Incomplete live credentials configuration");
   db.exec(`CREATE TABLE IF NOT EXISTS projects(uid INTEGER PRIMARY KEY REFERENCES users,id TEXT UNIQUE,work TEXT,reviewer INTEGER,feedback TEXT,marks TEXT,issued TEXT,badge TEXT,delivery TEXT,provider TEXT);
  CREATE TABLE IF NOT EXISTS demoKeys(id INTEGER PRIMARY KEY,pem TEXT);`);
   let key;
-  if (env.BADGE_KEY_FILE)
+  if (env.BADGE_KEY) key = env.BADGE_KEY;
+  else if (env.BADGE_KEY_FILE)
     key = createPrivateKey(readFileSync(env.BADGE_KEY_FILE));
   else {
     const row = db.prepare("SELECT pem FROM demoKeys WHERE id=1").get();
@@ -60,7 +59,7 @@ export function graduation(app, db, env, origin, auth, admin, seed) {
     issuer = {
       id: base + "/issuer",
       type: ["Profile"],
-      name: "Rainy AI Academy" + (env.BADGE_KEY_FILE ? "" : " (DEMO)"),
+      name: "Rainy AI Academy" + (signing ? "" : " (DEMO)"),
       url: origin,
     };
   const achievement = {
@@ -101,7 +100,7 @@ export function graduation(app, db, env, origin, auth, admin, seed) {
       p = project(uid);
     res.json({
       live,
-      demoKey: !env.BADGE_KEY_FILE,
+      demoKey: !signing,
       remaining: missing(uid),
       work: p?.work,
       marks: p?.marks,

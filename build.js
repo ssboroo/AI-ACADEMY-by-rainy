@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const files = readdirSync("dist", { recursive: true }).filter(
-  (f) => /\.[a-z0-9]+$/i.test(f) && f !== "sw.js",
+  (f) => /\.[a-z0-9]+$/i.test(f) && f !== "sw.js" && f !== "_headers",
 );
 const h = createHash("sha256").update(readFileSync("sw.js"));
 for (const file of files) h.update(file).update(readFileSync("dist/" + file));
