@@ -1,0 +1,119 @@
+.goalLink,
+.goalRow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.goalLink > svg:first-child,
+.goalRow > span:first-child {
+  color: var(--strong);
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 10px;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.goalLink > div,
+.goalRow strong {
+  flex: 1;
+  min-width: 0;
+}
+.goalLink h3 {
+  margin: 5px 0;
+}
+.goalGrid,
+.goalPlan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.goalPlan {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+.goalGrid button,
+.goalChoice {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.goalGrid button[aria-pressed="true"],
+.goalChoice[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.goalGrid button:hover,
+.goalChoice:hover,
+.goalLink:hover {
+  border-color: var(--accent);
+}
+.goalRow {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+  line-height: 1.5;
+}
+.goalRow span:last-child,
+.goalCheck {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.goalPlan .goalCheck input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.goalPlan textarea {
+  width: 100%;
+  margin-top: 8px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.goalPlan section {
+  min-width: 0;
+}
+.goalPlan .primary {
+  max-width: 100%;
+  white-space: normal;
+}
+@media (max-width: 950px) {
+  .goalPlan {
+    grid-template-columns: 100%;
+  }
+  .goalGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .goalGrid button {
+    padding: 10px;
+    font-size: 14px;
+  }
+  .goalLink,
+  .goalRow {
+    gap: 9px;
+  }
+  .goalRow > span:first-child {
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+  }
+  .goalGrid {
+    gap: 8px;
+  }
+}

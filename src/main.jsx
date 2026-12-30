@@ -1,3 +1,4 @@
+import { Goals, GoalLink, GoalReturn } from "./Goals";
 import {
   Roadmap,
   courseOrder,
@@ -70,6 +71,7 @@ import { Lab } from "./lab";
 const nav = [
   ["home", "Нүүр хуудас", House],
   ["courses", "Бүх сургалт", LibraryBig],
+  ["goals", "Зорилгоор сурах", Sparkles],
   ["lab", "Лаборатори", FlaskConical],
   ["words", "Нэр томьёо", BookOpen],
   ["progress", "Миний ахиц", ChartNoAxesColumn],
@@ -269,6 +271,7 @@ function Dashboard({ ctx }) {
           </div>
         </section>
       )}
+      <GoalLink ctx={ctx} />
       <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
       <Series ctx={ctx} recent={recentLesson} />
       <div className="between heading">
@@ -371,12 +374,19 @@ function Shell({ ctx, modal, show, refresh }) {
             </button>
           </section>
         );
+      case "goals":
+        return <Goals key={ctx.user?.id || "guest"} ctx={ctx} />;
       case "course":
         return <Course ctx={ctx} id={+id} />;
       case "project":
         return <Project ctx={ctx} id={+id} />;
       case "lesson":
-        return <Lesson ctx={ctx} id={id} />;
+        return (
+          <>
+            <GoalReturn ctx={ctx} id={id} />
+            <Lesson ctx={ctx} id={id} />
+          </>
+        );
       case "lab":
         return <Lab ctx={ctx} />;
       case "words":
@@ -423,7 +433,7 @@ function Shell({ ctx, modal, show, refresh }) {
               {(ctx.user?.admin ? [...nav, more[2]] : nav).map(
                 ([p, title, Icon], i) => (
                   <React.Fragment key={p}>
-                    {(i === 0 || i === 4) && (
+                    {(i === 0 || i === 5) && (
                       <small>{i ? "МИНИЙ ХЭСЭГ" : "СУРАЛЦАХ"}</small>
                     )}
                     <a
@@ -531,7 +541,9 @@ function Shell({ ctx, modal, show, refresh }) {
         </main>
         <footer className="between">
           <small>© Rainy Studio</small>
-          <a className="link" href="/privacy/">Нууцлалын бодлого</a>
+          <a className="link" href="/privacy/">
+            Нууцлалын бодлого
+          </a>
           <button className="link" onClick={() => show("help")}>
             Хэрэглээ ба нууцлал
           </button>

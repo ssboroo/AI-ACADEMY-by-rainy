@@ -1,6 +1,11 @@
 const files = ASSETS;
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(files))),
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => c.addAll(files))
+      .then(() => self.skipWaiting()),
+  ),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(
