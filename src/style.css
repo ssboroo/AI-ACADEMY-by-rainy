@@ -2243,3 +2243,139 @@ code {
   font-size: 0.6em;
   font-weight: 500;
 }
+dialog:has(.academy-sign) {
+  width: min(440px, calc(100% - 24px));
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 24px 72px #080e2633;
+}
+dialog:has(.academy-sign) > .stack {
+  padding: clamp(18px, 5vw, 30px);
+  gap: 20px;
+}
+dialog:has(.academy-sign) h2 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.academy-sign {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.academy-sign .primary,
+.sign-google {
+  min-height: 48px;
+  width: 100%;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.sign-google {
+  background: white;
+  color: #202124;
+  border: 1px solid #c9ced8;
+  flex-wrap: wrap;
+  padding: 9px;
+  gap: 8px;
+}
+.sign-google:disabled {
+  opacity: 1;
+  color: #535c6e;
+}
+.sign-google:not(:disabled):hover {
+  background: #f4f8ff;
+  border-color: #8ab4f8;
+}
+.sign-google span {
+  font-size: 11px;
+  background: #eff1f5;
+  padding: 4px 7px;
+  border-radius: 7px;
+}
+.sign-divider,
+.sign-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sign-divider:before,
+.sign-divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+.academy-sign input {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 400;
+  height: 46px;
+  background: var(--sub);
+  border-radius: 11px;
+}
+.academy-sign input::placeholder {
+  font-size: 14px;
+  color: var(--muted);
+}
+.academy-sign input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.sign-pass {
+  display: grid;
+  gap: 8px;
+}
+.sign-pass .between {
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.sign-pass .between button,
+.sign-footer button {
+  color: var(--strong);
+  font-size: 13px;
+  min-height: 24px;
+}
+.sign-field {
+  position: relative;
+}
+.sign-field input {
+  padding-right: 46px;
+}
+.sign-field button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 46px;
+  height: 46px;
+  color: var(--muted);
+}
+.sign-footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.academy-sign small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: -8px;
+  line-height: 1.5;
+}
+.academy-sign [role="alert"] {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 380px) {
+  .sign-google {
+    font-size: 14px;
+    gap: 5px;
+    padding: 7px 4px;
+  }
+  .sign-google span {
+    font-size: 10px;
+    padding: 4px;
+  }
+  .academy-sign label {
+    font-size: 13px;
+  }
+}

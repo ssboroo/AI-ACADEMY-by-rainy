@@ -1,7 +1,15 @@
 import { Graduation } from "./Graduation";
 import React, { useState } from "react";
 import { Modal, api, go, price, date, load, save } from "./common";
-import { ShieldCheck, ArrowRight, Crown, Check, LogOut } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ArrowRight,
+  Crown,
+  Check,
+  LogOut,
+} from "lucide-react";
 
 export function Sign({ ctx, close }) {
   const [mode, setMode] = useState("login"),
@@ -9,6 +17,12 @@ export function Sign({ ctx, close }) {
     [busy, setBusy] = useState(false),
     [key, setKey] = useState("");
   const [name, setName] = useState("");
+  const [visible, setVisible] = useState(false);
+  function switchMode(next) {
+    setVisible(false);
+    setError("");
+    setMode(next);
+  }
   async function oauth() {
     setBusy(true);
     try {
@@ -53,21 +67,44 @@ export function Sign({ ctx, close }) {
           </button>
         </>
       ) : (
-        <form className="stack" onSubmit={submit}>
-          {ctx.google && !ctx.offline && mode !== "recover" && (
+        <form className="academy-sign" onSubmit={submit} key={mode}>
+          {mode !== "recover" && (
             <>
               <button
-                className="soft"
+                className="sign-google"
                 type="button"
                 onClick={oauth}
-                disabled={busy}
+                disabled={busy || !ctx.google || ctx.offline}
               >
-                Google-ээр үргэлжлүүлэх
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.29-2.66l-3.57-2.76c-.98.66-2.23 1.05-3.72 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.37c1.62 0 3.07.56 4.21 1.65l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"
+                  />
+                </svg>
+                Google-ээр нэвтрэх
+                {(!ctx.google || ctx.offline) && (
+                  <span>{ctx.offline ? "Офлайн" : "Түр хаалттай"}</span>
+                )}
               </button>
-              <small>
-                Эсвэл сургалтын бүртгэлээрээ нэвтрээрэй. Google бүртгэл тусдаа
-                үүснэ.
-              </small>
+              <div className="sign-divider">эсвэл</div>
             </>
           )}
           <label>
@@ -82,12 +119,15 @@ export function Sign({ ctx, close }) {
               spellCheck={false}
               required
               autoComplete="username"
-              placeholder="boroo25@gmail.com"
+              placeholder="name@gmail.com"
             />
           </label>
-          {name.includes("@") ? (
-            <>
-              {mode === "register" && (
+          {mode === "register" &&
+            (name.includes("@") ? (
+              <>
+                <small>
+                  Google-ийн нууц үгээ ашиглалгүй тусдаа нууц үг сонгоорой.
+                </small>
                 <label>
                   Сертификат дээрх нэр
                   <input
@@ -95,69 +135,99 @@ export function Sign({ ctx, close }) {
                     maxLength={40}
                     pattern="[a-zA-Zа-яА-ЯёЁөӨүҮ0-9 ._]{1,40}"
                     required
-                    placeholder="Болор"
+                    placeholder="Таны нэр"
+                    autoComplete="name"
                   />
                 </label>
-              )}
+              </>
+            ) : (
               <small>
-                Gmail хаягийг зөвхөн нэвтрэх нэрээр ашиглана. Google-ийн нууц
-                үгээ бүү оруулаарай. Тусдаа нууц үг сонгоно уу.
+                Нэр 3–32 тэмдэгттэй байна. Үсэг, тоо, цэг, зураас болон доогуур
+                зураас ашиглаж болно.
               </small>
-            </>
-          ) : (
-            <small>
-              Хэрэглэгчийн нэр 3–32 тэмдэгттэй байна. Монгол, латин үсэг, тоо,
-              цэг, доогуур зураас эсвэл зураас ашиглана.
-            </small>
-          )}
+            ))}
           {mode === "recover" && (
             <label>
               Сэргээх код
-              <input required name="recovery" />
+              <input
+                required
+                name="recovery"
+                placeholder="Хадгалсан кодоо оруулна уу"
+                autoComplete="off"
+              />
             </label>
           )}
-          <label>
-            {mode === "recover" ? "Шинэ нууц үг" : "Нууц үг"}
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={10}
-              maxLength={128}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              placeholder="10-аас доошгүй тэмдэгт"
-            />
-          </label>
+          <div className="sign-pass">
+            <div className="between">
+              <label htmlFor="academy-password">
+                {mode === "recover" ? "Шинэ нууц үг" : "Нууц үг"}
+              </label>
+              {mode === "login" && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => switchMode("recover")}
+                >
+                  Нууц үг мартсан уу?
+                </button>
+              )}
+            </div>
+            <div className="sign-field">
+              <input
+                id="academy-password"
+                name="password"
+                type={visible ? "text" : "password"}
+                required
+                minLength={10}
+                maxLength={128}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                placeholder={
+                  mode === "login"
+                    ? "Нууц үгээ оруулна уу"
+                    : "10-аас доошгүй тэмдэгт"
+                }
+              />
+              <button
+                type="button"
+                aria-label={visible ? "Нууц үг нуух" : "Нууц үг харуулах"}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
+          </div>
           {mode === "register" && (
             <small>
-              Нэр, хичээлийн ахиц, төлбөрийн бүртгэлийг серверт хадгална.
-              Холбоосыг нь мэддэг хүн сертификат дээрх нэр, сургалт, огноог үзэж
-              болно.
+              Нэр, ахиц, төлбөрийн мэдээллийг хадгална. Сертификатын холбоосоор
+              нэр, сургалт, огноо харагдана.
             </small>
           )}
           {error && <p role="alert">{error}</p>}
-          <button className="primary" disabled={busy}>
-            {titles[mode]}
-            <ArrowRight />
+          <button type="submit" className="primary" disabled={busy}>
+            {busy ? "Түр хүлээнэ үү…" : titles[mode]}
+            <ArrowRight size={18} />
           </button>
-          <div className="between">
-            {Object.keys(titles)
-              .filter((m) => m !== mode)
-              .map((m) => (
-                <button
-                  type="button"
-                  key={m}
-                  className="link"
-                  onClick={() => {
-                    setMode(m);
-                    setError("");
-                  }}
-                >
-                  {titles[m]}
-                </button>
-              ))}
+          <div className="sign-footer">
+            {mode === "login"
+              ? "Бүртгэлгүй юу?"
+              : mode === "register"
+                ? "Бүртгэлтэй юу?"
+                : ""}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                switchMode(mode === "login" ? "register" : "login")
+              }
+            >
+              {mode === "login"
+                ? "Бүртгүүлэх"
+                : mode === "register"
+                  ? "Нэвтрэх"
+                  : "Нэвтрэх хэсэгт буцах"}
+            </button>
           </div>
         </form>
       )}
