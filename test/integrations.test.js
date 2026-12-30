@@ -116,3 +116,39 @@ test("Worker-style routing protects paid answers, handles session, progress, OAu
   assert.equal(next.progress.length, 1);
   assert.equal(next.user.level, 2);
 });
+
+test("Resend uses the configured sender once and refuses to forward credentials on redirect", async (t) => {
+  const db = new DatabaseSync(":memory:");
+  t.after(() => db.close());
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    calls.push({ url, opts });
+    return Response.json({ id: "example" });
+  });
+  const from = "Rainy AI Academy <business@rainy.studio>";
+  const send = welcomeService(
+    db,
+    { MAIL_FROM: from, RESEND_API_KEY: "dummy" },
+    origin,
+  );
+  await send(15, "learner@example.org", "Бат");
+  await send(15, "learner@example.org", "Бат");
+  assert.equal(calls.length, 1);
+  const [{ url, opts }] = calls;
+  assert.equal(url, "https://api.resend.com/emails");
+  assert.equal(opts.redirect, "error");
+  assert.equal(opts.headers.Authorization, "Bearer dummy");
+  assert.match(
+    opts.headers["Idempotency-Key"],
+    /^academy-welcome-[a-f0-9]{64}$/,
+  );
+  const message = JSON.parse(opts.body);
+  assert.equal(message.from, from);
+  assert.equal(message.to, "learner@example.org");
+  assert.ok(message.html.includes("Тавтай морил Бат!"));
+  assert.ok(!opts.body.includes("dummy"));
+  assert.equal(
+    db.prepare("SELECT status FROM welcome_mail").get().status,
+    "accepted",
+  );
+});

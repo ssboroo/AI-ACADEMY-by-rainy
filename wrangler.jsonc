@@ -3,7 +3,7 @@
   "name": "rainy-ai-academy",
   "main": "edge/worker.js",
   "compatibility_date": "2026-08-10",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": ["nodejs_compat", "fetch_redirect_error"],
   "workers_dev": true,
   "preview_urls": false,
   "keep_vars": true,
@@ -19,5 +19,6 @@
   "vars": {
     "PUBLIC_ORIGIN": "https://rainy-ai-academy.ai-social-shop-cloudflare.workers.dev",
     "CERTIFIER_GROUP_ID": "01mb18w8rdwcj5kagcrhbdp8t8",
+    "MAIL_FROM": "Rainy AI Academy <business@rainy.studio>",
   },
 }
