@@ -70,5 +70,32 @@ export function studioCatalog(lessons) {
   const ids = new Set(lessons.map((l) => l.id));
   for (const id of studios.keys())
     if (!ids.has(id)) throw Error("Unknown studio " + id);
-  return lessons.map(withStudio);
+  const examples = readExamples();
+  for (const id of examples.keys())
+    if (!ids.has(id)) throw Error("Unknown example " + id);
+  return lessons.map((lesson) => {
+    const l = withStudio(lesson);
+    if (!examples.has(l.id)) {
+      if (l.course >= 12 && l.unitPart) return l;
+      throw Error("Missing example " + l.id);
+    }
+    return { ...l, illustration: examples.get(l.id) };
+  });
+}
+
+// Each row starts at a permanent lesson ID. Following cells advance by one.
+function readExamples() {
+  const examples = new Map();
+  for (const line of read("mongolian.txt").split(/\r?\n/)) {
+    const [start, ...cells] = line.split("|");
+    if (!/^\d+-\d+$/.test(start) || !cells.length) throw Error(start);
+    const [course, offset] = start.split("-").map(Number);
+    cells.forEach((text, i) => {
+      const id = course + "-" + (offset + i);
+      if (examples.has(id) || text.length < 45 || !/[ӨҮА-Яа-яөү]/.test(text))
+        throw Error("Invalid Mongolian example " + id);
+      examples.set(id, text);
+    });
+  }
+  return examples;
 }

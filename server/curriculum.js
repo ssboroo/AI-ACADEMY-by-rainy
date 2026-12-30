@@ -19,19 +19,17 @@ for (const line of readFileSync(
 
 // A worked case has five concrete decisions. Practice reconstructs one
 // decision at a time. The fifth exercise uses a separate transfer problem.
-function practice(part, section, title, term, scene, decision, principle) {
+function practice(part, section, title, scene, decision, principle) {
   if (part === 5) return applications.get(section);
   const prompts = [
     "«" +
-      term +
-      "» гэдгийг энэ жишээгээр тайлбарла. Эхний үйлдлийг шинэ ажилтанд зориулж бич.",
-    "«" +
       title +
-      "» алхмыг өөрөө гүйцэтгэ. Ямар утга эсвэл үйлдлийг сонгосноо тайлбарла.",
-    "«" +
+      "» гэдгийг өөрийн үгээр тайлбарла. Энэ тохиолдолд юунаас эхлэх вэ?",
+    "Энэ жишээнд «" +
       title +
-      "» хэсгийг хамтрагчдаа зааж байна гэж төсөөл. Юу хийх, яагаад хэрэгтэйг хоёр өгүүлбэрээр бич.",
-    "«" + title + "» хэсгийн үр дүнг бич. Ямар зарчмаар шалгаснаа тайлбарла.",
+      "» алхмыг яаж хийх вэ? Сонголтынхоо шалтгааныг бич.",
+    "Хамт ажилладаг хүн тань энэ ажлыг анх удаа хийх гэж байна. Юу хийх, яагаад гэдгийг хоёр өгүүлбэрээр тайлбарла.",
+    "«" + title + "» алхмыг хийж үз. Үр дүнгээ юутай тулгаж шалгасан бэ?",
   ];
   return {
     task: scene + " " + prompts[part - 1],
@@ -77,9 +75,9 @@ export function expand(course) {
       free: false,
       context,
       unitPart: part,
-      body: principle + " " + lessonNote,
+      body: part === 1 ? principle + " " + lessonNote : lessonNote,
       example: scene + " " + decision,
-      ...practice(part, section, title, term, scene, decision, principle),
+      ...practice(part, section, title, scene, decision, principle),
       transfer: part === 5,
       steps,
       question,

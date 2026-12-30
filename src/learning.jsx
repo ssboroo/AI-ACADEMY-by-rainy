@@ -433,12 +433,27 @@ function Study({ ctx, l }) {
       <section className="lessonContent panel stack">
         {stage === 0 && (
           <>
+            <div className="stack tight">
+              <small>{l.focus ? l.title : "Гол санаа"}</small>
+              <p className="instruction">{l.body}</p>
+              {l.illustration && (
+                <div className="example">
+                  <small>Жишээгээр ойлгоё</small>
+                  <p className="instruction">{l.illustration}</p>
+                </div>
+              )}
+              {l.context && (
+                <div>
+                  <small>Дасгалын нөхцөл</small>
+                  <p className="instruction">{l.context}</p>
+                </div>
+              )}
+            </div>
             {l.series && (
               <div className="stack tight">
                 <small>
                   Сонгон суралцах дадлага · Батламж авахад заавал үзэхгүй
                 </small>
-                <p className="instruction">{l.body}</p>
                 <div className="example">
                   <small>Жишээ</small>
                   <p>{l.example}</p>
@@ -447,13 +462,6 @@ function Study({ ctx, l }) {
               </div>
             )}
             <Studio l={l} ctx={ctx} onQuiz={() => advance(1)} />
-            {!l.series && (
-              <div className="stack tight">
-                <small>Хичээлийн тайлбар{l.focus ? " · " + l.title : ""}</small>
-                <p className="instruction">{l.body}</p>
-                {l.context && <p>{l.context}</p>}
-              </div>
-            )}
             {(example || challenge) && (
               <div className="example" ref={sample}>
                 <small>Жишээ</small>
@@ -803,6 +811,16 @@ function Practice({ l, hideExample, title = "Бие дааж туршаарай"
       )}
       <label>
         {l.task}
+        {l.extraTask && (
+          <span
+            className="instruction"
+            style={{ display: "block", marginTop: 12 }}
+          >
+            <b>Дараагийн дасгал</b>
+            <br />
+            {l.extraTask}
+          </span>
+        )}
         <textarea
           maxLength={2400}
           rows={3}
@@ -840,6 +858,12 @@ function Practice({ l, hideExample, title = "Бие дааж туршаарай"
         <div className="example">
           <small>Жишиг хариу</small>
           <p>{l.solution}</p>
+          {l.extraAnswer && (
+            <>
+              <small>Дараагийн дасгалын хариу</small>
+              <p>{l.extraAnswer}</p>
+            </>
+          )}
         </div>
       )}
     </section>
