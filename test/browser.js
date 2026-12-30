@@ -154,7 +154,66 @@ try {
   assert.ok(p.url().endsWith("#lesson/1-4/path"));
   await p.reload();
   await visit("home");
-  await has("1/800");
+  await has("1/1000");
+  await p.locator(".missionsLink").click();
+  await rendered("missions");
+  assert.equal(await p.locator(".missionCard").count(), 40);
+  await click("Үнэгүй");
+  assert.equal(await p.locator(".missionCard").count(), 2);
+  await p.getByLabel("Төсөл хайх").fill("Хавсаргах файлаа");
+  assert.equal(await p.locator(".missionCard").count(), 1);
+  await p.locator(".missionCard").click();
+  await rendered("missions/0-22");
+  const task = lessons.find((l) => l.id === "0-22");
+  await p.locator(".example summary").click();
+  await has(task.guide.model);
+  await p.locator('a.primary[href="#lesson/0-22"]').click();
+  await rendered("lesson/0-22");
+  await p.locator(".stepRail button").nth(4).click();
+  await p
+    .locator(".localPair button")
+    .filter({ hasText: task.guide.scenario.right })
+    .click();
+  await has("Зөв сонголт");
+  await p.locator(".stepRail button").last().click();
+  await p.locator(".practiceNote textarea").fill(sentinel + "-mission");
+  await click("Дасгал хийх");
+  for (const step of task.steps)
+    await p.locator(".choice").filter({ hasText: step }).click();
+  await click("Өөрийгөө шалгах");
+  await has(task.context);
+  await p.locator(".choice").filter({ hasText: task.wrong }).click();
+  await p.locator(".choice").filter({ hasText: task.correct }).click();
+  await click("Дараагийн хичээл");
+  await rendered("lesson/0-23");
+  await visit("progress");
+  await p.locator(".corrections").filter({ hasText: task.title }).waitFor();
+  await visit("missions/0-22");
+  await has("1 / 5 хариулт");
+  await p.locator(".workbook summary").first().click();
+  assert.equal(await p.locator(".workbook .example").count(), 1);
+  await has(task.solution);
+  await p.locator(".workbook textarea").fill(sentinel + "-result");
+  await p.reload();
+  await p.locator(".workbook textarea").waitFor();
+  assert.equal(
+    await p.locator(".workbook textarea").inputValue(),
+    sentinel + "-result",
+  );
+  const missionDownload = p.waitForEvent("download");
+  await click("Төслийн тайлан татах");
+  const savedBook = await missionDownload;
+  assert.equal(savedBook.suggestedFilename(), "Rainy-mission-0-22.txt");
+  const stream = await savedBook.createReadStream();
+  let exported = "";
+  for await (const chunk of stream) exported += chunk.toString();
+  assert.ok(
+    exported.includes(sentinel + "-result") &&
+      exported.includes(sentinel + "-mission"),
+  );
+  await visit("missions/21-33");
+  assert.equal(await p.locator(".workbook").count(), 0);
+  await visit("home");
   assert.equal(await p.locator(".electives button").count(), 5);
   assert.equal(await p.locator(".electiveList a").count(), 6);
   await click("AI видео төлөвлөлт");
@@ -253,7 +312,7 @@ try {
   await p.locator("select").first().selectOption("2");
   await p.waitForSelector("[lang=en]");
   await visit("course/21");
-  await p.locator(".projectLink").click();
+  await p.locator('.projectLink[href^="#project/"]').click();
   await p.waitForSelector(".project textarea");
   await visit("lesson/12-4");
   await p.waitForSelector(".study");
@@ -325,7 +384,7 @@ try {
   await p.locator(".modules details").last().locator(".rowbtn").last().click();
   await has(lessons.find((l) => l.id === "10-50").title);
   await visit("course/10");
-  await p.locator(".projectLink").click();
+  await p.locator('.projectLink[href^="#project/"]').click();
   await p.fill(".project textarea", "Номын сангийн жишээ");
   await p.locator(".criterion input").first().check();
   await p.reload();
@@ -369,6 +428,11 @@ try {
   await has(lessons.find((l) => l.id === "1-27").body);
   await visit("lesson/5-84");
   await has("Багц үзэх");
+  await visit("missions/0-22");
+  await has("1 / 5 хариулт");
+  await visit("missions/21-33");
+  await has("Энэ төслийн хичээлүүд Pro эрхээр нээгдэнэ.");
+  assert.equal(await p.locator(".workbook").count(), 0);
   await p.context().setOffline(false);
   await p.reload();
   for (const width of [320, 390, 768, 1280]) {
@@ -377,6 +441,10 @@ try {
       "home",
       "courses",
       "course/1",
+      "missions",
+      "missions/4-66",
+      "lesson/0-22",
+      "lesson/21-37",
       "lesson/1-0",
       "lesson/4-32",
       "lesson/4-64",
@@ -410,7 +478,7 @@ try {
   assert.deepEqual(network, []);
   assert.deepEqual(issues, []);
   console.log(
-    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 80 responsive checks, no third-party requests",
+    "PASS: guest, quiz retry, signup, progress sync, permissions, labs, offline, projects, notes, 96 responsive checks, no third-party requests",
   );
 } catch (e) {
   console.log("Browser scenario failed at", p.url());

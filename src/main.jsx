@@ -64,12 +64,14 @@ import {
   Glossary,
   Certificate,
 } from "./learning";
+import { Missions } from "./missions";
 import { Series } from "./series";
 import { Lab } from "./lab";
 
 const nav = [
   ["home", "Нүүр хуудас", House],
   ["courses", "Бүх сургалт", LibraryBig],
+  ["missions", "Төслөөр сурах", BookOpenText],
   ["lab", "Лаборатори", FlaskConical],
   ["words", "Нэр томьёо", BookOpen],
   ["progress", "Миний ахиц", ChartNoAxesColumn],
@@ -136,11 +138,13 @@ function Dashboard({ ctx }) {
   const guided =
     load("guided" + (ctx.user?.id || 0), true) &&
     (recentLesson?.focus || !recentLesson);
-  const journey = recentLesson?.series
-    ? ctx.lessons.filter((l) => l.series === recentLesson.series)
-    : guided
-      ? studioPath(ctx)
-      : path;
+  const journey = recentLesson?.mission
+    ? ctx.lessons.filter((l) => l.mission === recentLesson.mission)
+    : recentLesson?.series
+      ? ctx.lessons.filter((l) => l.series === recentLesson.series)
+      : guided
+        ? studioPath(ctx)
+        : path;
   const last = recentLesson || path.find((l) => l.course === first);
   const current = ctx.done.has(last.id)
     ? journey
@@ -269,6 +273,16 @@ function Dashboard({ ctx }) {
           </div>
         </section>
       )}
+      {ctx.lessons.some((l) => l.mission) && (
+        <a className="panel projectLink missionsLink" href="#missions">
+          <BookOpenText />
+          <div>
+            <small>40 төсөл · 200 хичээл</small>
+            <h3>Төслөөр сурах</h3>
+          </div>
+          <ArrowRight />
+        </a>
+      )}
       <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
       <Series ctx={ctx} recent={recentLesson} />
       <div className="between heading">
@@ -371,6 +385,8 @@ function Shell({ ctx, modal, show, refresh }) {
             </button>
           </section>
         );
+      case "missions":
+        return <Missions ctx={ctx} id={id} />;
       case "course":
         return <Course ctx={ctx} id={+id} />;
       case "project":
@@ -593,6 +609,7 @@ function App() {
               tool: l.tool,
               focus: l.focus,
               series: l.series,
+              mission: l.mission,
               course: l.course,
               free: false,
             },
@@ -658,6 +675,13 @@ function App() {
     saved,
     refresh,
     sign: () => show("sign"),
+    corrections: data.lessons.filter((l) =>
+      progress.some(
+        (p) =>
+          p.lesson === l.id &&
+          (data.user ? p.level === 0 : p.attempt?.errors > 0),
+      ),
+    ),
     reviews: data.lessons.filter((l) =>
       progress.some((p) => p.lesson === l.id && p.due <= Date.now()),
     ),

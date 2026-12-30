@@ -1,4 +1,5 @@
 import { studioCatalog } from "./studio.js";
+import { missions } from "./missions.js";
 import { electives } from "./series.js";
 import { challenges } from "./challenges.js";
 import { expand, counts } from "./curriculum.js";
@@ -89,5 +90,5 @@ export const lessons = studioCatalog(
     .map((l) => ({ ...l, ...practice[l.id] }))
     // Append the new units after all previously assigned IDs, including practicums.
     .concat(counts.flatMap((_, course) => expand(course)))
-    .concat(challenges, electives),
+    .concat(challenges, electives, missions),
 );

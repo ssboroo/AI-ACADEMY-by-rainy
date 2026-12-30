@@ -6,7 +6,7 @@ const stop = new Set(
     "хэсгийн хэсгийг бодит ашиглах байна байвал хэрэгтэй шаардлага тусад өгүүлбэрээр тайлбарла жишээгээр өөрчлөх өөрчлөгдөх ямар бичих бичээд тэмдэглэ зорилго дараах тухай өгсөн гэсэн жишээ нэгийг шинэ тохиолдолд Монгол хэлээр тохиолдол оронд бэлтгэ шалга эхний сонгосноо ажилтанд",
   ),
 );
-function markers(source) {
+export function markers(source) {
   const candidates = [...new Set(tokenize(source))];
   const words = candidates.filter(
     (w) => (w.length >= 4 && !stop.has(w)) || /^\d+$/.test(w),

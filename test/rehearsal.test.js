@@ -6,7 +6,7 @@ import { academy } from "../server/index.js";
 import { fieldwork } from "../server/tools.js";
 import { practiceCase, inspectDraft, pairFor } from "../server/rehearsal.js";
 
-test("all 800 local practices work without a network or inference provider", (t) => {
+test("all 1000 local practices work without a network or inference provider", (t) => {
   t.mock.method(globalThis, "fetch", () =>
     assert.fail("unexpected network request"),
   );
@@ -14,7 +14,7 @@ test("all 800 local practices work without a network or inference provider", (t)
   for (const l of lessons) {
     const g = fieldwork(l),
       s = practiceCase(l, g);
-    if (l.focus || l.series) {
+    if (l.focus || l.series || l.mission) {
       assert.ok(l.guide.scenario, l.id);
       curated++;
     } else {
@@ -35,7 +35,7 @@ test("all 800 local practices work without a network or inference provider", (t)
     assert.equal(inspectDraft("", s).count, 0, l.id);
     assert.equal(inspectDraft("…", s).count, 0, l.id);
   }
-  assert.equal(curated, 76);
+  assert.equal(curated, 276);
   assert.equal(globalThis.fetch.mock.calls.length, 0);
 });
 test("local checks recognize terms, punctuation and exact numbers, without a semantic grade", () => {
@@ -66,8 +66,8 @@ test("learning server starts with no credentials, restricts connections and prot
   assert.equal(guest.google, false);
   assert.equal(guest.mode, "off");
   assert.equal(guest.pro, false);
-  assert.equal(guest.lessons.filter((l) => l.guide?.scenario).length, 18);
-  assert.equal(guest.lessons.filter((l) => l.free).length, 30);
+  assert.equal(guest.lessons.filter((l) => l.guide?.scenario).length, 28);
+  assert.equal(guest.lessons.filter((l) => l.free).length, 40);
   assert.equal(
     guest.lessons.some((l) => !l.free && l.guide),
     false,
@@ -87,7 +87,7 @@ test("learning server starts with no credentials, restricts connections and prot
     await request(origin + "/api/state", { headers: { cookie } })
   ).json();
   assert.ok(all.pro);
-  assert.equal(all.lessons.filter((l) => l.guide?.scenario).length, 76);
-  assert.equal(all.lessons.filter((l) => l.body).length, 800);
+  assert.equal(all.lessons.filter((l) => l.guide?.scenario).length, 276);
+  assert.equal(all.lessons.filter((l) => l.body).length, 1000);
   assert.equal(globalThis.fetch.mock.calls.length, 0);
 });

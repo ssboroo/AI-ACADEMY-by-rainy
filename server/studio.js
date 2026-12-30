@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { toolbook, courseTools } from "./tools.js";
+import { missionNotes } from "./missions.js";
 import { workshopNotes } from "./series.js";
 
 const studios = new Map();
@@ -62,7 +63,8 @@ export function withStudio(l) {
   // Also applies to earlier admin revisions that predate these fields.
   return {
     ...l,
-    ...(workshopNotes(l) ??
+    ...(missionNotes(l) ??
+      workshopNotes(l) ??
       studios.get(l.id) ?? { tool: courseTools[l.course] }),
   };
 }

@@ -182,7 +182,7 @@ export function Studio({ l, ctx, onQuiz }) {
         names[5],
         g.fix,
         "",
-        external || l.series ? g.project : scenario.task,
+        external || l.series || l.mission ? g.project : scenario.task,
         book.work,
         "",
         ...criteria.map(
@@ -237,6 +237,15 @@ export function Studio({ l, ctx, onQuiz }) {
             {external ? (
               <>
                 <Links id={g.tool} />
+                {g.target && (
+                  <>
+                    <small>
+                      Хүсэлтээрээ эхлээд ажлын төлөвлөгөө гаргана. Бэлтгэсэн
+                      заавраа дараа нь дараах хэрэгсэлд өөрөө туршиж болно.
+                    </small>
+                    <Links id={g.target} docs />
+                  </>
+                )}
                 {l.source && (
                   <a
                     className="link inline"
@@ -398,13 +407,21 @@ export function Studio({ l, ctx, onQuiz }) {
         )}
         {step === 6 && (
           <>
-            <p>{external || l.series ? g.project : scenario.task}</p>
+            {l.mission && <small>Б · Шинэ нөхцөлд өөрөө шийдээрэй</small>}
+            <p className="promptText">
+              {external || l.series || l.mission ? g.project : scenario.task}
+            </p>
             {notes(
               "work",
               "Миний бүтээл",
               "Хэрэглэсэн хүсэлт, файлын нэр, засвар ба шалгасан үр дүн…",
             )}
             <Privacy ok={ok} />
+            {l.mission && (
+              <a className="inline link" href={"#missions/" + l.mission}>
+                Төслийн дэвтэрт харах <ArrowRight />
+              </a>
+            )}
             <b>Өөрийн үнэлгээ · {book.checked.length}/3</b>
             {criteria.map((c, i) => (
               <label className="criterion" key={i}>

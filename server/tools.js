@@ -322,7 +322,7 @@ export function fieldwork(l) {
   const tool = l.tool || courseTools[l.course],
     custom = l.guide;
   const [brief, check, fix] = briefs[l.course];
-  if (custom?.project) return { ...custom, tool };
+  if (custom?.project) return { ...custom, tool: custom.tool ?? tool };
   if (custom) {
     const still = l.course === 4;
     return {

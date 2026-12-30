@@ -2217,3 +2217,43 @@ code {
   padding: 9px;
   text-wrap: balance;
 }
+
+.missionsLink {
+  margin-top: 20px;
+}
+.missionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+.missionCard {
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.missionCard h3 {
+  line-height: 1.4;
+}
+.missionCard svg,
+.missionIntro .link {
+  color: var(--strong);
+}
+.missionCard:hover {
+  border-color: var(--accent);
+}
+.missionIntro .inline .soft {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.workbook details {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.workbook details[open] summary {
+  margin-bottom: 12px;
+}
+.workbook .promptText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

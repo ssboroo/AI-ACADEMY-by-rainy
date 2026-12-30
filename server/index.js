@@ -24,7 +24,7 @@ const derive = (pass, salt) =>
     p: 3,
     maxmem: 64 * 1024 * 1024,
   });
-const required = (l) => !l.challenge && !l.series;
+const required = (l) => !l.challenge && !l.series && !l.mission;
 const day = 86400000;
 const text = (s, min = 1, max = 200) =>
   typeof s === "string" && s.trim().length >= min && s.length <= max;
@@ -65,7 +65,7 @@ export function academy(
     ).values(),
   ];
   if (
-    seed.length !== 800 ||
+    seed.length !== 1000 ||
     new Set(seed.map((l) => l.id)).size !== seed.length ||
     !seed.every(validLesson)
   )
@@ -241,6 +241,7 @@ export function academy(
               tool: l.tool,
               focus: l.focus,
               series: l.series,
+              mission: l.mission,
               course: l.course,
               free: false,
             },
