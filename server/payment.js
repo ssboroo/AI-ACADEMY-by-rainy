@@ -113,9 +113,18 @@ export function payments(app, db, provider, auth, limited) {
     const { plan } = req.body;
     if (!provider) return res.sendStatus(503);
     if (!Number.isInteger(plan) || !plans[plan]) return res.sendStatus(400);
-    const [, days, amount] = plans[plan],
-      uid = req.user.id,
+    const uid = req.user.id,
       now = Date.now();
+    const [, days, first, regular] = plans[plan];
+    const amount = db
+      .prepare(
+        "SELECT 1 FROM orders WHERE uid=? AND paid IS NOT NULL AND mode IN ('wire','live') LIMIT 1",
+      )
+      .get(uid)
+      ? regular
+      : first;
+    if (req.body.amount !== amount || req.body.days !== days)
+      return res.sendStatus(409);
     const previous = db
       .prepare(
         "SELECT * FROM orders WHERE uid=? AND amount=? AND mode=? AND payment IS NULL AND created>? ORDER BY created DESC LIMIT 1",

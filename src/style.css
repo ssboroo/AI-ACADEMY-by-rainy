@@ -2217,3 +2217,29 @@ code {
   padding: 9px;
   text-wrap: balance;
 }
+.plans > .panel:only-child {
+  max-width: 520px;
+  width: 100%;
+}
+.newyear {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--tint);
+}
+.newyear strong {
+  color: var(--strong);
+}
+.newyear p,
+.newyear h2 {
+  margin: 0;
+}
+.newyear h2 {
+  font-size: clamp(24px, 4vw, 36px);
+}
+.newyear del {
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 500;
+}

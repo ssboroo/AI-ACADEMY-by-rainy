@@ -221,11 +221,27 @@ export function Plans({ ctx }) {
         <b>QPay туршилтын орчин · Бодит төлбөр бүү шилжүүлээрэй.</b>
       )}
       <div className="plans">
-        {ctx.plans.map(([name, days, amount], plan) => (
+        {ctx.plans.map(([name, days, amount, regular], plan) => (
           <div className="panel stack" key={name}>
-            <Crown />
-            <b>{name}</b>
-            <h2>{price(amount)}</h2>
+            <div className="inline">
+              <Crown />
+              <b>Rainy Pro · {name}</b>
+            </div>
+            {amount < regular ? (
+              <div className="newyear">
+                <strong>Шинэ жилийн хямдрал</strong>
+                <p>Эхний сар</p>
+                <h2>
+                  <del>{price(regular)}</del> {price(amount)}
+                </h2>
+                <p>
+                  Эхний 30 хоногт {price(regular - amount)} хэмнэнэ. Дараагийн
+                  сунгалт бүр {price(regular)}.
+                </p>
+              </div>
+            ) : (
+              <h2>{price(amount)}</h2>
+            )}
             <button
               className="primary"
               disabled={!active || busy}

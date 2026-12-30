@@ -94,6 +94,7 @@ export function merchant(env, request = fetch) {
         {
           amount,
           currency: "MNT",
+          expires_at: Math.floor(Date.now() / 1000) + 900,
           description: "Rainy AI Academy " + id,
           metadata: { order_id: id },
         },
@@ -229,7 +230,19 @@ async function core({
       google: !!google,
       pro: pro(u),
       mode: provider?.mode || "off",
-      plans,
+      plans:
+        u &&
+        (await get(
+          "SELECT 1 FROM orders WHERE uid=? AND paid IS NOT NULL AND mode IN ('wire','live') LIMIT 1",
+          u.id,
+        ))
+          ? plans.map(([name, days, , regular]) => [
+              name,
+              days,
+              regular,
+              regular,
+            ])
+          : plans,
       courses,
       lessons: catalog().map((l) =>
         l.free || pro(u)
@@ -410,31 +423,50 @@ export function payments({
     const { plan } = req.body;
     if (!provider) return res.sendStatus(503);
     if (!Number.isInteger(plan) || !plans[plan]) return res.sendStatus(400);
-    // Reject stale checkout pages where index 0 represented a different price.
-    if (req.body.amount !== plans[plan][2] || req.body.days !== plans[plan][1])
-      return res.sendStatus(409);
-    const [, days, amount] = plans[plan],
-      uid = req.user.id,
+    const uid = req.user.id,
       now = Date.now();
+    const [, days, first, regular] = plans[plan];
+    const amount = (await get(
+      "SELECT 1 FROM orders WHERE uid=? AND paid IS NOT NULL AND mode IN ('wire','live') LIMIT 1",
+      uid,
+    ))
+      ? regular
+      : first;
+    if (req.body.amount !== amount || req.body.days !== days)
+      return res.sendStatus(409);
     const previous = await get(
       "SELECT * FROM orders WHERE uid=? AND amount=? AND mode=? AND payment IS NULL AND created>? ORDER BY created DESC LIMIT 1",
       uid,
       amount,
       provider.mode,
-      now - 600000,
+      now - 900000,
     );
     if (previous?.detail) return res.json(JSON.parse(previous.detail));
     if (previous && now - previous.created < 20000) return res.sendStatus(409);
     const id = key().slice(0, 24);
-    await run(
-      "INSERT INTO orders(id,uid,amount,days,mode,created) VALUES(?,?,?,?,?,?)",
+    // Reserve one checkout atomically, including across tabs. Allow a
+    // short margin for invoice creation before starting a new checkout.
+    const reserved = await run(
+      `INSERT INTO orders(id,uid,amount,days,mode,created)
+       SELECT ?,?,?,?,?,? WHERE NOT EXISTS (
+         SELECT 1 FROM orders WHERE uid=? AND mode='wire' AND paid IS NULL
+         AND created>? AND (invoice IS NOT NULL OR created>?)
+       ) AND (?=0 OR NOT EXISTS (
+         SELECT 1 FROM orders WHERE uid=? AND paid IS NOT NULL AND mode IN ('wire','live')
+       ))`,
       id,
       uid,
       amount,
       days,
       provider.mode,
       now,
+      uid,
+      now - 930000,
+      now - 30000,
+      Number(amount === first),
+      uid,
     );
+    if (!reserved.changes) return res.sendStatus(409);
     const info = await provider.create(id, uid, amount);
     if (!info.invoice_id) throw Error("Missing invoice");
     const detail = {

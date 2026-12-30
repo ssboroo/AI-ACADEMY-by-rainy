@@ -228,7 +228,20 @@ export function academy(
       google: !!google,
       pro: pro(u),
       mode: provider?.mode || "off",
-      plans,
+      plans:
+        u &&
+        db
+          .prepare(
+            "SELECT 1 FROM orders WHERE uid=? AND paid IS NOT NULL AND mode IN ('wire','live') LIMIT 1",
+          )
+          .get(u.id)
+          ? plans.map(([name, days, , regular]) => [
+              name,
+              days,
+              regular,
+              regular,
+            ])
+          : plans,
       courses,
       lessons: all().map((l) =>
         l.free || pro(u)
