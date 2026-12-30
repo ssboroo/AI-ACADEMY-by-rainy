@@ -65,8 +65,11 @@ export function Sign({ ctx, close }) {
                 Google-ээр үргэлжлүүлэх
               </button>
               <small>
-                Эсвэл сургалтын бүртгэлээрээ нэвтрээрэй. Google бүртгэл тусдаа
-                үүснэ.
+                Google-ээр анх нэвтрэхэд таны нэр, имэйл хаягаар тусдаа бүртгэл
+                үүснэ.{" "}
+                <a href="/privacy/" target="_blank" rel="noopener">
+                  Нууцлалын бодлого
+                </a>
               </small>
             </>
           )}

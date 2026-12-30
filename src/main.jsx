@@ -544,9 +544,11 @@ function Shell({ ctx, modal, show, refresh }) {
           {page()}
         </main>
         <footer className="between">
-          <small>© Rainy Studio</small>
+          <small>
+            © Rainy Studio · <a href="/privacy/">Нууцлалын бодлого</a>
+          </small>
           <button className="link" onClick={() => show("help")}>
-            Хэрэглээ ба нууцлал
+            Тусламж
           </button>
         </footer>
       </div>
