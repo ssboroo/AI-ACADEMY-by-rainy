@@ -5,10 +5,8 @@ services:
     environment:
       PUBLIC_ORIGIN: https://${DOMAIN:?Set DOMAIN}
       TRUST_PROXY: "1"
-      QPAY_MODE: ${QPAY_MODE:-off}
-      QPAY_USER: ${QPAY_USER:-}
-      QPAY_PASSWORD: ${QPAY_PASSWORD:-}
-      QPAY_CODE: ${QPAY_CODE:-}
+      WIRE_API_KEY: ${WIRE_API_KEY:-}
+      WIRE_WEBHOOK_SECRET: ${WIRE_WEBHOOK_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:

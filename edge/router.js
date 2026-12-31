@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 // Adapter for the small set of route and response methods used by installApi.
 export function httpRoutes() {
   const routes = [],
@@ -120,17 +121,21 @@ export function httpRoutes() {
 export async function json(req, res, next) {
   if (req.method === "POST" && req.is("application/json")) {
     if (+req.get("content-length") > 32768) return res.sendStatus(413);
-    let size = 0,
-      raw = "";
-    const decoder = new TextDecoder();
+    let size = 0;
+    const chunks = [];
     if (req.request.body)
       for await (const bytes of req.request.body) {
         size += bytes.byteLength;
         if (size > 32768) return res.sendStatus(413);
-        raw += decoder.decode(bytes, { stream: true });
+        chunks.push(bytes);
       }
+    const raw = Buffer.concat(chunks);
+    if (req.path === "/wire/webhook") {
+      req.rawBody = raw;
+      return next();
+    }
     try {
-      req.body = JSON.parse(raw + decoder.decode() || "{}");
+      req.body = JSON.parse(raw.toString("utf8") || "{}");
     } catch {
       return res.sendStatus(400);
     }

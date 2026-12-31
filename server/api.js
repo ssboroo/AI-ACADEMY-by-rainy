@@ -66,7 +66,7 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
     res.set("Cache-Control", "private, no-store");
     if (
       req.method !== "GET" &&
-      !req.path.startsWith("/qpay/") &&
+      req.path !== "/wire/webhook" &&
       (req.get("origin") !== origin || !req.is("application/json"))
     )
       return res.sendStatus(403);

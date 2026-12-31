@@ -55,10 +55,10 @@ test("Google callback requires the initiating browser, unused state and verified
     origin: "http://localhost:3000",
     "content-type": "application/json",
   };
-  const begin = async () => {
+  const begin = async (returnTo) => {
     const res = await fetch(root + "google/start", {
       method: "POST",
-      body: "{}",
+      body: JSON.stringify({ returnTo }),
       headers,
     });
     return res.headers.get("set-cookie").split(";")[0];
@@ -90,6 +90,13 @@ test("Google callback requires the initiating browser, unused state and verified
   assert.equal(user.admin, 0);
   assert.equal(user.verified, 1);
   assert.equal((await end(cookie)).headers.get("location"), "/#google-error");
-  await end(await begin());
+  assert.equal(
+    (await end(await begin("plans"))).headers.get("location"),
+    "/#plans",
+  );
+  assert.equal(
+    (await end(await begin("https://example.org"))).headers.get("location"),
+    "/#account",
+  );
   assert.equal(db.prepare("SELECT count(*) n FROM users").get().n, 2);
 });

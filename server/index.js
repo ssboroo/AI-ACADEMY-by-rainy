@@ -52,7 +52,20 @@ export function academy(
     provider,
     google,
     limit,
-    json: express.json({ limit: "32kb" }),
+    json: (req, res, next) => {
+      if (req.path !== "/wire/webhook")
+        return express.json({ limit: "32kb" })(req, res, next);
+      return express.raw({
+        type: "application/json",
+        limit: "32kb",
+        inflate: false,
+      })(req, res, (err) => {
+        if (err) return next(err);
+        req.rawBody = req.body;
+        req.body = {};
+        next();
+      });
+    },
   });
   app.use("/api", (_, res) => res.sendStatus(404));
   app.use(

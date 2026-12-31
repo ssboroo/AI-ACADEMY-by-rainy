@@ -29,7 +29,7 @@ export const save = (key, value) => {
 };
 export const date = (time) =>
   new Date(time).toLocaleDateString("mn-MN", { timeZone: "Asia/Ulaanbaatar" });
-export const price = (amount) => amount.toLocaleString("en-US") + "₮";
+export const price = (amount) => amount.toLocaleString("en-US") + " ₮";
 export async function api(path, body) {
   let r;
   try {
@@ -57,12 +57,15 @@ export async function api(path, body) {
         422: path.startsWith("graduation/")
           ? "Хэсэг бүрийн бичвэр, шалгуур болон тэмдэгтийн тоог нягтална уу."
           : "Хичээл шинэчлэгдсэн байна. Дахин нээнэ үү.",
+        503: path.startsWith("orders")
+          ? "Wire.mn-тэй холбогдож чадсангүй. Төлбөрийн түүхээ шалгаад дахин оролдоорой."
+          : "Үйлчилгээ түр боломжгүй байна.",
         429: "Хэт олон хүсэлт ирлээ. Түр хүлээгээрэй.",
       }[r.status] || "Үйлдэл амжилтгүй. Дахин оролдоно уу.",
     );
   return r.json();
 }
-export function Modal({ title, close, children }) {
+export function Modal({ title, close, children, className, brand }) {
   const ref = useRef();
   useEffect(() => {
     let d = ref.current;
@@ -72,6 +75,7 @@ export function Modal({ title, close, children }) {
   return (
     <dialog
       ref={ref}
+      className={className}
       aria-label={title}
       onCancel={close}
       onClick={(e) => {
@@ -80,6 +84,14 @@ export function Modal({ title, close, children }) {
     >
       <div className="stack">
         <div className="between">
+          {brand && (
+            <img
+              src="/mark.svg"
+              width="44"
+              height="44"
+              alt="Rainy AI Academy"
+            />
+          )}
           <h2>{title}</h2>
           <button className="icon" onClick={close} aria-label="Хаах">
             <X />

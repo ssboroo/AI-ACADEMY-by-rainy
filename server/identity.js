@@ -29,7 +29,7 @@ export function googleRoutes(
     "CREATE TABLE IF NOT EXISTS login_states(state TEXT PRIMARY KEY,browser TEXT,nonce TEXT,verifier TEXT,expires INTEGER)",
   );
   app.post("/api/google/start", limit, async (req, res) => {
-    const state = fresh(),
+    const state = (req.body.returnTo === "plans" ? "plans_" : "") + fresh(),
       nonce = fresh(),
       browser = fresh();
     const { url, codeVerifier } = await client.start(state, nonce);
@@ -98,6 +98,6 @@ export function googleRoutes(
     if (created.changes)
       await welcome(id, p.email, displayName(p.given_name, "Суралцагч"));
     issue(req, res, id);
-    res.redirect("/#account");
+    res.redirect(state.startsWith("plans_") ? "/#plans" : "/#account");
   });
 }

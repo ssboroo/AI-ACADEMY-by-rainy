@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { merchant, signedEvent } from "../server/payment.js";
 import { once } from "node:events";
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,12 +23,18 @@ function setup(t, provider = null) {
     body,
     status = 200,
     origin = "http://localhost:3000",
+    sig = "",
   ) {
     await ready;
     const r = await fetch(
       "http://127.0.0.1:" + srv.address().port + "/api/" + path,
       {
-        headers: { origin, cookie, "content-type": "application/json" },
+        headers: {
+          origin,
+          cookie,
+          "wirepayment-signature": sig,
+          "content-type": "application/json",
+        },
         method: body ? "POST" : "GET",
         body: JSON.stringify(body),
       },
@@ -112,48 +120,167 @@ test("no payment provider, no checkout", async (t) => {
   const { call, db } = setup(t);
 
   await call("register", user);
-  await call("orders", { plan: 1 }, 503);
+  await call("orders", offer, 503);
 });
-test("invoice scope, forged callback, amount, currency, replay, concurrent settlement", async (t) => {
-  let payment = {
-    payment_status: "NEW",
-    payment_amount: "19900.00",
-    payment_currency: "MNT",
-    payment_id: "tx",
-  };
-  const { call, db } = setup(t, {
-    mode: "sandbox",
-    create: async (id) => ({ invoice_id: id }),
-    check: async () => ({ rows: [payment] }),
+const wireEnv = {
+  WIRE_API_KEY: "sk_live_fixture",
+  WIRE_WEBHOOK_SECRET: "whsec_fixture",
+  PUBLIC_ORIGIN: "https://academy.example.org",
+};
+const offer = { plan: 0, amount: 39900 };
+const signature = (raw, t = Math.floor(Date.now() / 1000)) =>
+  "t=" +
+  t +
+  ",v1=" +
+  createHmac("sha256", wireEnv.WIRE_WEBHOOK_SECRET)
+    .update(t + ".")
+    .update(raw)
+    .digest("hex");
+function exampleWire() {
+  const ledger = { calls: [], pi: null };
+  ledger.provider = merchant(wireEnv, async (url, opts) => {
+    ledger.calls.push({ url, opts });
+    assert.equal(opts.headers.Authorization, "Bearer sk_live_fixture");
+    assert.equal(opts.redirect, "error");
+    const payload = opts.body && JSON.parse(opts.body);
+    if (url === "https://api.wire.mn/v1/payment_intents") {
+      assert.equal(payload.amount, 39900);
+      assert.equal(payload.currency, "MNT");
+      assert.equal(payload.allowed_operators, undefined);
+      ledger.pi = {
+        ...payload,
+        id: "pi_test",
+        object: "payment_intent",
+        status: "requires_payment_method",
+        livemode: true,
+        client_secret: "hidden",
+      };
+      return Response.json(ledger.pi);
+    }
+    if (url === "https://api.wire.mn/v1/checkout/sessions") {
+      assert.equal(payload.payment_intent, "pi_test");
+      assert.equal(
+        payload.success_url,
+        wireEnv.PUBLIC_ORIGIN + "/#plans/return/" + ledger.pi.metadata.order_id,
+      );
+      assert.equal(
+        payload.cancel_url,
+        wireEnv.PUBLIC_ORIGIN + "/#plans/cancel/" + ledger.pi.metadata.order_id,
+      );
+      if (ledger.fail) return new Response("", { status: 503 });
+      return Response.json({
+        id: "cs_test",
+        object: "checkout_session",
+        status: "open",
+        url: ledger.url || "https://pay.wire.mn/c/cs_test",
+        payment_intent: "pi_test",
+      });
+    }
+    assert.equal(url, "https://api.wire.mn/v1/payment_intents/pi_test");
+    assert.equal(opts.method, "GET");
+    return Response.json(ledger.pi);
   });
+  return ledger;
+}
+const wireEvent = () => ({
+  id: "evt_test",
+  object: "event",
+  type: "payment_intent.succeeded",
+  data: {
+    object: "payment_intent",
+    id: "pi_test",
+    status: "succeeded",
+    currency: "MNT",
+    amount: 39900,
+  },
+});
+test("Wire checkout enforces the only price, validates all server fields and grants 30 days once", async (t) => {
+  const ledger = exampleWire(),
+    { call, db } = setup(t, ledger.provider);
   await call("register", user);
-  await call("orders", { plan: 99 }, 400);
-  const order = await call("orders", { plan: 1, amount: 1 });
-  assert.equal(order.amount, 19900);
-  assert.equal((await call("orders", { plan: 1 })).id, order.id);
+  assert.deepEqual((await call("state")).plans, [["1 сар", 30, 39900]]);
+  await call("orders", { plan: 1 }, 400);
+  await call("orders", { plan: 0, amount: 5900 }, 400);
+  const order = await call("orders", offer);
+  assert.deepEqual(order, {
+    id: ledger.pi.metadata.order_id,
+    url: "https://pay.wire.mn/c/cs_test",
+    amount: 39900,
+    days: 30,
+  });
+  assert.equal((await call("orders", offer)).id, order.id);
   const path = "orders/" + order.id + "/check";
-  await call("qpay/" + order.id, { paid: true }, 503, "");
+  const event = wireEvent(),
+    webhook = (status = 200) =>
+      call("wire/webhook", event, status, "", signature(JSON.stringify(event)));
+  await call("wire/webhook", event, 400, "");
+  await webhook(503);
+  assert.equal((await call(path, {})).paid, false);
+  const pi = { ...ledger.pi, status: "succeeded" };
   for (const attrs of [
-    { payment_amount: "1" },
-    { payment_currency: "USD" },
-    { object_id: "other" },
-    { payment_status: "REFUNDED" },
+    { amount: 1 },
+    { currency: "USD" },
+    { id: "pi_other" },
+    { metadata: {} },
+    { livemode: false },
   ]) {
-    const old = payment;
-    payment = { ...payment, payment_status: "PAID", ...attrs };
-    assert.equal((await call(path, {})).paid, false);
-    payment = old;
+    ledger.pi = { ...pi, ...attrs };
+    await call(path, {}, 503);
   }
   assert.equal((await call("state")).pro, false);
-  payment.payment_status = "PAID";
-  await Promise.all([call("qpay/" + order.id, {}, 200, ""), call(path, {})]);
+  ledger.pi = pi;
+  await Promise.all([webhook(), call(path, {}), webhook()]);
   const state = await call("state");
   assert.equal(state.pro, true);
-  assert.ok(Math.abs(state.user.until - Date.now() - 30 * 86400000) < 3000);
+  assert.ok(Math.abs(state.user.until - Date.now() - 30 * 86400000) < 3500);
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM orders WHERE paid IS NOT NULL").get().n,
+    1,
+  );
   await call("attempt", solution(premium[0]));
   await call("register", { ...user, name: "other" });
   await call(path, {}, 404);
   assert.equal((await call("state")).pro, false);
+});
+test("Wire rejects stale and altered notifications and verifies the original bytes", () => {
+  const raw = Buffer.from(JSON.stringify(wireEvent(), null, 2));
+  assert.equal(
+    signedEvent(raw, signature(raw), wireEnv.WIRE_WEBHOOK_SECRET).id,
+    "evt_test",
+  );
+  assert.equal(
+    signedEvent(raw, signature(raw, 123), wireEnv.WIRE_WEBHOOK_SECRET),
+    null,
+  );
+  assert.equal(
+    signedEvent(
+      raw,
+      signature(JSON.stringify(wireEvent())),
+      wireEnv.WIRE_WEBHOOK_SECRET,
+    ),
+    null,
+  );
+  assert.equal(merchant({ ...wireEnv, WIRE_WEBHOOK_SECRET: "" }), null);
+});
+test("Checkout retry resumes the existing intent and rejects an untrusted redirect", async (t) => {
+  const ledger = exampleWire(),
+    { call } = setup(t, ledger.provider);
+  await call("register", user);
+  ledger.fail = true;
+  await call("orders", offer, 503);
+  ledger.fail = false;
+  ledger.url = "https://example.org/c/cs_test";
+  await call("orders", offer, 503);
+  ledger.url = null;
+  const order = await call("orders", offer);
+  const posts = ledger.calls.filter((c) => c.opts.method === "POST");
+  assert.equal(posts.length, 4);
+  assert.equal(
+    new Set(posts.map((c) => c.opts.headers["Idempotency-Key"])).size,
+    2,
+  );
+
+  assert.equal(order.amount, 39900);
 });
 test("Gmail as a local identifier, independent display name and saved level", async (t) => {
   const { call, db } = setup(t);

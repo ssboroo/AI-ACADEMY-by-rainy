@@ -1,31 +1,61 @@
 import { Graduation } from "./Graduation";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, api, go, price, date, load, save } from "./common";
-import { ShieldCheck, ArrowRight, Crown, Check, LogOut } from "lucide-react";
+import {
+  ShieldCheck,
+  ArrowRight,
+  Crown,
+  Check,
+  LogOut,
+  Eye,
+  EyeOff,
+  UserRound,
+  LockKeyhole,
+  ChevronLeft,
+  LoaderCircle,
+  CircleCheck,
+  Copy,
+} from "lucide-react";
 
 export function Sign({ ctx, close }) {
   const [mode, setMode] = useState("login"),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [key, setKey] = useState("");
-  const [name, setName] = useState("");
+    [key, setKey] = useState(""),
+    [copied, setCopied] = useState(false),
+    [visible, reveal] = useState(false),
+    [name, setName] = useState("");
+  const register = mode === "register",
+    recover = mode === "recover",
+    google = ctx.google && !ctx.offline && !recover;
+  function change(next) {
+    setMode(next);
+    setError("");
+    reveal(false);
+  }
   async function oauth() {
     setBusy(true);
+    setError("");
     try {
-      const { url } = await api("google/start", {});
+      const { url } = await api("google/start", {
+        returnTo: ctx.page === "plans" ? "plans" : "account",
+      });
       location.assign(url);
     } catch (e) {
       setError(e.message);
       setBusy(false);
     }
   }
-  const titles = {
-    login: "Нэвтрэх",
-    register: "Бүртгүүлэх",
-    recover: "Нууц үг сэргээх",
-  };
+  const title = key
+    ? "Сэргээх код"
+    : register
+      ? "Бүртгүүлэх"
+      : recover
+        ? "Нууц үг сэргээх"
+        : "Нэвтрэх";
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -40,268 +70,369 @@ export function Sign({ ctx, close }) {
     }
   }
   return (
-    <Modal title={key ? "Сэргээх код" : titles[mode]} close={close}>
+    <Modal title={title} close={close} brand className="signDialog">
       {key ? (
-        <>
+        <div className="signForm">
           <p>
-            Энэ кодыг дахин харуулахгүй. Нууц үгээ мартсан үед хэрэгтэй тул
-            аюулгүй газар хуулж хадгална уу.
+            Нууц үгээ мартвал энэ кодоор сэргээнэ. Зөвхөн нэг удаа харагдах тул
+            найдвартай газар хадгалаарай.
           </p>
           <code>{key}</code>
+          <button
+            className="soft"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(key);
+                setCopied(true);
+              } catch {
+                setError("Кодоо сонгоод хуулж авна уу.");
+              }
+            }}
+          >
+            {copied ? <Check /> : <Copy />}
+            {copied ? "Хууллаа" : "Код хуулах"}
+          </button>
+          {error && <p role="alert">{error}</p>}
           <button className="primary" onClick={close}>
             Хадгаллаа <Check />
           </button>
-        </>
+        </div>
       ) : (
-        <form className="stack" onSubmit={submit}>
-          {ctx.google && !ctx.offline && mode !== "recover" && (
-            <>
-              <button
-                className="soft"
-                type="button"
-                onClick={oauth}
-                disabled={busy}
-              >
-                Google-ээр үргэлжлүүлэх
-              </button>
-              <small>
-                Google-ээр анх нэвтрэхэд таны нэр, имэйл хаягаар тусдаа бүртгэл
-                үүснэ.{" "}
-                <a href="/privacy/" target="_blank" rel="noopener">
-                  Нууцлалын бодлого
-                </a>
-              </small>
-            </>
-          )}
-          <label>
-            Gmail хаяг эсвэл хэрэглэгчийн нэр
-            <input
-              name="name"
-              minLength={3}
-              maxLength={74}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              autoComplete="username"
-              placeholder="boroo25@gmail.com"
-            />
-          </label>
-          {name.includes("@") ? (
-            <>
-              {mode === "register" && (
-                <label>
-                  Сертификат дээрх нэр
+        <>
+          <form className="signForm" key={mode} onSubmit={submit}>
+            {google && (
+              <>
+                <button
+                  className="googleSign"
+                  type="button"
+                  onClick={oauth}
+                  disabled={busy}
+                >
+                  <img src="/google-g.svg" width="20" height="20" alt="" />
+                  Google-ээр үргэлжлүүлэх
+                </button>
+                <div className="orLine">эсвэл</div>
+              </>
+            )}
+            {recover && (
+              <p>
+                Бүртгүүлэхдээ хадгалсан сэргээх кодоо оруулж, шинэ нууц үг
+                сонгоорой.
+              </p>
+            )}
+            <label htmlFor="signName">Gmail хаяг эсвэл хэрэглэгчийн нэр</label>
+            <div className="signField">
+              <UserRound />
+              <input
+                id="signName"
+                name="name"
+                minLength={3}
+                maxLength={74}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                autoComplete="username"
+                placeholder="bolor23"
+              />
+            </div>
+            {register &&
+              (name.includes("@") ? (
+                <>
+                  <label htmlFor="signDisplay">Батламж дээрх нэр</label>
+                  <div className="signField">
+                    <UserRound />
+                    <input
+                      id="signDisplay"
+                      name="display"
+                      maxLength={40}
+                      pattern="[a-zA-Zа-яА-ЯёЁөӨүҮ0-9 ._]{1,40}"
+                      required
+                      placeholder="Болор"
+                      autoComplete="name"
+                    />
+                  </div>
+                </>
+              ) : (
+                <small>3–32 тэмдэгттэй нэр сонгоно уу.</small>
+              ))}
+            {recover && (
+              <>
+                <label htmlFor="signCode">Сэргээх код</label>
+                <div className="signField">
+                  <ShieldCheck />
                   <input
-                    name="display"
-                    maxLength={40}
-                    pattern="[a-zA-Zа-яА-ЯёЁөӨүҮ0-9 ._]{1,40}"
+                    id="signCode"
+                    name="recovery"
                     required
-                    placeholder="Болор"
+                    autoComplete="off"
+                    spellCheck={false}
+                    placeholder="Хадгалсан кодоо оруулна уу"
                   />
-                </label>
-              )}
-              <small>
-                {ctx.welcome && mode === "register"
-                  ? "Бүртгүүлсний дараа энэ хаягаар эхний хичээлийн холбоос очно."
-                  : "Gmail хаягаа нэвтрэх нэрээр ашиглана."}{" "}
-                Google-ийн нууц үгээ бүү оруулаарай. Тусдаа нууц үг сонгоно уу.
-              </small>
-            </>
-          ) : (
-            <small>
-              Хэрэглэгчийн нэр 3–32 тэмдэгттэй байна. Монгол, латин үсэг, тоо,
-              цэг, доогуур зураас эсвэл зураас ашиглана.
-            </small>
-          )}
-          {mode === "recover" && (
-            <label>
-              Сэргээх код
-              <input required name="recovery" />
-            </label>
-          )}
-          <label>
-            {mode === "recover" ? "Шинэ нууц үг" : "Нууц үг"}
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={10}
-              maxLength={128}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              placeholder="10-аас доошгүй тэмдэгт"
-            />
-          </label>
-          {mode === "register" && (
-            <small>
-              Нэр, хичээлийн ахиц, төлбөрийн бүртгэлийг серверт хадгална.
-              Холбоосыг нь мэддэг хүн сертификат дээрх нэр, сургалт, огноог үзэж
-              болно.
-            </small>
-          )}
-          {error && <p role="alert">{error}</p>}
-          <button className="primary" disabled={busy}>
-            {titles[mode]}
-            <ArrowRight />
-          </button>
-          <div className="between">
-            {Object.keys(titles)
-              .filter((m) => m !== mode)
-              .map((m) => (
+                </div>
+              </>
+            )}
+            <div className="between signPass">
+              <label htmlFor="signPassword">
+                {recover ? "Шинэ нууц үг" : "Нууц үг"}
+              </label>
+              {mode === "login" && (
                 <button
                   type="button"
-                  key={m}
-                  className="link"
-                  onClick={() => {
-                    setMode(m);
-                    setError("");
-                  }}
+                  disabled={busy}
+                  onClick={() => change("recover")}
                 >
-                  {titles[m]}
+                  Нууц үг мартсан уу?
                 </button>
-              ))}
-          </div>
-        </form>
+              )}
+            </div>
+            <div className="signField">
+              <LockKeyhole />
+              <input
+                id="signPassword"
+                name="password"
+                type={visible ? "text" : "password"}
+                required
+                minLength={10}
+                maxLength={128}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                placeholder={mode === "login" ? "Нууц үг" : "10+ тэмдэгт"}
+              />
+              <button
+                type="button"
+                aria-label={visible ? "Нууц үг нуух" : "Нууц үг харуулах"}
+                aria-pressed={visible}
+                onClick={() => reveal(!visible)}
+              >
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+            {register && name.includes("@") && (
+              <small>
+                Google-ийн нууц үгээс өөр нууц үг сонгоорой.{" "}
+                {ctx.welcome &&
+                  "Эхний хичээлийн холбоосыг таны имэйлээр илгээнэ."}
+              </small>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <button className="primary" disabled={busy}>
+              {busy ? (
+                <>
+                  <LoaderCircle className="signSpinner" />
+                  Түр хүлээнэ үү
+                </>
+              ) : (
+                <>
+                  {recover ? "Нууц үг шинэчлэх" : title}
+                  <ArrowRight />
+                </>
+              )}
+            </button>
+            <div className="signSwitch">
+              {recover ? (
+                <button
+                  type="button"
+                  onClick={() => change("login")}
+                  disabled={busy}
+                >
+                  <ChevronLeft />
+                  Нэвтрэх хэсэг рүү буцах
+                </button>
+              ) : (
+                <>
+                  {register ? "Бүртгэлтэй юу?" : "Бүртгэлгүй юу?"}
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => change(register ? "login" : "register")}
+                  >
+                    {register ? "Нэвтрэх" : "Бүртгүүлэх"}
+                  </button>
+                </>
+              )}
+            </div>
+          </form>
+          <a
+            className="signPrivacy"
+            href="/privacy/"
+            target="_blank"
+            rel="noopener"
+          >
+            Нууцлалын бодлого
+          </a>
+        </>
       )}
     </Modal>
   );
 }
+
 export function Plans({ ctx }) {
-  const [invoice, set] = useState(null),
-    [busy, wait] = useState(false),
+  const [, result, id] = ctx.path.split("/");
+  const [busy, wait] = useState(false),
     [msg, note] = useState("");
-  async function run(f) {
+  const active = ctx.mode === "wire",
+    [name, days, amount] = ctx.plans[0];
+  const pending = ctx.orders.find(
+    (o) => o.mode === "wire" && !o.paid && o.created > Date.now() - 3600000,
+  );
+  const order = ctx.orders.find((o) => o.id === id && o.mode === "wire");
+  async function check(id) {
     wait(true);
     note("");
     try {
-      await f();
+      const status = await api("orders/" + id + "/check", {});
+      if (status.paid) {
+        await ctx.refresh();
+        note("Төлбөр баталгаажлаа. Таны Pro эрх идэвхтэй байна.");
+      } else
+        note(
+          status.canceled
+            ? "Нэхэмжлэл хаагдсан байна. Та шинээр үүсгэж болно."
+            : "Төлбөр хараахан баталгаажаагүй байна. Түр хүлээгээд дахин шалгаарай.",
+        );
     } catch (e) {
       note(e.message);
     } finally {
       wait(false);
     }
   }
-  const check = (id) =>
-    run(async () => {
-      const result = await api("orders/" + id + "/check", {});
-      if (result.paid) {
-        set(null);
+  useEffect(() => {
+    if (result === "return" && order && active) check(order.id);
+    else if (result === "cancel")
+      note("Төлбөрийн хуудаснаас буцлаа. Хэрэв төлсөн бол төлөвөө шалгаарай.");
+    else note("");
+  }, [ctx.path, ctx.user?.id]);
+  async function start() {
+    if (!ctx.user) {
+      ctx.sign();
+      return;
+    }
+    if (!active || busy) return;
+    wait(true);
+    note("");
+    try {
+      const invoice = await api("orders", { plan: 0, amount });
+      if (invoice.paid) {
         await ctx.refresh();
-        note("Төлбөр баталгаажлаа. Эрх нээгдсэн.");
-      } else note("Төлбөр хараахан баталгаажаагүй байна.");
-    });
-  const active = ctx.mode !== "off";
+        note("Таны эрх идэвхжлээ.");
+        return;
+      }
+      if (!/^https:\/\/pay\.wire\.mn\/c\/cs_[a-zA-Z0-9_-]+$/.test(invoice.url))
+        throw Error("Төлбөрийн холбоосыг шалгаж чадсангүй.");
+      location.assign(invoice.url);
+    } catch (e) {
+      note(e.message);
+    } finally {
+      wait(false);
+    }
+  }
   return (
-    <div className="stack">
+    <section className="offerPage">
       <h1>Сургалтын эрх</h1>
-      <p>
-        Суурь, анхан түвшний 40 хичээл, лаборатори үнэгүй. Pro багцаар бүх
-        чиглэл, дасгал, давтлага, сургалтын сертификат нээгдэнэ. Нэг удаа төлнө.
-        Автоматаар сунгахгүй. Rainy дотор дадлага хийхэд AI үйлчилгээний төлбөр
-        гарахгүй. Гаднын хэрэгслийг өөрөө ашиглавал тусдаа нөхцөл үйлчилнэ.
-      </p>
-      {ctx.pro && (
-        <div className="example">
-          Таны эрх ·{" "}
-          {ctx.user.admin ? "Админ" : date(ctx.user.until) + " хүртэл"}
+      <div className="offer">
+        <div className="offerBody">
+          <div className="inline">
+            <span className="proIcon">
+              <Crown />
+            </span>
+            <h2>Rainy Pro</h2>
+          </div>
+          <ul>
+            {[
+              "22 чиглэлийн 1,000 хичээл",
+              "40 төсөл, дадлагын лаборатори",
+              "Ахицын хяналт, давтлага",
+              "Сургалт төгссөн гэрчилгээ",
+            ].map((x) => (
+              <li key={x}>
+                <CircleCheck />
+                {x}
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
-      {!active && (
-        <div className="example">
-          Одоогоор QPay төлбөр идэвхгүй байна. Үнэгүй хичээлээ үзэх боломжтой.
-        </div>
-      )}
-      {ctx.mode === "sandbox" && (
-        <b>QPay туршилтын орчин · Бодит төлбөр бүү шилжүүлээрэй.</b>
-      )}
-      <div className="plans">
-        {ctx.plans.map(([name, days, amount], plan) => (
-          <div className="panel stack" key={name}>
-            <Crown />
-            <b>{name}</b>
-            <h2>{price(amount)}</h2>
+        <div className="offerPrice">
+          <span>
+            {name}ын эрх · {days} хоног
+          </span>
+          <strong>{price(amount)}</strong>
+          <p>Нэг удаа төлнө. Автоматаар сунгахгүй.</p>
+          {ctx.pro && (
+            <b>
+              {ctx.user.admin
+                ? "Админ эрхтэй"
+                : date(ctx.user.until) + " хүртэл идэвхтэй"}
+            </b>
+          )}
+          {!ctx.user?.admin && (
             <button
               className="primary"
-              disabled={!active || busy}
-              onClick={() =>
-                ctx.user
-                  ? run(async () => {
-                      set(await api("orders", { plan }));
-                      await ctx.refresh();
-                    })
-                  : ctx.sign()
-              }
+              onClick={start}
+              disabled={busy || (!active && !!ctx.user)}
             >
-              {!active ? "Түр хаалттай" : ctx.user ? "QPay" : "Нэвтрэх"}
+              {busy
+                ? "Шалгаж байна…"
+                : !ctx.user
+                  ? "Нэвтэрч үргэлжлүүлэх"
+                  : !active
+                    ? "Төлбөр түр идэвхгүй"
+                    : pending
+                      ? "Төлбөрөө үргэлжлүүлэх"
+                      : ctx.pro
+                        ? "Wire.mn-ээр сунгах"
+                        : "Wire.mn-ээр төлөх"}
+              <ArrowRight />
             </button>
-          </div>
-        ))}
-      </div>
-      {invoice && (
-        <Modal
-          title={"QPay · " + price(invoice.amount)}
-          close={() => set(null)}
-        >
-          <p>
-            {invoice.days} хоногийн эрх · Давхар төлөхөөс өмнө төлөв шалгана уу.
-          </p>
-          {invoice.qr && (
-            <img
-              className="qr"
-              src={"data:image/png;base64," + invoice.qr}
-              alt="Төлбөрийн QR код"
-            />
           )}
-          <div className="inline">
-            {invoice.links.map((x, i) => (
-              <a className="soft" href={x.link} key={i} rel="noreferrer">
-                {x.name}
-              </a>
-            ))}
-          </div>
-          <p role="status">{msg}</p>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() => check(invoice.id)}
-          >
-            Төлбөр шалгах
-          </button>
-        </Modal>
+          {!active && <small>Wire.mn төлбөр хараахан нээгдээгүй байна.</small>}
+          {active && <small>Төлбөр баталгаажмагц эрх нээгдэнэ.</small>}
+        </div>
+      </div>
+      {msg && (
+        <p className="example" role="status">
+          {msg}
+        </p>
       )}
-      {msg && !invoice && <p role="status">{msg}</p>}
+      <p>
+        Та 40 хичээлийг үнэгүй үзэх боломжтой.{" "}
+        <a className="offerLink" href="#courses">
+          Сургалтуудыг үзэх
+        </a>
+      </p>
       {ctx.orders.length > 0 && (
-        <>
-          <h2>Нэхэмжлэл</h2>
+        <div className="stack tight">
+          <h2>Төлбөрийн түүх</h2>
           {ctx.orders.map((o) => (
-            <div className="between panel" key={o.id}>
+            <div className="between panel receipt" key={o.id}>
               <span>
                 {date(o.created)} · {price(o.amount)} · {o.days} хоног
               </span>
               {o.paid ? (
                 "Төлсөн"
-              ) : (
+              ) : o.mode === "wire" && active ? (
                 <button
-                  disabled={busy || ctx.mode !== o.mode}
+                  disabled={busy}
                   className="soft"
                   onClick={() => check(o.id)}
                 >
-                  Шалгах
+                  Төлбөр шалгах
                 </button>
+              ) : (
+                "Төлөгдөөгүй"
               )}
             </div>
           ))}
-        </>
+        </div>
       )}
-      <p>
-        Төлбөр, эрхтэй холбоотой асуудлаар{" "}
+      <small>
+        Төлбөр болон эрхийн талаар{" "}
         <a href="mailto:business@rainy.studio">business@rainy.studio</a> хаягаар
         холбогдоорой.
-      </p>
-    </div>
+      </small>
+    </section>
   );
 }
 export function Account({ ctx }) {

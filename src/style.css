@@ -2257,3 +2257,324 @@ code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Sign-in and membership */
+.signDialog {
+  width: min(418px, calc(100vw - 24px));
+  max-height: calc(100dvh - 26px);
+  border-radius: 26px;
+  box-shadow: 0 24px 96px #0c112537;
+  border: none;
+  overscroll-behavior: contain;
+}
+.signDialog::backdrop {
+  background: #11162678;
+  backdrop-filter: blur(8px);
+}
+.signDialog > .stack {
+  padding: 30px 34px 23px;
+  gap: 0;
+  background: radial-gradient(
+    ellipse 80% 24% at 50% 0,
+    var(--tint),
+    transparent
+  );
+}
+.signDialog > .stack > .between {
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 23px;
+}
+.signDialog .icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+}
+.signDialog .icon:hover {
+  color: var(--ink);
+}
+.signDialog .icon svg {
+  width: 18px;
+}
+.signDialog h2 {
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.65px;
+}
+.signDialog img[width="44"] {
+  border-radius: 14px;
+  box-shadow: 0 5px 15px #ee5d1d26;
+}
+.signForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+}
+.signForm label {
+  font-size: 13px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.googleSign {
+  border: 1px solid #747775;
+  border-radius: 12px;
+  background: white;
+  color: #1f1f1f;
+  font-size: 14px;
+  min-height: 46px;
+  font-weight: 500;
+  gap: 12px;
+}
+.googleSign:hover {
+  background: #f7f9fe;
+}
+.orLine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 18px 0;
+}
+.orLine::before,
+.orLine::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.signField {
+  display: flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--line), var(--ink) 8%);
+  border-radius: 12px;
+  min-height: 46px;
+  padding-left: 14px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.signField input {
+  width: 0;
+  flex: 1;
+  color: var(--ink);
+  border: none;
+  background: transparent;
+  outline: 0;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 12px 10px;
+}
+.signField:focus-within {
+  border-color: var(--strong);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.signField svg {
+  width: 17px;
+  height: 17px;
+}
+.signField > button {
+  width: 43px;
+  height: 42px;
+}
+.signForm :is(.signField, small) + :is(label, .signPass) {
+  margin-top: 17px;
+}
+.signPass {
+  margin-bottom: 8px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.signPass label {
+  margin: 0;
+}
+.signPass button,
+.signSwitch button,
+.offerLink {
+  font-size: 12.5px;
+  color: var(--strong);
+  font-weight: 600;
+}
+.signSwitch button {
+  font-size: 13.5px;
+}
+.signForm .primary {
+  margin-top: 22px;
+  min-height: 46px;
+  font-size: 15px;
+  background: #ce430d;
+}
+.signForm .primary:hover {
+  background: #b83805;
+}
+.signForm .primary svg,
+.signSwitch svg {
+  width: 17px;
+  height: 17px;
+}
+.signSwitch {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 20px;
+  font-size: 13.5px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.signPrivacy {
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line);
+}
+.signForm small {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.signForm p {
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+.signForm p[role="alert"] {
+  margin: 12px 0 0;
+}
+.signForm code {
+  word-break: break-all;
+  border-radius: 12px;
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.signSpinner {
+  animation: rainySpin 1.1s linear infinite;
+}
+@keyframes rainySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.offerPage {
+  max-width: 890px;
+  display: grid;
+  gap: 22px;
+  margin: 0 auto;
+}
+.offer {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 6px 24px #0b1b3c04;
+}
+.offerBody,
+.offerPrice {
+  padding: clamp(22px, 3vw, 44px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.proIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--tint);
+  color: var(--strong);
+  border-radius: 14px;
+}
+.offerBody ul {
+  display: grid;
+  gap: 16px;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+}
+.offerBody li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.48;
+  font-size: 14px;
+}
+.offerBody svg {
+  color: var(--strong);
+}
+.offerPrice {
+  background: linear-gradient(140deg, var(--tint), var(--surface) 115%);
+  gap: 11px;
+}
+.offerPrice span {
+  font-size: 14px;
+  color: var(--strong);
+  font-weight: 650;
+}
+.offerPrice strong {
+  font-size: clamp(35px, 4vw, 46px);
+  line-height: 1.15;
+  letter-spacing: -1.8px;
+}
+.offerPrice p,
+.offerPrice b,
+.offerLink {
+  font-size: 14px;
+}
+.offerPrice .primary {
+  align-self: stretch;
+  margin-top: 10px;
+  min-height: 48px;
+}
+.offerPrice small {
+  font-size: 12px;
+}
+.offerLink:hover,
+.signSwitch button:hover,
+.signPass button:hover {
+  text-decoration: underline;
+}
+.receipt {
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .offer {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px), (max-height: 710px) {
+  .signDialog > .stack {
+    padding: 23px 21px 20px;
+  }
+  .signDialog > .stack > .between {
+    margin-bottom: 18px;
+    gap: 11px;
+  }
+  .signDialog h2 {
+    font-size: 22px;
+  }
+  .signDialog img[width="44"] {
+    width: 38px;
+    height: 38px;
+  }
+  .signField input {
+    font-size: 16px;
+  }
+  .signForm .primary {
+    margin-top: 18px;
+  }
+  .signSwitch {
+    margin-top: 16px;
+  }
+  .orLine {
+    margin: 14px 0;
+  }
+}
