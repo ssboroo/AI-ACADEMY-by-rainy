@@ -27,6 +27,7 @@ try {
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(origin);
   await p.locator(".frontStart").waitFor();
+  assert.equal(await p.locator(".worldDock a").count(), 4);
   assert.equal(
     await p.locator(".frontHead .logo img").getAttribute("src"),
     "/mark.svg",

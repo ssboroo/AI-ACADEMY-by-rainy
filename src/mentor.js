@@ -1,6 +1,7 @@
+import { terrain } from "./island";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-export function mount(canvas) {
+export function mount(canvas, state) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl) return;
   const renderer = new T.WebGLRenderer({
@@ -9,7 +10,14 @@ export function mount(canvas) {
     alpha: true,
     antialias: true,
   });
-  renderer.setSize(540, 460, false);
+  const w = Math.max(
+    400,
+    Math.min(
+      1000,
+      Math.round(canvas.clientWidth * Math.min(1.5, devicePixelRatio)),
+    ),
+  );
+  renderer.setSize(state ? w : 540, state ? Math.round(w * 0.8) : 460, false);
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-2.7, 2.7, 2.3, -2.3, 0.1, 20);
   camera.position.z = 9;
@@ -80,6 +88,10 @@ export function mount(canvas) {
     light.position.set(x, y, z);
     scene.add(light);
   }
+  const world = state && terrain(scene, camera, robot, mesh, state);
+  let prev = -1,
+    clock = 0,
+    prior = 0;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let turn = -0.28,
     wave = 0,
@@ -97,17 +109,29 @@ export function mount(canvas) {
   canvas.onpointerleave = () => (turn = -0.28);
   canvas.onclick = () => (wave = performance.now());
   renderer.setAnimationLoop((ms) => {
-    if (!visible || ms - last < 40 || (motion.matches && last >= 0)) return;
+    const frozen = state ? state.current.paused : motion.matches;
+    if (
+      !visible ||
+      ms - last < 55 ||
+      (frozen && last >= 0 && prev === state?.current.index)
+    )
+      return;
+    if (!frozen) clock += Math.min(ms - prior, 60);
+    prior = ms;
+    prev = state?.current.index;
     last = ms;
-    const t = motion.matches ? 0 : ms / 1000;
+    const t = clock / 1000;
     robot.position.y = 0.1 + Math.sin(t * 2) * 0.07;
     robot.rotation.y = turn * 0.45;
     head.rotation.y = turn * 0.65;
     head.rotation.z = 0.08 * Math.cos(t);
     arm.rotation.z =
       0.2 +
-      (ms - wave < 1900 ? 0.32 * Math.sin(t * 10) : 0.06 * Math.sin(t * 3));
+      (!frozen && ms - wave < 1900
+        ? 0.32 * Math.sin(t * 10)
+        : 0.06 * Math.sin(t * 3));
     eyes.forEach((m) => (m.scale.y = t % 4 > 3.85 ? 0.025 : 0.17));
+    world?.(t, turn);
     renderer.render(scene, camera);
   });
   return () => {

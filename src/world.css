@@ -1,0 +1,268 @@
+body:has(.skyHome) {
+  background: #080f32;
+  color: white;
+}
+.skyHome {
+  position: relative;
+  isolation: isolate;
+}
+.skyHome:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  background:
+    linear-gradient(0deg, #080f32 26%, transparent 56%),
+    linear-gradient(90deg, #050f36af, transparent 65%),
+    url("/home/sky.webp") center top/100% auto no-repeat;
+  z-index: -1;
+}
+.skyHome .frontPaths > div a,
+.skyHome .frontHead a:hover {
+  color: #ff9854;
+}
+.skyHome .frontHead nav a:hover {
+  background: none;
+}
+.skyHero {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  align-items: center;
+  padding: 0 2.6% 3%;
+  min-height: min(86svh, 58vw);
+}
+.skyHero > div:last-child {
+  grid-area: 1/1;
+  z-index: 1;
+  padding-bottom: 8%;
+}
+.skyHero h1 {
+  font-size: min(6.36vw, 107px);
+  font-weight: 860;
+  color: white;
+  letter-spacing: -0.055em;
+  line-height: 0.99;
+  margin: 0;
+}
+.skyHero h1 em {
+  font-style: normal;
+  color: #ff7616;
+}
+.skyHero p {
+  font-size: clamp(15px, 1.45vw, 24px);
+  color: #fff;
+  line-height: 1.5;
+  margin: 23px 0;
+}
+.skyHero small {
+  display: block;
+  color: white;
+  font-size: clamp(14px, 1.2vw, 20px);
+  margin-top: 19px;
+}
+.skyHero .frontStart {
+  border-radius: 60px;
+  background: linear-gradient(120deg, #ff8109, #fa4c04);
+  box-shadow: 0 12px 50px #ff742138;
+}
+.worldView {
+  grid-area: 1/2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  min-width: 0;
+  isolation: isolate;
+}
+.worldView canvas,
+.stillRain {
+  width: 100%;
+  aspect-ratio: 5/4;
+  display: block;
+  height: auto;
+}
+.stillRain {
+  position: absolute;
+  top: 0;
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse, #000 44%, transparent 72%);
+  z-index: -1;
+}
+.worldDock {
+  display: flex;
+  gap: 4px;
+  background: #131945b8;
+  border: 1px solid #c2dfff88;
+  backdrop-filter: blur(15px);
+  padding: 6px;
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 16px #fff2,
+    0 10px 45px #08072252;
+}
+.worldDock a {
+  padding: 10px clamp(16px, 2.2vw, 38px);
+  border-radius: 24px;
+  color: white;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-weight: 650;
+}
+.worldDock a:hover,
+.worldDock a:focus-visible {
+  background: #fa5a08;
+  box-shadow: 0 0 24px #ff874587;
+}
+.stopWorld {
+  position: absolute;
+  top: 5%;
+  right: 3%;
+  border-radius: 50%;
+  color: white;
+  background: #13193a9c;
+  border: 1px solid #fff6;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.stopWorld svg {
+  width: 17px;
+}
+.lessonSky {
+  background:
+    linear-gradient(90deg, #050d3280, #0c1333cc),
+    url("/home/sky.webp") center/cover;
+  display: grid;
+  grid-template-columns: minmax(190px, 30%) 1fr;
+  align-items: center;
+  border-radius: 24px;
+  color: white;
+  padding: 0 4% 0 0;
+  gap: 3%;
+}
+.lessonSky h1 {
+  color: white;
+  font-size: clamp(22px, 2.3vw, 38px);
+  margin: 0 0 18px;
+}
+.miniWorld {
+  grid-area: 1/1;
+  padding-bottom: 12px;
+}
+.miniWorld b {
+  font-size: 13px;
+  color: white;
+}
+.miniWorld .stopWorld {
+  right: auto;
+  left: 6%;
+  width: 32px;
+  height: 32px;
+}
+.labGL:not([hidden]) {
+  width: min(100%, 510px);
+  height: 100%;
+  object-fit: contain;
+  max-height: 305px;
+}
+.srLab.screen3 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(100%);
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 800px) {
+  .skyHome:before {
+    background:
+      linear-gradient(#06143cad, transparent 46%, #080f32 74%),
+      url(/home/sky.webp) 62% top/auto 67% no-repeat;
+  }
+  .skyHero {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 22px 0 34px;
+  }
+  .skyHero > div:last-child {
+    padding: 0;
+    text-align: center;
+  }
+  .skyHero h1 {
+    font-size: clamp(40px, 9vw, 67px);
+  }
+  .skyHero p {
+    margin: 12px 0;
+  }
+  .skyHero small {
+    margin-top: 12px;
+  }
+  .skyHero .worldView {
+    width: min(100%, 495px);
+  }
+  .worldDock a {
+    font-size: 13px;
+    padding: 8px 15px;
+  }
+}
+@media (max-width: 600px) {
+  .lessonSky {
+    grid-template-columns: 1fr;
+    padding: 0 14px 16px;
+    gap: 10px;
+  }
+  .miniWorld {
+    width: 100%;
+    padding: 0;
+  }
+  .miniWorld canvas,
+  .miniWorld img {
+    width: 175px;
+  }
+  .lessonSky h1 {
+    font-size: 21px;
+    margin-bottom: 10px;
+  }
+}
+.academyHome.skyHome,
+.skyHome .frontHead,
+.skyHome .frontHead nav a,
+.skyHome .frontAuth,
+.skyHome .frontPaths h2,
+.skyHome .frontPaths li a {
+  color: white;
+}
+body:has(.academyHome.skyHome) {
+  background: #080f32;
+}
+.skyHome .frontHead nav a:hover,
+.skyHome .frontPaths li a:hover {
+  color: #ff9c4c;
+}
+.skyHome:before {
+  background:
+    linear-gradient(0deg, #080f32 0%, transparent 33%),
+    linear-gradient(90deg, #050f36ab, transparent 68%),
+    url(/home/sky.webp) center top/cover no-repeat;
+  height: min(100%, 66vw);
+}
+.skyHome .frontPaths {
+  padding-top: 26px;
+}
+.worldDock a:hover svg {
+  transform: scale(1.12);
+}
+.skyHome .frontHead .logo {
+  color: white;
+}
+@media (max-width: 800px) {
+  .skyHome:before {
+    height: 78%;
+    background-position: 65% top;
+  }
+}

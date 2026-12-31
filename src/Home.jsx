@@ -1,7 +1,9 @@
+import { World } from "./World";
 import React from "react";
 import { ArrowRight, UserRound } from "lucide-react";
 import { load } from "./common";
 import "./home.css";
+import "./world.css";
 const cards = [
   ["chat", "ChatGPT ашиглах", "rainy/1/0/0"],
   ["poster", "Постер зохиох", "rainy/4/9"],
@@ -14,7 +16,7 @@ export function Home({ ctx }) {
     (l) => l.id === recent && (l.free || ctx.pro),
   );
   return (
-    <div className="academyHome">
+    <div className="academyHome skyHome">
       <header className="frontHead">
         <a className="logo" href="#rainy">
           <img width="40" alt="" src="/mark.svg" />
@@ -40,12 +42,8 @@ export function Home({ ctx }) {
         )}
       </header>
       <main>
-        <section className="steppe">
-          <img
-            src="/home/steppe.webp"
-            fetchPriority="high"
-            alt="Монголын тал нутаг дээгүүр үүлэн дээр хөвөх Rainy багш"
-          />
+        <section className="skyHero">
+          <World />
           <div>
             <h1>
               AI ашиглаж

@@ -1,3 +1,4 @@
+import { Laptop } from "./World";
 import React, { useState } from "react";
 import {
   FolderOpen,
@@ -81,23 +82,25 @@ export function Guide({ level = 0 }) {
   return (
     <div className="visual">
       <div className="stage3">
-        <div
-          className="model"
-          style={{ transform: "rotateX(6deg) rotateY(" + r + "deg)" }}
-        >
-          <div className="screen3">
-            <small>● ● ●　 RAINY　 /　 0{i + 1}</small>
-            <b>{name}</b>
-            <div aria-live="polite">
-              <Icon />
-              {values.split("|")[i]}
+        <Laptop step={i} angle={r} name={name} value={values.split("|")[i]}>
+          <div
+            className="model"
+            style={{ transform: "rotateX(6deg) rotateY(" + r + "deg)" }}
+          >
+            <div className="screen3">
+              <small>● ● ●　 RAINY　 /　 0{i + 1}</small>
+              <b>{name}</b>
+              <div aria-live="polite">
+                <Icon />
+                {values.split("|")[i]}
+              </div>
+            </div>
+            <div className="key3" />
+            <div className="cursor3">
+              <MousePointerClick size={28} />
             </div>
           </div>
-          <div className="key3" />
-          <div className="cursor3">
-            <MousePointerClick size={28} />
-          </div>
-        </div>
+        </Laptop>
       </div>
       <label>
         3D өнцөг{" "}

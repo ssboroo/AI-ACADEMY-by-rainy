@@ -1,3 +1,4 @@
+import { World } from "./World";
 import { Cover } from "./Art";
 import { Start, starts } from "./Start";
 import { Guide } from "./Guide";
@@ -357,9 +358,13 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
       <a href={"#" + path(a, b)}>
         ← {topic.title} · Хичээл {+c + 1}/10
       </a>
-      {s === 0 && <Cover a={a} b={b} c={+c} />}
-      <h1>{intro?.[0] || skill}</h1>
-      <Bar done={s + 1} total={9} />
+      <div className="lessonSky">
+        <World index={s} label={phases[s]} />
+        <div>
+          <h1>{intro?.[0] || skill}</h1>
+          <Bar done={s + 1} total={9} />
+        </div>
+      </div>
       <section className="panel stack">
         <div className="inline">
           <Avatar />
