@@ -1,3 +1,4 @@
+import { Start, starts } from "./Start";
 import { Guide } from "./Guide";
 import React, { useEffect, useState } from "react";
 import { api, go, load, save, Bar, Avatar } from "./common";
@@ -168,23 +169,12 @@ export function Rainy({ ctx }) {
   if (!stage)
     return (
       <div className="stack">
-        <h1>11 түвшний хөтөлбөр</h1>
+        <Start menu={menu} pro={ctx.pro} />
         {Number.isInteger(ctx.user?.level) && menu[ctx.user.level] && (
           <a className="primary" href={"#rainy/" + ctx.user.level}>
             Үргэлжлүүлэх · {menu[ctx.user.level].name}
           </a>
         )}
-        <details className="panel">
-          <summary style={{ cursor: "pointer" }}>
-            3D дадлага · Файлаа хэрхэн олох вэ?
-          </summary>
-          <Guide />
-        </details>
-        <p>
-          100 төсөл · 1,000 богино хичээл. Төсөл бүрд арван ур чадварыг
-          дарааллаар туршаарай. Эхний дөрвөн үнэгүй төслийг 0, 1, 2, 4-р
-          түвшнээс сонгоно.
-        </p>
         <div className="inline">
           <a href="#rainy/work" className="soft">
             <FolderOpen />
@@ -287,6 +277,7 @@ export function Rainy({ ctx }) {
   );
 }
 function Coach({ ctx, unit, topic, a, b, c, works, store }) {
+  const intro = b === "0" && c === "0" ? starts[a] : null;
   const [skill, good, bad] = unit.lessons[c],
     task = unit.task,
     id = [a, b, c].join("/"),
@@ -353,7 +344,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
       <a href={"#" + path(a, b)}>
         ← {topic.title} · Хичээл {+c + 1}/10
       </a>
-      <h1>{skill}</h1>
+      <h1>{intro?.[0] || skill}</h1>
       <Bar done={s + 1} total={9} />
       <section className="panel stack">
         <div className="inline">
@@ -366,7 +357,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
         {s === 0 && (
           <>
             <h2>{good}.</h2>
-            <p>{reasons[a]}</p>
+            <p>{intro?.[1] || reasons[a]}</p>
             <p>
               Өнөөдрийн алдаа бол «{bad}» гэсэн сонголт. Дараагийн алхамд зөв
               аргыг туршъя.
@@ -413,7 +404,17 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
               ))}
           </>
         )}
-        {s === 2 && (
+        {s === 2 && intro && (
+          <>
+            <b>Дутуу заавар</b>
+            <blockquote>{intro[2]}</blockquote>
+            <b>Тодорхой заавар</b>
+            <blockquote>{intro[3]}</blockquote>
+            <p style={{ whiteSpace: "pre-line" }}>{intro[4]}</p>
+            <p>{intro[5]}</p>
+          </>
+        )}
+        {s === 2 && !intro && (
           <>
             <p>Бүдэг хүсэлт</p>
             <blockquote>«{task}. Гоё болго.»</blockquote>
@@ -460,7 +461,10 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
         {s === 5 && (
           <>
             <label>
-              Өөр жишээ сонгоод «{skill}» алхмыг хэрэглэн өөрийн шийдлийг бич.
+              {intro?.[10] ||
+                "Өөр жишээ сонгоод «" +
+                  skill +
+                  "» алхмыг хэрэглэн өөрийн шийдлийг бич."}
               <textarea
                 rows={5}
                 maxLength={3000}

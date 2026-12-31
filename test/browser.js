@@ -25,6 +25,12 @@ const click = (name) =>
 const next = () => click("Үргэлжлүүлэх");
 try {
   await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto(origin + "/#rainy");
+  await click("AI-д ойлгомжтой хүсэлт бичих");
+  await click("Булганы органик зөгийн бал · 250 г");
+  await p.getByText(/Дахин бодоод/).waitFor();
+  await p.getByRole("searchbox").fill("Excel");
+  await p.getByText(/төсөл олдлоо/).waitFor();
   await p.goto(origin + "/#rainy/0/0/0");
   await next();
   await click("2. Хайх");
