@@ -1,3 +1,4 @@
+import Microsoft from "./Microsoft";
 import { Goals, GoalLink, GoalReturn } from "./Goals";
 import {
   Roadmap,
@@ -70,6 +71,7 @@ import { Lab } from "./lab";
 
 const nav = [
   ["home", "Нүүр хуудас", House],
+  ["microsoft", "Үүсгэгч AI", BookOpen],
   ["courses", "Бүх сургалт", LibraryBig],
   ["goals", "Зорилгоор сурах", Sparkles],
   ["lab", "Лаборатори", FlaskConical],
@@ -271,6 +273,7 @@ function Dashboard({ ctx }) {
           </div>
         </section>
       )}
+      <a className="panel between" href="#microsoft"><strong>Үүсгэгч AI-г эхнээс нь суръя · Microsoft</strong><span>21 хичээл →</span></a>
       <GoalLink ctx={ctx} />
       <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
       <Series ctx={ctx} recent={recentLesson} />
@@ -374,6 +377,7 @@ function Shell({ ctx, modal, show, refresh }) {
             </button>
           </section>
         );
+      case "microsoft": return <Microsoft key={ctx.user?.id || "guest"} id={id} ctx={ctx} />;
       case "goals":
         return <Goals key={ctx.user?.id || "guest"} ctx={ctx} />;
       case "course":
@@ -433,7 +437,7 @@ function Shell({ ctx, modal, show, refresh }) {
               {(ctx.user?.admin ? [...nav, more[2]] : nav).map(
                 ([p, title, Icon], i) => (
                   <React.Fragment key={p}>
-                    {(i === 0 || i === 5) && (
+                    {(i === 0 || i === 6) && (
                       <small>{i ? "МИНИЙ ХЭСЭГ" : "СУРАЛЦАХ"}</small>
                     )}
                     <a

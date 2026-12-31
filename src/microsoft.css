@@ -1,0 +1,24 @@
+.ms {
+  max-width: 900px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.ms article {
+  font-size: 17px;
+  line-height: 1.8;
+}
+.ms summary,
+.ms a:not(.primary) {
+  cursor: pointer;
+  color: var(--accent);
+}
+.ms .panel b {
+  color: var(--ink);
+}
+.ms .between {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ms .panel:hover {
+  border-color: var(--accent);
+}
