@@ -8,6 +8,7 @@ import "./navigation.css";
 import { api, load, save, date } from "./common";
 import { Sign, Account, Plans } from "./account";
 import { Rainy } from "./Rainy";
+import { Home } from "./Home";
 function Certificate({ code }) {
   const [r, set] = useState();
   useEffect(() => {
@@ -69,20 +70,24 @@ function App() {
     };
   return (
     <>
-      <div className="workspace">
-        <Navigation {...{ ctx, open, O, dark, B, login }} />
-        <main inert={open} key={path + "-" + (data.user?.id || 0)}>
-          {page === "account" ? (
-            <Account ctx={ctx} />
-          ) : page === "plans" ? (
-            <Plans ctx={ctx} />
-          ) : page === "certificate" ? (
-            <Certificate code={path.split("/")[1]} />
-          ) : (
-            <Rainy ctx={ctx} />
-          )}
-        </main>
-      </div>
+      {["home", "rainy"].includes(path) ? (
+        <Home ctx={ctx} />
+      ) : (
+        <div className="workspace">
+          <Navigation {...{ ctx, open, O, dark, B, login }} />
+          <main inert={open} key={path + "-" + (data.user?.id || 0)}>
+            {page === "account" ? (
+              <Account ctx={ctx} />
+            ) : page === "plans" ? (
+              <Plans ctx={ctx} />
+            ) : page === "certificate" ? (
+              <Certificate code={path.split("/")[1]} />
+            ) : (
+              <Rainy ctx={ctx} />
+            )}
+          </main>
+        </div>
+      )}
       {login && <Sign ctx={ctx} close={() => L(false)} />}
     </>
   );

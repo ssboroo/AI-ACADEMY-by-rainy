@@ -108,9 +108,12 @@ export function Navigation({ ctx, open, O, dark, B, login }) {
         ? "plans"
         : path === "account"
           ? "account"
-          : "rainy";
+          : path === "courses"
+            ? "courses"
+            : "levels";
   const links = [
-    ["rainy", "Хөтөлбөр", BookOpen],
+    ["levels", "Хөтөлбөр", BookOpen],
+    ["courses", "Хичээлүүд", Play],
     ["rainy/work", "Миний бүтээлүүд", FolderOpen],
     ["account", "Миний бүртгэл", User],
     ["plans", "Эрх ба төлбөр", Crown],

@@ -170,7 +170,11 @@ export function Rainy({ ctx }) {
   if (!stage)
     return (
       <div className="stack">
-        <Start menu={menu} pro={ctx.pro} />
+        {ctx.path === "levels" ? (
+          <h1>Сургалтын хөтөлбөр</h1>
+        ) : (
+          <Start menu={menu} pro={ctx.pro} />
+        )}
         {Number.isInteger(ctx.user?.level) && menu[ctx.user.level] && (
           <a className="primary" href={"#rainy/" + ctx.user.level}>
             Үргэлжлүүлэх · {menu[ctx.user.level].name}

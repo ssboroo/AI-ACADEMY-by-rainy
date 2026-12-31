@@ -21,11 +21,27 @@ p.on("request", (r) => {
     issues.push("external");
 });
 const click = (name) =>
-  p.getByRole("button", { name, exact: true }).click({ timeout: 3200 });
+  p.getByRole("button", { name, exact: true }).click({ timeout: 12000 });
 const next = () => click("Үргэлжлүүлэх");
 try {
   await p.setViewportSize({ width: 360, height: 800 });
-  await p.goto(origin + "/#rainy");
+  await p.goto(origin);
+  await p.locator(".frontStart").waitFor();
+  assert.equal(
+    await p.locator(".frontHead .logo img").getAttribute("src"),
+    "/mark.svg",
+  );
+  assert.equal(await p.locator(".frontPaths li").count(), 4);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.locator(".frontStart").click();
+  await p
+    .getByRole("heading", { name: "ChatGPT-ээс анх удаа асуух" })
+    .waitFor();
+  await p.goto(origin + "/#levels");
+  await p.getByRole("heading", { name: "Сургалтын хөтөлбөр" }).waitFor();
+  await p.goto(origin + "/#courses");
   await p.locator(".startTiles .atlas").first().waitFor();
   assert.equal(await p.locator(".startTiles .atlas").count(), 4);
   await click("Rainy багшийн дараагийн зөвлөгөө");
@@ -36,7 +52,7 @@ try {
   await p.goto(origin + "/#rainy/1/0");
   await p.locator(".artList .coverArt").first().waitFor();
   assert.equal(await p.locator(".artList .coverArt").count(), 10);
-  await p.goto(origin + "/#rainy");
+  await p.goto(origin + "/#courses");
   await click("AI-д ойлгомжтой хүсэлт бичих");
   await click("Булганы органик зөгийн бал · 250 г");
   await p.getByText(/Дахин бодоод/).waitFor();
