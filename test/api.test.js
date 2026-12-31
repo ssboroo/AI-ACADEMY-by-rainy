@@ -260,7 +260,7 @@ test("Wire rejects stale and altered notifications and verifies the original byt
     ),
     null,
   );
-  assert.equal(merchant({ ...wireEnv, WIRE_WEBHOOK_SECRET: "" }), null);
+  assert.equal(merchant({ ...wireEnv, WIRE_API_KEY: "" }), null);
 });
 test("Checkout retry resumes the existing intent and rejects an untrusted redirect", async (t) => {
   const ledger = exampleWire(),

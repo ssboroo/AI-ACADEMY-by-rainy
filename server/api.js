@@ -341,5 +341,5 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
   });
 
   graduation(app, db, env, origin, auth, admin, seed.filter(required));
-  payments(app, db, provider, auth, limit(12));
+  return payments(app, db, provider, auth, limit(12));
 }

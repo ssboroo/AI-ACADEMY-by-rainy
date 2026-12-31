@@ -52,7 +52,7 @@ export function merchant(env, request = fetch) {
   } = env;
   if (
     !key?.startsWith("sk_live_") ||
-    !secret?.startsWith("whsec_") ||
+    (secret && !secret.startsWith("whsec_")) ||
     !origin?.startsWith("https://")
   )
     return null;
@@ -188,6 +188,7 @@ export function payments(app, db, provider, auth, limited) {
         );
         order.invoice = pi.id;
       }
+      await provider.schedule?.();
       const info = await provider.checkout(order);
       if (
         info.object !== "checkout_session" ||
@@ -242,4 +243,32 @@ export function payments(app, db, provider, auth, limited) {
       return res.sendStatus(503);
     }
   });
+
+  // Reconcile pending Wire invoices when the buyer closes the bank app.
+  db.exec(
+    "CREATE TABLE IF NOT EXISTS wire_checks (id TEXT PRIMARY KEY, checked INTEGER)",
+  );
+  return async () => {
+    if (!provider) return;
+    const now = Date.now();
+    const orders = db
+      .prepare(
+        "SELECT o.* FROM orders o LEFT JOIN wire_checks c ON o.id=c.id WHERE o.mode='wire' AND o.payment IS NULL AND o.invoice IS NOT NULL AND o.created>? AND coalesce(c.checked,0)<? ORDER BY coalesce(c.checked,0) LIMIT 8",
+      )
+      .all(now - 2 * hour, now - 15000);
+    if (!orders.length) return;
+    await provider.schedule?.();
+    for (const order of orders) {
+      let next = now;
+      try {
+        const status = await settle(order);
+        if (status.canceled) next = now + 2 * hour;
+      } catch {}
+      db.prepare("INSERT OR REPLACE INTO wire_checks VALUES(?,?)").run(
+        order.id,
+        next,
+      );
+    }
+    db.prepare("DELETE FROM wire_checks WHERE checked<?").run(now - 3 * hour);
+  };
 }

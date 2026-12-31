@@ -28,11 +28,17 @@ export class Academy extends DurableObject {
           : "demo",
     };
     this.app = httpRoutes();
-    installApi({
+    const provider = merchant(env);
+    if (provider)
+      provider.schedule = async () => {
+        if ((await ctx.storage.getAlarm()) === null)
+          await ctx.storage.setAlarm(Date.now() + 45000);
+      };
+    this.reconcile = installApi({
       app: this.app,
       db: sqlite(ctx.storage),
       env,
-      provider: merchant(env),
+      provider,
       google: oauth(env),
       limit: limiter,
       json,
@@ -74,6 +80,9 @@ export class Academy extends DurableObject {
         welcome: !!(env.MAIL_FROM && (env.RESEND_API_KEY || env.EMAIL?.send)),
       });
     });
+  }
+  async alarm() {
+    await this.reconcile();
   }
   async fetch(request) {
     try {
