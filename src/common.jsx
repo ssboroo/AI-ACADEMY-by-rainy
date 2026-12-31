@@ -1,4 +1,3 @@
-import { toolbook } from "../server/tools";
 import React, { useEffect, useRef, useState } from "react";
 import {
   X,
@@ -123,78 +122,4 @@ export function Empty({ children }) {
       </button>
     </div>
   );
-}
-export function SaveBtn({ ctx, id }) {
-  const saved = ctx.saved.includes(id);
-  return (
-    <button
-      className={"icon save " + (saved ? "selected" : "")}
-      aria-label={saved ? "Хадгалснаас хасах" : "Хадгалах"}
-      aria-pressed={saved}
-      onClick={() => ctx.toggle(id)}
-    >
-      <Bookmark fill={saved ? "currentColor" : "none"} />
-    </button>
-  );
-}
-export function Rows({ ctx, items, offset = 0 }) {
-  return items.length ? (
-    <div className="list">
-      {items.map((l, i) => (
-        <div className="row" key={l.id}>
-          <button className="rowbtn" onClick={() => go("lesson/" + l.id)}>
-            <span className={"num " + (ctx.done.has(l.id) ? "complete" : "")}>
-              {ctx.done.has(l.id) ? (
-                <Check />
-              ) : l.body ? (
-                String(offset + i + 1).padStart(2, "0")
-              ) : (
-                <LockKeyhole size={16} />
-              )}
-            </span>
-            <div>
-              <b>{l.focus || l.title}</b>
-              <small>
-                {toolbook[l.tool]?.name || l.term} · {l.free ? "Үнэгүй" : "Pro"}
-              </small>
-            </div>
-            <ChevronRight className="end" />
-          </button>
-          <SaveBtn ctx={ctx} id={l.id} />
-        </div>
-      ))}
-    </div>
-  ) : (
-    <Empty>Энд одоогоор хичээл алга.</Empty>
-  );
-}
-export function search(q, items) {
-  const clean = (x) =>
-    x
-      .toLowerCase()
-      .replace(/[?.,!]/g, "")
-      .trim()
-      .replace(/ (gej yu ve|gej yu we|гэж юу вэ|гэж юу гэсэн үг вэ)$/, "");
-  const term = clean(q);
-  const translit = (x) =>
-    x.replace(
-      /[а-яөүё]/gu,
-      (c) =>
-        "a b v g d e j z i i k l m n o p r s t u f h ts ch sh shch  y  e yu ya".split(
-          " ",
-        )["абвгдежзийклмнопрстуфхцчшщъыьэюя".indexOf(c)] ??
-        { ө: "u", ү: "u", ё: "yo" }[c],
-    );
-  return items.filter((l) => {
-    const value = clean(
-      [l.title, l.term, l.focus, l.series, toolbook[l.tool]?.name]
-        .filter(Boolean)
-        .join(" "),
-    );
-    return (
-      value.includes(term) ||
-      translit(value).includes(term) ||
-      l.body?.toLowerCase().includes(term)
-    );
-  });
 }

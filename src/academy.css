@@ -1,0 +1,354 @@
+.school {
+  max-width: 1080px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 44px);
+  overflow-wrap: anywhere;
+}
+.schoolTop,
+.schoolFoot,
+.roadTools,
+.levelTop,
+.levelCard a,
+.roadHero,
+.backlink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.schoolTop,
+.schoolFoot,
+.roadTools {
+  flex-wrap: wrap;
+}
+.schoolTop {
+  padding: 24px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.schoolTop .logo {
+  display: flex;
+  padding: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  color: var(--ink);
+}
+.schoolTop .logo small {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  color: var(--strong);
+}
+.schoolTop .inline {
+  gap: 20px;
+}
+.schoolBody {
+  min-height: 68vh;
+}
+.roadHero {
+  position: relative;
+  background:
+    radial-gradient(ellipse at top right, #393f61, transparent 70%), #12192c;
+  padding: clamp(24px, 5vw, 58px);
+  border-radius: 26px;
+  color: white;
+  overflow: hidden;
+}
+.roadHero h1 {
+  font-size: clamp(30px, 5vw, 56px);
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+  margin: 20px 0;
+  color: white;
+}
+.roadHero small {
+  color: #ffc19a;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.roadHero p {
+  color: #d8deed;
+  margin-bottom: 24px;
+}
+.dial {
+  flex: none;
+  border-radius: 50%;
+  padding: 9px;
+  background: conic-gradient(#ff7036 var(--value), #ffffff26 0);
+  box-shadow:
+    0 0 0 28px #ffffff08,
+    0 0 0 55px #ffffff05;
+  margin-right: 5%;
+}
+.dial div {
+  width: 160px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #222941;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 4px;
+}
+.dial b {
+  font-size: 33px;
+}
+.dial span {
+  color: #d8deed;
+  font-size: 12px;
+}
+.roadTools {
+  margin: 38px 0 24px;
+}
+.roadTools label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+.roadTools input {
+  width: 185px;
+  background: none;
+  border: 0;
+  padding: 11px 0;
+  min-height: 42px;
+}
+.roadGroup {
+  margin-bottom: 36px;
+}
+.roadGroup h3,
+.readKicker,
+.backlink {
+  color: var(--strong);
+  font-size: 15px;
+  font-weight: 650;
+}
+.roadGroup h3 {
+  margin: 18px 0 12px;
+}
+.levelCard,
+.reading {
+  background: var(--surface);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.levelTop,
+.levelCard a {
+  padding: 17px 23px;
+}
+.levelTop span {
+  background: var(--tint);
+  color: var(--strong);
+  font-weight: 750;
+  padding: 9px 10px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.levelTop h2,
+.levelCard a div {
+  flex: 1;
+  min-width: 0;
+}
+.levelTop h2 {
+  font-size: 19px;
+}
+.levelTop small {
+  white-space: nowrap;
+}
+.levelCard a {
+  font-weight: 550;
+  border-top: 1px solid var(--line);
+  line-height: 1.5;
+}
+.levelCard a:hover {
+  background: var(--sub);
+  color: var(--strong);
+}
+.levelCard a small,
+.readPage small {
+  display: block;
+  color: var(--muted);
+  font-weight: 450;
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.levelCard a svg {
+  width: 18px;
+  color: var(--muted);
+}
+.levelCard a span {
+  width: 36px;
+  text-align: center;
+}
+.schoolFoot {
+  padding: 30px 0;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  margin-top: 40px;
+}
+.readPage {
+  max-width: 810px;
+  margin: 20px auto;
+  align-items: stretch;
+}
+.backlink {
+  justify-content: flex-start;
+}
+.readPage h1 {
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.22;
+}
+.readKicker {
+  margin-top: 16px;
+}
+.reading {
+  padding: clamp(18px, 4vw, 44px);
+  font-size: 17px;
+  line-height: 1.84;
+}
+.reading p,
+.reading li {
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--ink);
+}
+.reading p + p,
+.reading ul,
+.reading ol,
+.reading li + li {
+  margin-top: 14px;
+}
+.reading h2,
+.reading h3 {
+  margin: 30px 0 13px;
+  line-height: 1.35;
+}
+.reading h2:first-child {
+  margin-top: 0;
+}
+.reading ul,
+.reading ol {
+  padding-left: 23px;
+  margin-bottom: 20px;
+}
+.reading blockquote {
+  border-left: 3px solid var(--accent);
+  margin: 20px 0;
+  padding: 12px 18px;
+  background: var(--tint);
+}
+.reading pre {
+  overflow: auto;
+  padding: 17px;
+  font-size: 14px;
+  background: #161d31;
+  color: #e3eaf7;
+  border-radius: 12px;
+}
+.reading table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 20px 0;
+}
+.reading th,
+.reading td {
+  text-align: left;
+  padding: 12px;
+  border: 1px solid var(--line);
+}
+.reading th {
+  background: var(--sub);
+}
+.testCard .soft {
+  text-align: left;
+  justify-content: flex-start;
+  line-height: 1.55;
+}
+.testCard .right {
+  border-color: #229462;
+  background: #19965516;
+}
+.testCard .incorrect {
+  border-color: #d04229;
+}
+@media (max-width: 630px) {
+  .dial {
+    display: none;
+  }
+  .schoolTop {
+    padding: 16px 0;
+  }
+  .schoolTop .inline {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .levelTop,
+  .levelCard a {
+    padding: 13px;
+    gap: 10px;
+  }
+  .levelCard a span {
+    width: 26px;
+  }
+  .levelTop h2 {
+    font-size: 17px;
+  }
+  .reading {
+    font-size: 16px;
+  }
+  .reading table {
+    font-size: 13px;
+  }
+  .reading th,
+  .reading td {
+    padding: 6px;
+  }
+  .roadTools label,
+  .roadTools input {
+    width: 100%;
+  }
+  .roadHero small {
+    font-size: 10px;
+  }
+  .schoolFoot {
+    justify-content: flex-start;
+  }
+}
+.roadTools label {
+  flex-direction: row;
+}
+.school .roadTools input {
+  font-weight: 400;
+}
+@media (max-width: 630px) {
+  .roadHero {
+    display: block;
+  }
+  .dial {
+    display: block;
+    margin: 18px 0 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .dial div {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    background: none;
+  }
+  .dial b {
+    font-size: 18px;
+  }
+}

@@ -1,5 +1,4 @@
-import { withStudio } from "./studio.js";
-import { curriculum } from "./tools.js";
+import legacy from "./legacy-titles.json" with { type: "json" };
 import { graduation } from "./graduation.js";
 import { googleClient, googleRoutes, gmail, displayName } from "./google.js";
 import express from "express";
@@ -11,7 +10,7 @@ import { promisify } from "node:util";
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { validLesson } from "./catalog.js";
+
 import { courses, lessons as seed, plans } from "./content.js";
 import { payments, merchant } from "./payment.js";
 
@@ -53,23 +52,7 @@ export function academy(
  CREATE INDEX IF NOT EXISTS owner ON orders(uid,created);
  CREATE TABLE IF NOT EXISTS edits(id TEXT PRIMARY KEY,json TEXT,revision INTEGER);
  CREATE TABLE IF NOT EXISTS certificates(code TEXT PRIMARY KEY,uid INTEGER REFERENCES users,course INTEGER,created INTEGER,UNIQUE(uid,course));`);
-  const all = () => [
-    ...new Map(
-      [
-        ...seed,
-        ...db
-          .prepare("SELECT json FROM edits ORDER BY rowid")
-          .all()
-          .map((r) => withStudio(JSON.parse(r.json))),
-      ].map((l) => [l.id, l]),
-    ).values(),
-  ];
-  if (
-    seed.length !== 800 ||
-    new Set(seed.map((l) => l.id)).size !== seed.length ||
-    !seed.every(validLesson)
-  )
-    throw Error("Incomplete catalog");
+  const all = () => seed;
   const app = express();
   const auth = (req, res, next) => (req.user ? next() : res.sendStatus(401));
   const admin = (req, res, next) =>
@@ -147,7 +130,7 @@ export function academy(
   googleRoutes(app, db, google, signinLimit, issue, production);
   app.post("/api/level", auth, (req, res) => {
     const { level } = req.body;
-    if (!Number.isInteger(level) || level < 0 || level >= curriculum.length)
+    if (!Number.isInteger(level) || level < 0 || level >= courses.length)
       return res.sendStatus(400);
     db.prepare(
       "INSERT INTO profile(uid,level) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET level=excluded.level",
@@ -249,11 +232,7 @@ export function academy(
           : {
               id: l.id,
               title: l.title,
-              section: l.section,
-              term: l.term,
-              tool: l.tool,
-              focus: l.focus,
-              series: l.series,
+              source: l.source,
               course: l.course,
               free: false,
             },
@@ -275,11 +254,7 @@ export function academy(
     const { id, answer, steps, errors } = req.body,
       l = all().find((x) => x.id === id);
     if (!l?.body || (!l.free && !pro(req.user))) return res.sendStatus(403);
-    if (
-      l.correct !== answer ||
-      (l.challenge && req.body.checkpoint !== l.challenge.answer) ||
-      JSON.stringify(steps) !== JSON.stringify(l.steps)
-    )
+    if (l.quiz ? answer !== l.quiz.answer : req.body.read !== true)
       return res.sendStatus(422);
     const uid = req.user.id,
       now = Date.now(),
@@ -302,20 +277,6 @@ export function academy(
       (prev?.attempts || 0) + 1,
     );
     const rows = progress(uid);
-    const completed = new Set(rows.map((p) => p.lesson));
-    if (
-      required(l) &&
-      all()
-        .filter((x) => x.course === l.course && required(x))
-        .every((x) => completed.has(x.id))
-    ) {
-      db.prepare("INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)").run(
-        key().slice(0, 20),
-        uid,
-        l.course,
-        now,
-      );
-    }
     res.json({
       due,
       progress: rows,
@@ -330,69 +291,8 @@ export function academy(
       )
       .get(req.params.code);
     if (!r) return res.sendStatus(404);
-    res.json({ ...r, title: courses[r.course].title });
+    res.json({ ...r, title: legacy[r.course] ?? "Өмнөх хөтөлбөр" });
   });
-  app.post("/api/admin/lesson", admin, (req, res) => {
-    const {
-      id,
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision = 0,
-    } = req.body;
-    const existing = all().find((x) => x.id === id);
-    if (
-      (id && !existing) ||
-      (existing && existing.course !== course) ||
-      !validLesson(req.body)
-    )
-      return res.sendStatus(400);
-    if (revision !== (existing?.revision || 0)) return res.sendStatus(409);
-    if (
-      existing?.challenge &&
-      [correct, wrong].includes(existing.challenge.alternative)
-    )
-      return res.sendStatus(400);
-    const lesson = {
-      id: id || key().slice(0, 20),
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision: revision + 1,
-      section: existing?.section,
-      context: existing?.context,
-      transfer: existing?.transfer,
-      unitPart: existing?.unitPart,
-      challenge: existing?.challenge,
-    };
-    db.prepare("INSERT OR REPLACE INTO edits VALUES(?,?,?)").run(
-      lesson.id,
-      JSON.stringify(lesson),
-      lesson.revision,
-    );
-    res.json(withStudio(lesson));
-  });
-
   graduation(app, db, env, origin, auth, admin, seed.filter(required));
   payments(app, db, provider, auth, limit(12));
   app.use("/api", (_, res) => res.sendStatus(404));

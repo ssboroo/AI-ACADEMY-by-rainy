@@ -1,4 +1,5 @@
-import "./build-ms.js";
+import {rmSync} from "node:fs";
+for(const dir of ["dist/ms","dist/mn"])rmSync(dir,{recursive:true,force:true});
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const files = readdirSync("dist", { recursive: true }).filter(

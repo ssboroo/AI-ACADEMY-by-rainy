@@ -202,14 +202,7 @@ async function core({
   google,
   provider,
 }) {
-  const required = (l) => !l.challenge && !l.series;
-  const edits = await all("SELECT json FROM edits");
-  const map = new Map(seed.map((l) => [l.id, l]));
-  for (const row of edits) {
-    const l = JSON.parse(row.json);
-    map.set(l.id, { ...map.get(l.id), ...l });
-  }
-  const catalog = () => [...map.values()];
+  const catalog = () => seed;
   app.post("/api/level", auth, async (req, res) => {
     const { level } = req.body;
     if (!Number.isInteger(level) || level < 0 || level >= levels)
@@ -250,11 +243,7 @@ async function core({
           : {
               id: l.id,
               title: l.title,
-              section: l.section,
-              term: l.term,
-              tool: l.tool,
-              focus: l.focus,
-              series: l.series,
+              source: l.source,
               course: l.course,
               free: false,
             },
@@ -273,11 +262,7 @@ async function core({
     const { id, answer, steps, errors } = req.body,
       l = catalog().find((x) => x.id === id);
     if (!l?.body || (!l.free && !pro(req.user))) return res.sendStatus(403);
-    if (
-      l.correct !== answer ||
-      (l.challenge && req.body.checkpoint !== l.challenge.answer) ||
-      JSON.stringify(steps) !== JSON.stringify(l.steps)
-    )
+    if (l.quiz ? answer !== l.quiz.answer : req.body.read !== true)
       return res.sendStatus(422);
     const uid = req.user.id,
       now = Date.now(),
@@ -303,21 +288,6 @@ async function core({
       (prev?.attempts || 0) + 1,
     );
     const rows = await progress(uid);
-    const completed = new Set(rows.map((p) => p.lesson));
-    if (
-      required(l) &&
-      catalog()
-        .filter((x) => x.course === l.course && required(x))
-        .every((x) => completed.has(x.id))
-    ) {
-      await run(
-        "INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)",
-        key().slice(0, 20),
-        uid,
-        l.course,
-        now,
-      );
-    }
     res.json({
       due,
       progress: rows,
@@ -331,68 +301,7 @@ async function core({
       req.params.code,
     );
     if (!r) return res.sendStatus(404);
-    res.json({ ...r, title: courses[r.course].title });
-  });
-  app.post("/api/admin/lesson", admin, async (req, res) => {
-    const {
-      id,
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision = 0,
-    } = req.body;
-    const existing = catalog().find((x) => x.id === id);
-    if (
-      (id && !existing) ||
-      (existing && existing.course !== course) ||
-      !validLesson(req.body)
-    )
-      return res.sendStatus(400);
-    if (revision !== (existing?.revision || 0)) return res.sendStatus(409);
-    if (
-      existing?.challenge &&
-      [correct, wrong].includes(existing.challenge.alternative)
-    )
-      return res.sendStatus(400);
-    const lesson = {
-      id: id || key().slice(0, 20),
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision: revision + 1,
-      section: existing?.section,
-      context: existing?.context,
-      transfer: existing?.transfer,
-      unitPart: existing?.unitPart,
-      challenge: existing?.challenge,
-    };
-    await run(
-      "INSERT OR REPLACE INTO edits VALUES(?,?,?)",
-      lesson.id,
-      JSON.stringify(lesson),
-      lesson.revision,
-    );
-    res.json({ ...existing, ...lesson });
+    res.json({ ...r, title: legacy[r.course] ?? "Өмнөх хөтөлбөр" });
   });
 }
 export function payments({

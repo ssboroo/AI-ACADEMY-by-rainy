@@ -1,593 +1,378 @@
-import {Track, TrackLinks} from "./Tracks";
-import Microsoft from "./Microsoft";
-import { Goals, GoalLink, GoalReturn } from "./Goals";
-import {
-  Roadmap,
-  courseOrder,
-  studioPath,
-  LevelPicker,
-  levelOf,
-  levels,
-} from "./level";
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./academy.css";
 import {
-  House,
-  LibraryBig,
-  FlaskConical,
-  BookOpen,
-  ChartNoAxesColumn,
-  Bookmark,
-  Crown,
+  Check,
+  ArrowRight,
+  ArrowLeft,
+  LockKeyhole,
   Moon,
   Sun,
-  Search,
-  ArrowRight,
-  Menu,
-  UserRound,
-  X,
-  GraduationCap,
-  Clock,
-  Layers,
+  Printer,
   ChevronRight,
-  LayoutGrid,
-  Settings,
-  ArrowUpRight,
-  Sparkles,
-  CircleHelp,
-  Check,
-  LogIn,
-  BookOpenText,
-  Orbit,
-  ChevronDown,
+  BookOpen,
+  Search,
 } from "lucide-react";
-import {
-  go,
-  save,
-  load,
-  api,
-  Bar,
-  Art,
-  Avatar,
-  Modal,
-  Rows,
-  SaveBtn,
-  search,
-  Empty,
-} from "./common";
-import { Sign, Plans, Account, Editor } from "./account";
-import { Project } from "./projects";
-import {
-  Syllabus,
-  Course,
-  Lesson,
-  Progress,
-  Glossary,
-  Certificate,
-} from "./learning";
-import { Series } from "./series";
-import { Lab } from "./lab";
-
-const nav = [
-  ["home", "Нүүр хуудас", House],
-  ["microsoft", "Үүсгэгч AI", BookOpen],
-  ["courses", "Бүх сургалт", LibraryBig],
-  ["goals", "Зорилгоор сурах", Sparkles],
-  ["lab", "Лаборатори", FlaskConical],
-  ["words", "Нэр томьёо", BookOpen],
-  ["progress", "Миний ахиц", ChartNoAxesColumn],
-  ["saved", "Хадгалсан", Bookmark],
-];
-const more = [
-  ["plans", "Сургалтын эрх", Crown],
-  ["account", "Миний бүртгэл", UserRound],
-  ["admin", "Хичээл засах", Settings],
-  ["certificate", "Сертификат", GraduationCap],
-];
-function Cards({ ctx, courses }) {
+import { api, load, save, go, date, Bar, Empty, Modal } from "./common";
+import { Sign, Account, Plans } from "./account";
+export function Certificate({ code }) {
+  const [c, set] = useState(null);
+  useEffect(() => {
+    api("certificate/" + code)
+      .then(set)
+      .catch(() => set(false));
+  }, [code]);
+  return c === false ? (
+    <Empty>Сертификат шалгаж чадсангүй.</Empty>
+  ) : (
+    c && (
+      <div className="stack center">
+        <div className="cert panel stack center">
+          <img src="/mark.svg" width="62" />
+          <b>RAINY AI ACADEMY</b>
+          <h1>Сертификат</h1>
+          <h2>{c.name}</h2>
+          <p>“{c.title}” сургалтын бүх үндсэн дасгалыг амжилттай дуусгав.</p>
+          <b>{date(c.created)}</b>
+          <small>Хувийн платформын сургалтын батламж</small>
+          <small>
+            {location.origin}/#certificate/{c.code}
+          </small>
+        </div>
+        <button className="primary" onClick={() => print()}>
+          <Printer />
+          Хэвлэх / PDF
+        </button>
+      </div>
+    )
+  );
+}
+const number = (i) => String(i + 1).padStart(2, "0");
+const link = (l) => "#lesson/" + l.id;
+function Index({ ctx: c }) {
+  const [query, set] = useState("");
+  const next = c.lessons.find((l) => !c.done.has(l.id));
+  const groups = [
+    "Эхлэх нь",
+    "Бүтээл ба хэрэглээ",
+    "Техникийн суурь",
+    "Бүтээгдэхүүн ба төгсөлт",
+  ];
   return (
-    <div className="grid">
-      {courses.map((c) => {
-        const items = ctx.by(c.id),
-          n = items.filter((l) => ctx.done.has(l.id)).length,
-          free = items.filter((l) => l.free).length;
+    <>
+      <div className="roadHero">
+        <div>
+          <small>RAINY AI ACADEMY　 /　 СУРАЛЦАХ ЗАМ</small>
+          <h1>
+            Хиймэл оюуныг
+            <br />
+            эхнээс нь суръя
+          </h1>
+          <p>15 түвшин · {c.lessons.length} хичээл · Монгол хэлээр</p>
+          <a className="primary" href={next ? link(next) : "#account"}>
+            {!next
+              ? "Төгсөлтийн төсөл"
+              : c.done.size
+                ? "Үргэлжлүүлэх"
+                : "Эхний хичээлээ үзэх"}{" "}
+            <ArrowRight size={18} />
+          </a>
+        </div>
+        <div
+          className="dial"
+          style={{ "--value": (360 * c.done.size) / c.lessons.length + "deg" }}
+        >
+          <div>
+            <b>
+              {c.done.size}
+              <small> / {c.lessons.length}</small>
+            </b>
+            <span>Дууссан хичээл</span>
+          </div>
+        </div>
+      </div>
+      <div className="roadTools">
+        <h2>Сургалтын хөтөлбөр</h2>
+        <label>
+          <Search size={17} />
+          <input
+            aria-label="Хичээл хайх"
+            placeholder="Хичээл хайх"
+            value={query}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+      </div>
+      {groups.map((name, g) => {
+        const list = c.courses.filter(
+          (x) =>
+            [0, 3, 9, 12][g] <= x.id &&
+            x.id < [3, 9, 12, 15][g] &&
+            [x.title, ...c.by(x.id).map((l) => l.title + " " + l.source)]
+              .join(" ")
+              .toLowerCase()
+              .includes(query.trim().toLowerCase()),
+        );
         return (
-          <article className="card" key={c.id}>
-            <a href={"#course/" + c.id}>
-              <Art art={c.art}>
-                <span className="number">
-                  {String(courseOrder.indexOf(c.id) + 1).padStart(2, "0")}
-                </span>
-              </Art>
-              <div className="info stack tight">
-                <h3>{c.title}</h3>
-                <div className="inline meta">
-                  <BookOpenText />
-                  {items.length} хичээл
-                  <i /> <Layers />
-                  {levels[levelOf(c.id)].title}{" "}
-                  {free ? (
-                    <small>{free} үнэгүй</small>
-                  ) : (
-                    <strong className="pro">PRO</strong>
-                  )}
-                </div>
-                <div className="inline percent">
-                  <Bar done={n} total={items.length} />
-                  {Math.round((n * 100) / items.length)}%
-                </div>
-              </div>
-            </a>
-            <SaveBtn ctx={ctx} id={"c" + c.id} />
-          </article>
+          !!list.length && (
+            <section key={name} className="roadGroup">
+              <h3>{name}</h3>
+              {list.map((x) => {
+                const items = c.by(x.id),
+                  n = items.filter((l) => c.done.has(l.id)).length;
+                return (
+                  <div key={x.id} className="levelCard">
+                    <div className="levelTop">
+                      <span>{number(x.id)}</span>
+                      <h2>{x.title}</h2>
+                      <small>
+                        {n}/{items.length}
+                      </small>
+                    </div>
+                    {items.map((l) => (
+                      <a key={l.id} href={link(l)}>
+                        <span>
+                          {c.done.has(l.id) ? (
+                            <Check />
+                          ) : l.body ? (
+                            <BookOpen />
+                          ) : (
+                            <LockKeyhole />
+                          )}
+                        </span>
+                        <div>
+                          {l.title}
+                          <small>{l.source}</small>
+                        </div>
+                        <ChevronRight />
+                      </a>
+                    ))}
+                  </div>
+                );
+              })}
+            </section>
+          )
         );
       })}
+      {query && (
+        <button className="soft" onClick={() => set("")}>
+          Бүх хичээлийг харах
+        </button>
+      )}
+    </>
+  );
+}
+function Reader({ ctx: c, l }) {
+  const [choice, choose] = useState(null),
+    [busy, wait] = useState(false),
+    [error, report] = useState("");
+  const q = l.quiz,
+    complete = c.done.has(l.id),
+    i = c.lessons.indexOf(l),
+    next = c.lessons[i + 1],
+    prev = c.lessons[i - 1];
+  async function finish() {
+    wait(true);
+    report("");
+    try {
+      await c.complete({ id: l.id, read: true, answer: choice, errors: 0 });
+    } catch (e) {
+      report(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div className="readPage stack">
+      <a className="backlink" href="#home">
+        <ArrowLeft size={17} /> Бүх хичээл
+      </a>
+      <div className="readKicker">
+        {number(l.course)}　/　{c.courses[l.course].title}
+      </div>
+      <h1>{l.title}</h1>
+      <small>{l.source} · Монгол хөрвүүлэг</small>
+      {!l.body ? (
+        <div className="panel stack">
+          <h2>{c.offline ? "Холболт шаардлагатай" : "Pro хичээл"}</h2>
+          <p>
+            {c.offline
+              ? "Интернэтэд холбогдоод дахин нээнэ үү."
+              : "Эхний гурван түвшнийг үнэгүй үзэж болно. Үлдсэн хичээлүүд Pro эрхтэй нээгдэнэ."}
+          </p>
+          {!c.offline && (
+            <a href="#plans" className="primary">
+              Сургалтын эрх үзэх
+            </a>
+          )}
+        </div>
+      ) : (
+        <>
+          <article
+            className="reading"
+            dangerouslySetInnerHTML={{ __html: l.body }}
+          />
+          {q && (
+            <div className="panel stack tight testCard">
+              <small>ОЙЛГОСНОО ШАЛГАХ</small>
+              <h3>{q.question}</h3>
+              {q.choices.map((s, j) => (
+                <button
+                  key={s}
+                  className={
+                    "soft " +
+                    (choice === j
+                      ? choice === q.answer
+                        ? "right"
+                        : "incorrect"
+                      : "")
+                  }
+                  aria-pressed={choice === j}
+                  onClick={() => choose(j)}
+                >
+                  {j + 1}. {s}
+                </button>
+              ))}
+              <div aria-live="polite">
+                {choice !== null &&
+                  (choice === q.answer
+                    ? q.reason
+                    : "Дахин бодоод өөр хариу сонгоорой.")}
+              </div>
+            </div>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {complete ? (
+            <p className="backlink">
+              <Check /> Хичээл дууссан
+            </p>
+          ) : (
+            <button
+              className="primary"
+              disabled={busy || (!!q && choice !== q.answer)}
+              onClick={finish}
+            >
+              {busy ? "Хадгалж байна…" : "Үзэж дууссанаа тэмдэглэх"}
+            </button>
+          )}
+          {!c.user && <small>Зочны ахиц энэ хөтөч дээр хадгалагдана.</small>}
+        </>
+      )}
+      <div className="between inline">
+        {prev ? (
+          <a className="soft" href={link(prev)}>
+            ← Өмнөх
+          </a>
+        ) : (
+          <span />
+        )}
+        <a className="soft" href={next ? link(next) : "#account"}>
+          {next ? "Дараагийн хичээл →" : "Төсөл илгээх →"}
+        </a>
+      </div>
     </div>
   );
 }
-function Dashboard({ ctx }) {
-  const [filter, set] = useState("Бүгд");
-  const first = ctx.level == null ? 0 : levels[ctx.level].first;
-  const start = courseOrder.indexOf(first);
-  const ordered = [
-    ...courseOrder.slice(start),
-    ...courseOrder.slice(0, start),
-  ].map((id) => ctx.courses[id]);
-  const path = ordered.flatMap((c) => ctx.by(c.id));
-  const recent = load("last" + (ctx.user?.id || 0), null);
-  const recentLesson = path.find((l) => l.id === recent);
-  const guided =
-    load("guided" + (ctx.user?.id || 0), true) &&
-    (recentLesson?.focus || !recentLesson);
-  const journey = recentLesson?.series
-    ? ctx.lessons.filter((l) => l.series === recentLesson.series)
-    : guided
-      ? studioPath(ctx)
-      : path;
-  const last = recentLesson || path.find((l) => l.course === first);
-  const current = ctx.done.has(last.id)
-    ? journey
-        .slice(journey.indexOf(last) + 1)
-        .find((l) => !ctx.done.has(l.id)) ||
-      journey.find((l) => !ctx.done.has(l.id)) ||
-      last
-    : last;
-  if (ctx.page === "courses") {
-    const items = ordered.filter(
-      (c) =>
-        filter === "Бүгд" ||
-        (levels.some((x) => x.title === filter)
-          ? levels[levelOf(c.id)].title === filter
-          : ctx
-              .by(c.id)
-              .some((l) =>
-                filter === "Үнэгүй"
-                  ? l.free
-                  : filter === "Эхэлсэн"
-                    ? ctx.done.has(l.id)
-                    : !l.free,
-              )),
-    );
-    return (
-      <div className="stack">
-        <div className="between">
-          <h1>Бүх сургалт</h1>
-          <LevelPicker ctx={ctx} />
-        </div>
-        <div className="inline">
-          {[
-            "Бүгд",
-            "Үнэгүй",
-            "Pro",
-            "Эхэлсэн",
-            ...levels.map((l) => l.title),
-          ].map((x) => (
-            <button
-              className={"soft " + (filter === x ? "active" : "")}
-              onClick={() => set(x)}
-              key={x}
-            >
-              {x}
-            </button>
-          ))}
-        </div>
-        {items.length ? (
-          <Cards courses={items} ctx={ctx} />
-        ) : (
-          <p>Эхэлсэн сургалт алга.</p>
-        )}
-      </div>
-    );
-  }
-  if (ctx.page === "saved") {
-    const items = ctx.lessons.filter((l) => ctx.saved.includes(l.id)),
-      courses = ctx.courses.filter((c) => ctx.saved.includes("c" + c.id));
-    return (
-      <div className="stack">
-        <h1>Хадгалсан</h1>
-        <p>Энэ төхөөрөмж дээр хадгалсан сургалт, хичээлүүд.</p>
-        {courses.length > 0 && <Cards ctx={ctx} courses={courses} />}
-        {items.length > 0 && <Rows items={items} ctx={ctx} />}
-        {!items.length && !courses.length && (
-          <Empty>
-            Хичээл, сургалтын булан дахь хавчуургыг дарж энд хадгална.
-          </Empty>
-        )}
-      </div>
-    );
-  }
-  return (
-    <>
-      <div className="between welcome">
-        <h1>
-          Сайн байна уу{ctx.user ? ", " + ctx.user.name : ""}! <span>👋</span>
-        </h1>
-        <div className="inline levelTools">
-          <LevelPicker ctx={ctx} />
-          <button onClick={() => go("progress")} className="metric">
-            <span
-              className="ring"
-              style={{
-                "--progress":
-                  (ctx.done.size / ctx.lessons.length) * 360 + "deg",
-              }}
-            />
-            <span>
-              Нийт ахиц{" "}
-              <b>
-                {ctx.done.size}/{ctx.lessons.length}
-              </b>
-            </span>
-          </button>
-        </div>
-      </div>
-      {current && (
-        <section className="hero">
-          <div>
-            <div className="hero-label">
-              <Sparkles />
-              {ctx.done.size ? "ҮРГЭЛЖЛҮҮЛЭХ ХИЧЭЭЛ" : "ЭХНИЙ ХИЧЭЭЛ"}
-            </div>
-            <h2>{current.focus || current.title}</h2>
-            <p>
-              {current.id === "0-0"
-                ? levels[0].body
-                : current.id === "1-0"
-                  ? "Rainy багштай хамт AI хэрхэн ажилладгийг энгийн жишээгээр ойлгож авъя."
-                  : ctx.courses[current.course].description}
-            </p>
-            <button
-              className="primary"
-              onClick={() =>
-                go("lesson/" + current.id + (guided ? "/path" : ""))
-              }
-            >
-              {!current.body
-                ? "Pro хичээл үзэх"
-                : ctx.done.size
-                  ? "Үргэлжлүүлэх"
-                  : "Хичээл эхлэх"}
-              <ArrowRight />
-            </button>
-          </div>
-        </section>
-      )}
-      <a className="panel between" href="#microsoft"><strong>Үүсгэгч AI-г эхнээс нь суръя · Microsoft</strong><span>21 хичээл →</span></a>
-      <TrackLinks />
-      <GoalLink ctx={ctx} />
-      <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
-      <Series ctx={ctx} recent={recentLesson} />
-      <div className="between heading">
-        <h2>Санал болгох сургалтууд</h2>
-        <button className="link" onClick={() => go("courses")}>
-          Бүгдийг үзэх <ArrowRight />
-        </button>
-      </div>
-      <Cards ctx={ctx} courses={ordered.slice(0, 6)} />
-      <div className="between heading">
-        <h2>Туршиж үзэх</h2>
-      </div>
-      <div className="split">
-        {[
-          ["scene", Orbit, "3D камер ба гэрэл"],
-          ["prompt", Sparkles, "Промпт угсрагч"],
-        ].map(([id, Icon, t]) => (
-          <a key={id} className="panel between" href={"#lab/" + id}>
-            <span className="inline">
-              <Icon />
-              {t}
-            </span>
-            <ArrowUpRight />
-          </a>
-        ))}
-      </div>
-    </>
-  );
-}
-function Finder({ ctx, close }) {
-  const [q, set] = useState(""),
-    items = search(q, ctx.lessons);
-  return (
-    <Modal title="Хичээл хайх" close={close}>
-      <label className="search wide">
-        <Search />
-        <input
-          autoFocus
-          placeholder="Хичээл, түлхүүр үг..."
-          value={q}
-          onChange={(e) => set(e.target.value)}
-        />
-      </label>
-      <small>{items.length} хичээл</small>
-      <div
-        className="results"
-        onClick={(e) => {
-          if (e.target.closest(".rowbtn,.soft")) close();
-        }}
-      >
-        <Rows ctx={ctx} items={items} />
-      </div>
-    </Modal>
-  );
-}
-function Shell({ ctx, modal, show, refresh }) {
-  const [dark, theme] = useState(load("dark", false)),
-    [open, toggle] = useState(false);
-  const studying =
-    ctx.page === "lesson" &&
-    ctx.lessons.find((l) => l.id === ctx.path.split("/")[1] && l.body);
-  const active = ["lesson", "course", "project"].includes(ctx.page)
-    ? "courses"
-    : ctx.page;
-  const label =
-    [...nav, ...more].find((x) => x[0] === active)?.[1] || "Нүүр хуудас";
+function Shell({ ctx: c, modal, show }) {
+  const [dark, toggle] = useState(() => load("night", false));
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
-    save("dark", dark);
+    save("night", dark);
   }, [dark]);
   useEffect(() => {
-    toggle(false);
     window.scrollTo(0, 0);
-    document.title = label + " · Rainy AI Academy";
-  }, [ctx.path]);
-  useEffect(() => {
-    function shortcut(e) {
-      if (e.key === "Escape") toggle(false);
-      if ((e.metaKey || e.ctrlKey) && e.key === "k" && !modal) {
-        e.preventDefault();
-        show("search");
-      }
-    }
-    window.addEventListener("keydown", shortcut);
-    return () => window.removeEventListener("keydown", shortcut);
-  }, [modal]);
-  const close = () => show("");
-  function page() {
-    const id = ctx.path.split("/")[1] || "";
-    switch (ctx.page) {
-      case "google-error":
-        return (
-          <section className="stack panel">
-            <h1>Google-ээр нэвтрэхэд алдаа гарлаа</h1>
-            <p>
-              Хүсэлтийн хугацаа дууссан эсвэл нэвтрэлтийг цуцалсан байж болно.
-            </p>
-            <button className="primary" onClick={ctx.sign}>
-              Дахин оролдох
-            </button>
-          </section>
-        );
-      case "agents": case "prompts": return <Track key={ctx.path+(ctx.user?.id||0)} ctx={ctx} id={id} />;
-      case "microsoft": return <Microsoft key={ctx.user?.id || "guest"} id={id} ctx={ctx} />;
-      case "goals":
-        return <Goals key={ctx.user?.id || "guest"} ctx={ctx} />;
-      case "course":
-        return <Course ctx={ctx} id={+id} />;
-      case "project":
-        return <Project ctx={ctx} id={+id} />;
-      case "lesson":
-        return (
-          <>
-            <GoalReturn ctx={ctx} id={id} />
-            <Lesson ctx={ctx} id={id} />
-          </>
-        );
-      case "lab":
-        return <Lab ctx={ctx} />;
-      case "words":
-        return <Glossary ctx={ctx} />;
-      case "progress":
-        return <Progress ctx={ctx} />;
-      case "account":
-        return <Account ctx={ctx} />;
-      case "certificate":
-        return <Certificate code={id} />;
-      case "plans":
-        return <Plans ctx={ctx} />;
-      case "admin":
-        return ctx.user?.admin ? (
-          <Editor ctx={ctx} />
-        ) : (
-          <Empty>Хандах эрхгүй.</Empty>
-        );
-      default:
-        return <Dashboard ctx={ctx} />;
-    }
-  }
+  }, [c.path]);
+  const id = c.path.split("/")[1],
+    l = c.lessons.find((l) => l.id === id);
   return (
-    <>
-      {open && (
-        <button
-          aria-label="Цэс хаах"
-          className="mask"
-          onClick={() => toggle(false)}
-        />
-      )}
-      <aside className={open ? "open" : ""}>
-        <a href="#home" className="logo" onClick={() => toggle(false)}>
-          <img src="/mark.svg" width="39" height="39" />
-          <div>
-            Rainy<span>AI ACADEMY</span>
-          </div>
+    <div className="school">
+      <div className="schoolTop">
+        <a className="logo" href="#home">
+          <img src="/mark.svg" width="34" alt="" />
+          Rainy <small>AI ACADEMY</small>
         </a>
-        {studying ? (
-          <Syllabus ctx={ctx} lesson={studying} close={() => toggle(false)} />
-        ) : (
-          <>
-            <nav>
-              {(ctx.user?.admin ? [...nav, more[2]] : nav).map(
-                ([p, title, Icon], i) => (
-                  <React.Fragment key={p}>
-                    {(i === 0 || i === 6) && (
-                      <small>{i ? "МИНИЙ ХЭСЭГ" : "СУРАЛЦАХ"}</small>
-                    )}
-                    <a
-                      href={"#" + p}
-                      onClick={() => toggle(false)}
-                      className={active === p ? "active" : ""}
-                    >
-                      <Icon />
-                      {title}
-                      {p === "progress" && ctx.reviews.length > 0 && (
-                        <span className="count">{ctx.reviews.length}</span>
-                      )}
-                    </a>
-                  </React.Fragment>
-                ),
-              )}
-            </nav>
-            <div className="bottom">
-              <a
-                href="#plans"
-                className="upgrade"
-                onClick={() => toggle(false)}
-              >
-                <div className="inline">
-                  <Crown />
-                  Rainy Pro
-                </div>
-                <p>
-                  {ctx.pro
-                    ? "Таны эрх идэвхтэй"
-                    : ctx.plans?.[0]?.[2] < ctx.plans?.[0]?.[3]
-                      ? "Шинэ жилийн хямдрал · Эхний сар 39,000₮"
-                      : "Бүх хичээлийн эрхээ нээгээрэй."}
-                </p>
-                <b>
-                  Багц үзэх <ArrowRight />
-                </b>
-              </a>
-              <button
-                className="help"
-                onClick={() => {
-                  toggle(false);
-                  show("help");
-                }}
-              >
-                <CircleHelp />
-                Тусламж
-              </button>
-            </div>
-          </>
-        )}
-      </aside>
-      <div className={"workspace" + (studying ? " studyMode" : "")}>
-        <header>
-          <div className="between">
-            <button
-              className="icon menu"
-              aria-label="Цэс"
-              onClick={() => toggle(!open)}
-            >
-              <Menu />
-            </button>
-            <a href="#home" className="mobilelogo">
-              <img src="/mark.svg" width="32" />
-              Rainy
-            </a>
-            <button
-              className="search topsearch"
-              onClick={() => show("search")}
-              aria-label="Хайх"
-            >
-              <Search />
-              <span>Хичээл хайх...</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-            <div className="inline tools">
-              <button
-                className="icon"
-                aria-label="Өнгө солих"
-                onClick={() => theme(!dark)}
-              >
-                {dark ? <Sun /> : <Moon />}
-              </button>
-              <i />
-              <button
-                className="profile"
-                onClick={() => (ctx.user ? go("account") : show("sign"))}
-              >
-                <span>
-                  <UserRound />
-                </span>
-                {ctx.user?.name || "Нэвтрэх"}
-                <ChevronDown size={16} />
-              </button>
-            </div>
-          </div>
-        </header>
-        <main key={ctx.path} data-route={ctx.path}>
-          {ctx.offline && (
-            <div className="example">
-              Офлайн горим · Үнэгүй хичээлүүдийг зочноор үзэж байна.
-            </div>
-          )}
-          {page()}
-        </main>
-        <footer className="between">
-          <small>© Rainy Studio</small>
-          <a className="link" href="/privacy/">
-            Нууцлалын бодлого
-          </a>
-          <button className="link" onClick={() => show("help")}>
-            Хэрэглээ ба нууцлал
+        <div className="inline">
+          <a href="#plans">Сургалтын эрх</a>
+          <button aria-label="Өнгө солих" onClick={() => toggle(!dark)}>
+            {dark ? <Sun /> : <Moon />}
           </button>
-        </footer>
+          {c.user ? (
+            <a className="soft" href="#account">
+              Миний бүртгэл
+            </a>
+          ) : (
+            <button className="primary" onClick={c.sign}>
+              Нэвтрэх
+            </button>
+          )}
+        </div>
       </div>
-      {modal === "search" && <Finder ctx={ctx} close={close} />}
-      {modal === "sign" && <Sign ctx={ctx} close={close} />}
-      {modal === "help" && (
-        <Modal title="Тусламж ба нууцлал" close={close}>
-          <Avatar />
+      <div className="schoolBody" key={c.path}>
+        {c.page === "lesson" && l ? (
+          <Reader ctx={c} l={l} />
+        ) : c.page === "plans" ? (
+          <Plans ctx={c} />
+        ) : c.page === "account" ? (
+          <>
+            <Account ctx={c} />
+            {c.certs.map((v) => (
+              <a className="soft" href={"#certificate/" + v.code} key={v.code}>
+                Батламж · {date(v.created)}
+              </a>
+            ))}
+          </>
+        ) : c.page === "certificate" ? (
+          <Certificate code={id} />
+        ) : c.page === "google-error" ? (
+          <div className="stack">
+            <h2>Google нэвтрэлт амжилтгүй боллоо</h2>
+            <button onClick={c.sign}>Дахин оролдох</button>
+          </div>
+        ) : (
+          <Index ctx={c} />
+        )}
+      </div>
+      <div className="schoolFoot">
+        <a href="#home">Сургалтын хөтөлбөр</a>
+        <button onClick={() => show("source")}>Эх сурвалж ба лиценз</button>
+        <a href="/privacy/">Нууцлал</a>
+      </div>
+      {modal === "sign" && <Sign ctx={c} close={() => show("")} />}
+      {modal === "source" && (
+        <Modal title="Эх сурвалж ба лиценз" close={() => show("")}>
           <p>
-            Rainy бол урьдчилан бэлдсэн дүрмээр тайлбарлаж, алдааг засдаг
-            дижитал багш. «Rainy дотор» горимд хүсэлтээ бичиж, түлхүүр үгээ
-            тулгаж, бэлтгэсэн жишээн дээр туршина. Хүсэлтийг AI үйлчилгээнд
-            илгээхгүй. Шинэ зураг, видео үүсгэхгүй. Гаднын хэрэгслийн холбоосыг
-            зөвхөн та нээнэ.
+            Rainy AI Academy нь сонгосон бүлгүүдийг монгол хэлээр хөрвүүлж,
+            жишээ болон хүснэгтийг суралцах дараалалд тохируулан найруулсан.
+            Сургалтын батламжийг Rainy AI Academy олгоно.
           </p>
           <p>
-            Хичээлээ сонгож алхмыг эрэмбэлээд асуултад хариулаарай. Зочноор
-            суралцсан бол нэвтэрсний дараа “Миний бүртгэл” хэсэгт ахицаа нэмнэ.
+            Microsoft Corporation · Веб хөгжүүлэлт, хиймэл оюун, машин сургалт,
+            өгөгдлийн шинжлэх ухаан, үүсгэгч хиймэл оюуны анхан шатны
+            сургалтууд.
           </p>
-          <p>
-            Зочны ахиц, хадгалсан хичээл, тэмдэглэл, бие даах төслийн ноорог энэ
-            хөтөч дээр үлдэнэ. Төгсөлтийн төслийг илгээвэл серверт хадгалж, багш
-            үнэлнэ. Бүртгэлтэй суралцагчийн нэр, өгсөн имэйл хаяг, нууц үгийн
-            хэш, ахиц, төлбөр, сертификатын бүртгэл серверт хадгалагдана. Төлбөр
-            хийхэд дотоод дугаар, дүнг төлбөрийн үйлчилгээ үзүүлэгч рүү илгээнэ.
-            Нууц үг, сэргээх кодоо бусдад бүү өг.
-          </p>
-          <p>
-            Бүртгэл устгуулах, төлбөрийн асуудал шийдвэрлүүлэх болон санал
-            хүсэлт гаргах бол Rainy Studio-д хандана уу.
-          </p>
-          <a href="mailto:business@rainy.studio">business@rainy.studio</a>
+          <a className="link" href="/mdn-license.txt" download>
+            MDN · Орчуулгыг CC BY-SA 2.5 лицензээр түгээв
+          </a>
+          <a className="link" href="/python-license.txt" download>
+            Олексий Трехлеб · MIT лиценз
+          </a>
+          <a className="link" href="/microsoft-license.txt" download>
+            Microsoft · MIT лиценз
+          </a>
+          <a className="link" href="/made-license.txt" download>
+            Made With ML · MIT лиценз
+          </a>
+          <a className="link" href="/agent-license.txt" download>
+            Агентын сургалтын зам · MIT лиценз
+          </a>
+          <a className="link" href="/apache-license.txt" download>
+            Hugging Face · Apache 2.0 лиценз
+          </a>
         </Modal>
       )}
-    </>
+    </div>
   );
 }
 const path = () => location.hash.slice(1) || "home";
@@ -599,7 +384,9 @@ function App() {
     [tick, update] = useState(0);
   async function refresh() {
     const d = await api("state");
-    save("offline", {
+    if (!d.lessons?.[0]?.id?.startsWith("mn1-"))
+      throw Error("Хөтөлбөр шинэчлэгдэж байна. Дахин ачаална уу.");
+    save("offline-mn1", {
       ...d,
       mode: "off",
       pro: false,
@@ -630,7 +417,7 @@ function App() {
   useEffect(() => {
     const init = () =>
       refresh().catch((e) => {
-        state(load("offline", null));
+        state(load("offline-mn1", null));
         setError(e.message);
       });
     const change = () => {
@@ -662,18 +449,16 @@ function App() {
       </div>
     );
   const guest = load("guest", []),
-    activeIds = new Set(data.lessons.map(l=>l.id)),
-    progress = (data.user ? data.progress : guest).filter(p=>activeIds.has(p.lesson)),
+    activeIds = new Set(data.lessons.map((l) => l.id)),
+    progress = (data.user ? data.progress : guest).filter((p) =>
+      activeIds.has(p.lesson),
+    ),
     done = new Set(progress.map((p) => p.lesson));
   const storage = "saved" + (data.user?.id || 0),
     saved = load(storage, []);
-  const selectedLevel = data.user ? data.user.level : load("level", null);
+  const selectedLevel = null;
   const ctx = {
     ...data,
-    level:
-      Number.isInteger(selectedLevel) && levels[selectedLevel]
-        ? selectedLevel
-        : null,
     redraw: () => update((x) => x + 1),
     path: route,
     page: route.split("/")[0],
