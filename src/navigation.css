@@ -1,0 +1,366 @@
+.academyNav {
+  padding: 0 15px 18px;
+  gap: 14px;
+  overscroll-behavior: contain;
+}
+.academyNav > * {
+  flex-shrink: 0;
+}
+.academyNav .logo {
+  min-height: 78px;
+}
+.academyNav > .between {
+  border-bottom: 1px solid var(--line);
+}
+.academyNav nav {
+  display: grid;
+  gap: 5px;
+  padding: 0;
+}
+.academyNav nav small {
+  margin: 16px 12px 6px;
+  padding: 0;
+  letter-spacing: 0.09em;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.academyNav nav a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-radius: 13px;
+  padding: 14px 11px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 560;
+}
+.academyNav nav a:hover,
+.resumeTile:hover,
+.topNav .icon:hover,
+.finder .results a:hover {
+  background: var(--sub);
+}
+.academyNav nav a[aria-current] {
+  background: var(--tint);
+  color: var(--strong);
+  font-weight: 720;
+}
+.academyNav nav a[aria-current]:after {
+  content: "";
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.academyNav nav svg,
+.topNav svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.resumeTile,
+.accessTile {
+  display: grid;
+  gap: 8px;
+  border-radius: 18px;
+  padding: 12px;
+  font-size: 13px;
+}
+.resumeTile {
+  border: 1px solid var(--line);
+  margin-top: 10px;
+}
+.resumeTile .atlas {
+  aspect-ratio: 1.5;
+}
+.resumeTile small,
+.accessTile span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.resumeTile small {
+  color: var(--strong);
+}
+.accessTile {
+  margin-top: auto;
+  padding: 17px 14px;
+  color: white;
+  background:
+    radial-gradient(circle at top right, #9567fa, transparent 65%), #25184e;
+}
+.accessTile > svg {
+  color: #ffd481;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+}
+.accessTile span {
+  justify-content: space-between;
+  color: #eee8ff;
+}
+.topNav > .between {
+  gap: 11px;
+  flex-wrap: nowrap;
+}
+.findButton {
+  background: var(--sub);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  width: min(410px, 48%);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  height: 44px;
+  margin-right: auto;
+  font-size: 14px;
+}
+.findButton kbd {
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  font: 12px inherit;
+  padding: 3px 7px;
+}
+.profileLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.profileLink span {
+  max-width: 160px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.profileLink b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  background: var(--tint);
+  color: var(--strong);
+}
+.topNav .primary,
+.signDialog .signForm > .primary {
+  border-radius: 12px;
+  box-shadow: 0 5px 14px #fa63182b;
+}
+.finder .results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px;
+  border-radius: 10px;
+  font-weight: 630;
+  content-visibility: auto;
+  contain-intrinsic-size: 76px;
+}
+.finder .results small {
+  display: block;
+  color: var(--muted);
+  margin-top: 6px;
+  font-weight: 400;
+}
+.finder .results svg {
+  flex: none;
+}
+body:has(dialog[open]),
+body:has(.academyNav.open) {
+  overflow: hidden;
+}
+.signDialog {
+  width: min(818px, 95vw);
+  overflow: auto;
+  background: var(--surface);
+}
+.signDialog > .stack {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  padding: 0;
+  background: none;
+  align-items: start;
+}
+.signDialog > .stack > .between {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 32px 34px 20px;
+  align-items: flex-start;
+}
+.signDialog .signForm,
+.signDialog .signPrivacy {
+  grid-column: 2;
+  margin-inline: 34px;
+}
+.signDialog .signPrivacy,
+.signDialog .signForm:last-child {
+  margin-bottom: 26px;
+}
+.signScene {
+  grid-column: 1;
+  grid-row: 1/5;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 490px;
+  padding: 34px 26px;
+  color: white;
+  background:
+    linear-gradient(#1013489e, transparent 34%, transparent 48%, #13163e 85%),
+    url(/rainy.webp) center 36% / auto 77% no-repeat,
+    linear-gradient(#7db2fa, #4942ac);
+}
+.signScene strong {
+  font-size: 26px;
+  line-height: 1;
+}
+.signScene span {
+  display: block;
+  letter-spacing: 0.22em;
+  font-size: 10px;
+  margin-top: 7px;
+}
+.signScene b {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.signScene p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #e4eaff;
+  margin: 9px 0 0;
+}
+.modeChoice {
+  display: flex;
+  background: var(--sub);
+  border-radius: 13px;
+  padding: 4px;
+  gap: 3px;
+  margin-bottom: 20px;
+}
+.modeChoice button {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 11px 2px;
+  font-size: 14px;
+  font-weight: 650;
+  background: transparent;
+  color: var(--muted);
+}
+.modeChoice button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 2px 6px #16275117;
+  color: var(--strong);
+}
+.signDialog .googleSign {
+  border-color: #b9c4d1;
+  border-radius: 12px;
+}
+.signDialog .signField:focus-within,
+.findButton:focus-visible {
+  box-shadow: 0 0 0 3px #ff762427;
+}
+@media (max-width: 980px) {
+  .academyNav {
+    width: min(295px, 88vw);
+    visibility: hidden;
+    z-index: 10;
+  }
+  .academyNav.open {
+    visibility: visible;
+  }
+  .mask {
+    z-index: 9;
+  }
+  .topNav .mobilelogo {
+    margin-right: auto;
+  }
+  .findButton {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    margin-right: 0;
+    color: var(--ink);
+  }
+  .findButton span,
+  .findButton kbd,
+  .profileLink span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .signDialog {
+    width: min(430px, 95vw);
+    border-radius: 21px;
+  }
+  .signDialog > .stack {
+    display: flex;
+    padding: 0 20px 20px;
+    align-items: stretch;
+  }
+  .signScene {
+    display: none;
+  }
+  .signDialog > .stack > .between {
+    margin: 0 -20px 18px;
+    padding: 26px 52px 26px 22px;
+    background:
+      linear-gradient(90deg, #201749 12%, #382e76ba 54%, transparent 80%),
+      url(/orbit.webp) right 42% / cover;
+    color: white;
+  }
+  .signDialog h2 {
+    color: white;
+    font-size: 21px;
+  }
+  .signDialog .icon {
+    background: #201741ab;
+    color: white;
+    top: 10px;
+    right: 10px;
+  }
+  .signDialog .signForm,
+  .signDialog .signPrivacy {
+    margin-inline: 0;
+    margin-bottom: 0;
+  }
+  .signDialog input {
+    font-size: 16px;
+  }
+  .topNav > .between {
+    gap: 4px;
+  }
+  .topNav .primary {
+    font-size: 13px;
+    padding: 0 13px;
+    min-height: 40px;
+  }
+  .topNav .primary svg {
+    display: none;
+  }
+}
+@media (max-width: 410px) {
+  .topNav .mobilelogo {
+    display: flex;
+    font-size: 0;
+    gap: 0;
+  }
+  .topNav .mobilelogo img {
+    display: block;
+    width: 29px;
+  }
+  .topNav {
+    padding-inline: 10px;
+  }
+}

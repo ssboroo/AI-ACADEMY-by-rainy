@@ -77,6 +77,19 @@ try {
   await p.getByText("Pro эрхийн мэдээлэл").waitFor({ timeout: 4000 });
   await click("Нэвтрэх");
   await p.getByRole("dialog").waitFor({ timeout: 3000 });
+  await p.getByRole("button", { name: "Бүртгүүлэх", exact: true }).click();
+  await p.locator("#signName").fill("student@example.com");
+  await p.locator("#signDisplay").waitFor();
+  await p.keyboard.press("Escape");
+  await click("Цэс");
+  await click("Цэс хаах");
+  await click("Хичээл хайх");
+  await p.getByRole("dialog").getByRole("searchbox").fill("Excel");
+  await p.locator(".finder .results a").first().click();
+  await p.setViewportSize({ width: 1320, height: 800 });
+  await click("Нэвтрэх");
+  await click("Нууц үг мартсан уу?");
+  await p.locator("#signCode").waitFor();
   assert.deepEqual(issues, []);
 } catch (e) {
   console.log(issues, (await p.locator("body").innerText()).slice(0, 500));

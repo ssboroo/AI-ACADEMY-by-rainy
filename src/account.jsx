@@ -70,7 +70,30 @@ export function Sign({ ctx, close }) {
     }
   }
   return (
-    <Modal title={title} close={close} brand className="signDialog">
+    <Modal
+      title={recover || key ? title : "Миний бүртгэл"}
+      close={close}
+      className="signDialog"
+    >
+      <div className="signScene">
+        <strong>
+          Rainy<span>AI ACADEMY</span>
+        </strong>
+        <div>
+          <b>
+            {recover || key
+              ? "Бүртгэлээ хамгаалаарай"
+              : register
+                ? "Эхний хичээлээ сонгоорой"
+                : "Тавтай морил!"}
+          </b>
+          <p>
+            {recover || key
+              ? "Сэргээх кодоо бусдад бүү дамжуулаарай."
+              : "Rainy багштай хамт өдөр бүр нэг шинэ ур чадвар эзэмшээрэй."}
+          </p>
+        </div>
+      </div>
       {key ? (
         <div className="signForm">
           <p>
@@ -100,6 +123,23 @@ export function Sign({ ctx, close }) {
       ) : (
         <>
           <form className="signForm" key={mode} onSubmit={submit}>
+            {!recover && (
+              <div className="modeChoice">
+                {["login", "register"].map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    disabled={busy}
+                    aria-pressed={mode === m}
+                    onClick={() => {
+                      if (mode !== m) change(m);
+                    }}
+                  >
+                    {m === "login" ? "Нэвтрэх" : "Бүртгүүлэх"}
+                  </button>
+                ))}
+              </div>
+            )}
             {google && (
               <>
                 <button
@@ -231,29 +271,18 @@ export function Sign({ ctx, close }) {
                 </>
               )}
             </button>
-            <div className="signSwitch">
-              {recover ? (
+            {recover && (
+              <div className="signSwitch">
                 <button
                   type="button"
-                  onClick={() => change("login")}
                   disabled={busy}
+                  onClick={() => change("login")}
                 >
                   <ChevronLeft />
                   Нэвтрэх хэсэг рүү буцах
                 </button>
-              ) : (
-                <>
-                  {register ? "Бүртгэлтэй юу?" : "Бүртгэлгүй юу?"}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => change(register ? "login" : "register")}
-                  >
-                    {register ? "Нэвтрэх" : "Бүртгүүлэх"}
-                  </button>
-                </>
-              )}
-            </div>
+              </div>
+            )}
           </form>
           <a
             className="signPrivacy"

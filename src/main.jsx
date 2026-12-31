@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { Menu, Moon, BookOpen, FolderOpen, Crown, User } from "lucide-react";
+import { Navigation } from "./Navigation";
+
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./navigation.css";
 import { api, load, save, date } from "./common";
 import { Sign, Account, Plans } from "./account";
 import { Rainy } from "./Rainy";
@@ -67,67 +69,9 @@ function App() {
     };
   return (
     <>
-      {open && (
-        <button className="mask" aria-label="Хаах" onClick={() => O(false)} />
-      )}
-      <aside className={open ? "open" : ""}>
-        <a className="logo" href="#rainy">
-          <img width="39" src="/mark.svg" />
-          <div>
-            Rainy<span>AI ACADEMY</span>
-          </div>
-        </a>
-        <nav>
-          {[
-            ["rainy", "Хөтөлбөр", BookOpen],
-            ["rainy/work", "Миний бүтээлүүд", FolderOpen],
-            ["account", "Миний бүртгэл", User],
-            ["plans", "Эрх ба төлбөр", Crown],
-          ].map(([p, n, I]) => (
-            <a
-              key={p}
-              onClick={() => O(false)}
-              href={"#" + p}
-              className={path === p ? "active" : ""}
-            >
-              <I />
-              {n}
-            </a>
-          ))}
-        </nav>
-      </aside>
       <div className="workspace">
-        <header>
-          <div className="between">
-            <button
-              className="icon menu"
-              onClick={() => O(true)}
-              aria-label="Цэс"
-            >
-              <Menu />
-            </button>
-            <a href="#rainy" className="mobilelogo">
-              Rainy
-            </a>
-            <div className="inline">
-              <button
-                aria-label="Өнгө солих"
-                className="icon"
-                onClick={() => B(!dark)}
-              >
-                <Moon />
-              </button>
-              {data.user ? (
-                <a href="#account">{data.user.name}</a>
-              ) : (
-                <button className="primary" onClick={ctx.sign}>
-                  Нэвтрэх
-                </button>
-              )}
-            </div>
-          </div>
-        </header>
-        <main key={path + "-" + (data.user?.id || 0)}>
+        <Navigation {...{ ctx, open, O, dark, B, login }} />
+        <main inert={open} key={path + "-" + (data.user?.id || 0)}>
           {page === "account" ? (
             <Account ctx={ctx} />
           ) : page === "plans" ? (
