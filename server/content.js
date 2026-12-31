@@ -59,7 +59,7 @@ Hallucination|Зохиомол баримтыг таних|Загвар үнэм
 Privacy|Хувийн мэдээллээ хамгаалах|Зааварт зорилгод хамаарах мэдээллээ л ашиглана. Жишээ зохиохдоо бодит хүнийг таних мэдээллийг зохиомол утгаар солиорой.|Захиалгын жишээнд ямар мэдээлэл үлдээх вэ?|Барааны төрөл, тоо ширхэг|Захиалагчийн регистр|Регистрийн дугаар бараа тоолоход хэрэггүй.|Зорилгоо тогтоох>Таних мэдээллийг хасах>Үлдсэнийг дахин шалгах
 Bias|Өрөөсгөл үр дүн|Зарим бүлгийн жишээ хэт цөөн байвал тэдгээрт загварын алдаа ихсэж болно. Нийт дунджаас гадна бүлэг бүрийг шалгана.|Хотын яриан дээр сайн ажилладаг системийг орон нутагт яаж шалгах вэ?|Нутгийн аялгуу бүрээр турших|Зөвхөн өмнөх бичлэгээ давтах|Өмнөх туршилт шинэ аялгууны алдааг харуулахгүй.|Бүлгүүдээ ялгах>Ижил даалгавраар турших>Алдааны хувийг харьцуулах`,
 ];
-export const lessons = studioCatalog(
+const originalLessons = studioCatalog(
   chapters
     .flatMap((chapter, course) =>
       chapter.split("\n").map((row, index) => {
@@ -86,3 +86,14 @@ export const lessons = studioCatalog(
     .concat(counts.flatMap((_, course) => expand(course)))
     .concat(challenges, electives),
 );
+// Keep old rows in the source for recovery. Never reuse retired progress IDs.
+const groups = Map.groupBy(originalLessons.filter(l=>l.course>=12 && l.unitPart), l=>l.course+":"+l.section);
+for(const rows of groups.values()){
+ if(rows.map(x=>x.unitPart).join()!=="1,2,3,4,5")throw Error("Unexpected lesson sequence")
+}
+export const lessons=originalLessons.flatMap(l=>{
+ if(l.course<12||!l.unitPart||l.transfer)return [l];
+ if(l.unitPart!==1)return [];
+ const [,method,error,result]=groups.get(l.course+":"+l.section)
+ return [{...l,title:l.section,task:l.context+" "+method.body.split("?")[0]+"?",example:method.correct,solution:[...new Set([method.solution,error.solution,result.solution].flatMap(s=>s.split(/(?<=\.)\s+/)))].join(" ")}]
+})

@@ -1,5 +1,5 @@
 import MarkdownIt from "markdown-it";
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 const root =
   "https://github.com/microsoft/generative-ai-for-beginners/blob/main/";
 for (const file of readdirSync("dist/ms").filter((f) => /^\d\d-/.test(f))) {
@@ -35,8 +35,14 @@ for (const file of readdirSync("dist/ms").filter((f) => /^\d\d-/.test(f))) {
         : self.renderToken(tokens, i, opt);
     };
   }
-  writeFileSync(
-    "dist/ms/" + dir.slice(0, 2) + ".html",
-    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${dir}</title><style>body{margin:auto;padding:5%;max-width:800px;font:17px/1.7 system-ui;color:#172033;overflow-wrap:anywhere}h1,h2,h3{line-height:1.25}h1{font-size:1.65em}img{max-width:100%}pre,table{display:block;overflow:auto;background:#f2f5fa;padding:12px;border-radius:10px}td,th{padding:8px;border-bottom:1px solid #ced5df}a{color:#1554ad}</style><a target="_blank" rel="noopener" href="${root + dir}/README.md">Microsoft · GitHub ↗</a>${md.render(readFileSync("dist/ms/" + file, "utf8"))}<a href="/ms/LICENSE.md">© Microsoft Corporation · MIT</a></html>`,
-  );
+  for (const mn of [false, true]) {
+    const source = mn
+      ? "dist/mn/" + dir.slice(0, 2) + ".md"
+      : "dist/ms/" + file;
+    if (mn && !existsSync(source)) continue;
+    writeFileSync(
+      source.replace(/[^/]+$/, dir.slice(0, 2) + ".html"),
+      `<!doctype html><html lang="${mn ? "mn" : "en"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${dir}</title><style>body{margin:auto;padding:5%;max-width:800px;font:17px/1.7 system-ui;color:#172033;overflow-wrap:anywhere}h1,h2,h3{line-height:1.25}h1{font-size:1.65em}img{max-width:100%}pre,table{display:block;overflow:auto;background:#f2f5fa;padding:12px;border-radius:10px}td,th{padding:8px;border-bottom:1px solid #ced5df}a{color:#1554ad}</style><a target="_blank" rel="noopener" href="${root + dir}/README.md">Microsoft · GitHub ↗</a>${md.render(readFileSync(source, "utf8"))}<a href="/ms/LICENSE.md">© Microsoft Corporation · MIT</a></html>`,
+    );
+  }
 }

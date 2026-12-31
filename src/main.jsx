@@ -1,3 +1,4 @@
+import {Track, TrackLinks} from "./Tracks";
 import Microsoft from "./Microsoft";
 import { Goals, GoalLink, GoalReturn } from "./Goals";
 import {
@@ -274,6 +275,7 @@ function Dashboard({ ctx }) {
         </section>
       )}
       <a className="panel between" href="#microsoft"><strong>Үүсгэгч AI-г эхнээс нь суръя · Microsoft</strong><span>21 хичээл →</span></a>
+      <TrackLinks />
       <GoalLink ctx={ctx} />
       <Roadmap key={ctx.level ?? "all"} ctx={ctx} active={current.course} />
       <Series ctx={ctx} recent={recentLesson} />
@@ -377,6 +379,7 @@ function Shell({ ctx, modal, show, refresh }) {
             </button>
           </section>
         );
+      case "agents": case "prompts": return <Track key={ctx.path+(ctx.user?.id||0)} ctx={ctx} id={id} />;
       case "microsoft": return <Microsoft key={ctx.user?.id || "guest"} id={id} ctx={ctx} />;
       case "goals":
         return <Goals key={ctx.user?.id || "guest"} ctx={ctx} />;
@@ -659,7 +662,8 @@ function App() {
       </div>
     );
   const guest = load("guest", []),
-    progress = data.user ? data.progress : guest,
+    activeIds = new Set(data.lessons.map(l=>l.id)),
+    progress = (data.user ? data.progress : guest).filter(p=>activeIds.has(p.lesson)),
     done = new Set(progress.map((p) => p.lesson));
   const storage = "saved" + (data.user?.id || 0),
     saved = load(storage, []);

@@ -1,3 +1,4 @@
+import { TrackLinks } from "./Tracks";
 import React, { useState } from "react";
 import { load, save } from "./common";
 import "./microsoft.css";
@@ -38,6 +39,7 @@ export default function Microsoft({ id, ctx }) {
       {!item ? (
         <>
           <h1>Үүсгэгч AI-г эхнээс нь суръя</h1>
+          <TrackLinks />
           <p>
             Бэлтгэл ба 21 хичээл • Монгол тайлбар, дадлага, англи эхтэй. Энэ
             төхөөрөмж дээр {done.length}/22 хэсэг дууссан.
@@ -82,8 +84,25 @@ export default function Microsoft({ id, ctx }) {
               {i === 21 ? "Бүх бүлэг" : "Дараагийн бүлэг →"}
             </a>
           </div>
-          <h2>Эх хичээлийг бүтнээр унших</h2>
-          <a target="_blank" rel="noopener noreferrer" href={"https://translate.google.com/translate?sl=en&tl=mn&u="+encodeURIComponent("https://ai.rainy.studio/ms/"+id+".html")}>Эхийг Google Translate-аар монгол хэлээр унших ↗</a>
+          <h2>
+            {id === "16" ? "Монгол орчуулга" : "Эх хичээлийг бүтнээр унших"}
+          </h2>
+          {id === "16" ? (
+            <a target="_blank" rel="noopener" href="/mn/16.html">
+              Монгол орчуулгыг томоор нээх ↗
+            </a>
+          ) : (
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={
+                "https://translate.google.com/translate?sl=en&tl=mn&u=" +
+                encodeURIComponent("https://ai.rainy.studio/ms/" + id + ".html")
+              }
+            >
+              Эхийг Google Translate-аар монгол хэлээр унших ↗
+            </a>
+          )}
           <a href={"/ms/" + id + ".html"} target="_blank" rel="noopener">
             Англи эхийг томоор нээх ↗
           </a>
@@ -96,7 +115,7 @@ export default function Microsoft({ id, ctx }) {
               borderRadius: 16,
               background: "white",
             }}
-            src={"/ms/" + id + ".html"}
+            src={(id === "16" ? "/mn/" : "/ms/") + id + ".html"}
           />
         </>
       )}
