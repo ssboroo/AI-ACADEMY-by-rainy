@@ -60,8 +60,7 @@ body:has(.academyHome) {
   height: 1.25em;
 }
 .frontHead nav a:hover,
-.frontAuth:hover,
-.frontPaths li a:hover {
+.frontAuth:hover {
   color: var(--front);
   background: none;
 }
@@ -96,8 +95,7 @@ body:has(.academyHome) {
     transparent 48%
   );
 }
-.steppe h1,
-.frontPaths h2 {
+.steppe h1 {
   margin: 0;
   color: inherit;
   font-weight: 870;
@@ -144,61 +142,6 @@ body:has(.academyHome) {
   font-size: clamp(13px, 1.25vw, 21px);
   margin-top: 1.5%;
 }
-.frontPaths {
-  padding: 2.8% 0.75% 0;
-}
-.frontPaths > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 0 1.2% 1.9%;
-  gap: 12px;
-}
-.frontPaths h2 {
-  font-size: clamp(24px, 2.72vw, 46px);
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-}
-.frontPaths > div a {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #cc3700;
-  font-size: clamp(14px, 1.32vw, 22px);
-  font-weight: 720;
-  white-space: nowrap;
-}
-.frontPaths ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.8%;
-}
-.frontPaths li a {
-  display: block;
-  color: inherit;
-  font-size: clamp(16px, 1.92vw, 32px);
-  font-weight: 780;
-  letter-spacing: -0.035em;
-  text-indent: 4%;
-}
-.frontPaths li div {
-  overflow: hidden;
-  border-radius: clamp(13px, 1.45vw, 26px);
-  margin-bottom: 3.5%;
-  text-indent: 0;
-}
-.frontPaths li img {
-  width: 100%;
-  height: auto;
-  display: block;
-  transition: transform 0.32s;
-}
-.frontPaths li a:hover img {
-  transform: scale(1.05);
-}
 @media (max-width: 800px) {
   .academyHome {
     padding: 0 12px 28px;
@@ -225,16 +168,6 @@ body:has(.academyHome) {
   }
   .steppe p {
     max-width: 50%;
-  }
-  .frontPaths {
-    padding-top: 24px;
-  }
-  .frontPaths ul {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 19px 10px;
-  }
-  .frontPaths > div {
-    margin-bottom: 16px;
   }
 }
 @media (max-width: 580px) {
@@ -264,21 +197,6 @@ body:has(.academyHome) {
   }
   .steppe small {
     margin-top: 10px;
-  }
-  .frontPaths > div {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .frontPaths h2 {
-    font-size: 22px;
-  }
-  .frontPaths > div a {
-    font-size: 13px;
-  }
-  .frontPaths li a {
-    font-size: clamp(14px, 4.1vw, 20px);
-    text-indent: 0;
   }
   .frontHead .logo {
     font-size: 20px;

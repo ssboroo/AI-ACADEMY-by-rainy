@@ -5,12 +5,6 @@ import { load } from "./common";
 import "./home.css";
 import "./world.css";
 import "./panorama.css";
-const cards = [
-  ["chat", "ChatGPT ашиглах", "rainy/1/0/0"],
-  ["poster", "Постер зохиох", "rainy/4/9"],
-  ["film", "Видео бүтээх", "rainy/5"],
-  ["sound", "Дуу бүтээх", "rainy/6"],
-];
 export function Home({ ctx }) {
   const recent = load("rainy-resume-" + (ctx.user?.id || "guest"), "");
   const resume = ctx.lessons.some(
@@ -61,31 +55,6 @@ export function Home({ ctx }) {
             </a>
             <small>11 түвшин　·　1,000 хичээл</small>
           </div>
-        </section>
-        <section className="frontPaths">
-          <div>
-            <h2>Юу бүтээж сурмаар байна вэ?</h2>
-            <a href="#levels">
-              Бүгдийг үзэх <ArrowRight />
-            </a>
-          </div>
-          <ul>
-            {cards.map(([img, title, path]) => (
-              <li key={img}>
-                <a href={"#" + path}>
-                  <div>
-                    <img
-                      src={"/home/" + img + ".webp"}
-                      alt=""
-                      width="362"
-                      height="226"
-                    />
-                  </div>
-                  {title}
-                </a>
-              </li>
-            ))}
-          </ul>
         </section>
       </main>
     </div>

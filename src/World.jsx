@@ -8,20 +8,15 @@ import {
   Music,
 } from "lucide-react";
 import "./world.css";
-const entries = [
-  ["Чат", "1/0/0", MessageCircle],
-  ["Зураг", "4/0/0", Image],
-  ["Видео", "5", Clapperboard],
-  ["Дуу", "6", Music],
-];
-export function World({ index, label }) {
+export function World({ index, label, board }) {
+  const [angle, setAngle] = useState(0);
   const ref = useRef(),
     state = useRef({}),
     [ready, R] = useState(false),
     [paused, P] = useState(
       () => matchMedia("(prefers-reduced-motion: reduce)").matches,
     );
-  state.current = { index, paused };
+  state.current = { index, label, paused, board, angle };
   useEffect(() => {
     let active = true,
       dispose;
@@ -44,38 +39,41 @@ export function World({ index, label }) {
     };
   }, []);
   return (
-    <div className={index == null ? "worldView" : "worldView miniWorld"}>
+    <div className="classScene" data-webgl={ready}>
       {!ready && (
-        <img className="stillRain" alt="Rainy багш" src="/rainy.webp" />
+        <div className="staticClass">
+          <b>
+            {index + 1} / 9 · {label}
+          </b>
+        </div>
       )}
       <canvas
         ref={ref}
-        aria-label="Rainy багшийн хөвөгч арал"
-        style={{ opacity: +ready }}
+        aria-label={"Rainy · " + label + " · " + board.prompt}
       />
       {ready && (
-        <button
-          type="button"
-          className="stopWorld"
-          aria-label={paused ? "Хөдөлгөөн эхлүүлэх" : "Хөдөлгөөн зогсоох"}
-          onClick={() => P(!paused)}
-        >
-          {paused ? <Play /> : <Pause />}
-        </button>
-      )}
-      {index == null ? (
-        <div className="worldDock">
-          {entries.map(([text, id, Icon]) => (
-            <a key={id} href={"#rainy/" + id}>
-              <Icon />
-              {text}
-            </a>
-          ))}
+        <div className="classTools">
+          <button
+            type="button"
+            aria-label={paused ? "Хөдөлгөөн эхлүүлэх" : "Хөдөлгөөн зогсоох"}
+            onClick={() => P(!paused)}
+          >
+            {paused ? <Play /> : <Pause />}
+          </button>
+          <label>
+            Арлыг эргүүлэх
+            <input
+              type="range"
+              min="-55"
+              max="55"
+              value={angle}
+              onChange={(e) => setAngle(+e.target.value)}
+            />
+          </label>
+          <button type="button" onClick={() => setAngle(0)}>
+            Төвлөрүүлэх
+          </button>
         </div>
-      ) : (
-        <b>
-          {index + 1} / 9 · {label}
-        </b>
       )}
     </div>
   );

@@ -17,7 +17,6 @@ body:has(.skyHome) {
     url("/home/sky.webp") center top/100% auto no-repeat;
   z-index: -1;
 }
-.skyHome .frontPaths > div a,
 .skyHome .frontHead a:hover {
   color: #ff9854;
 }
@@ -232,16 +231,13 @@ body:has(.skyHome) {
 .academyHome.skyHome,
 .skyHome .frontHead,
 .skyHome .frontHead nav a,
-.skyHome .frontAuth,
-.skyHome .frontPaths h2,
-.skyHome .frontPaths li a {
+.skyHome .frontAuth {
   color: white;
 }
 body:has(.academyHome.skyHome) {
   background: #080f32;
 }
-.skyHome .frontHead nav a:hover,
-.skyHome .frontPaths li a:hover {
+.skyHome .frontHead nav a:hover {
   color: #ff9c4c;
 }
 .skyHome:before {
@@ -250,9 +246,6 @@ body:has(.academyHome.skyHome) {
     linear-gradient(90deg, #050f36ab, transparent 68%),
     url(/home/sky.webp) center top/cover no-repeat;
   height: min(100%, 66vw);
-}
-.skyHome .frontPaths {
-  padding-top: 26px;
 }
 .worldDock a:hover svg {
   transform: scale(1.12);
@@ -264,5 +257,97 @@ body:has(.academyHome.skyHome) {
   .skyHome:before {
     height: 78%;
     background-position: 65% top;
+  }
+}
+.coach .lessonSky {
+  display: block;
+  padding: 18px 24px;
+  background: #10193c;
+  border-radius: 20px;
+}
+.coach .lessonSky h1 {
+  margin-bottom: 12px;
+}
+.classScene {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background:
+    linear-gradient(#06092f3d, #0c12334d),
+    url(/home/sky.webp) center/cover;
+}
+.classScene canvas {
+  width: 100%;
+  display: block;
+  aspect-ratio: 2.18;
+  touch-action: pan-y;
+}
+.classScene[data-webgl="false"] canvas {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+}
+.classTools,
+.staticClass {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #091033d9;
+  color: white;
+  padding: 10px 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.classTools label,
+.classTools button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.classTools input[type="range"] {
+  accent-color: #ff7512;
+  width: clamp(72px, 13vw, 160px);
+  padding: 0;
+}
+.classTools button {
+  background: #ffffff15;
+  border: 1px solid #ffffff48;
+  color: white;
+  padding: 8px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.classTools button:hover {
+  background: #c4450b;
+}
+.classTools svg {
+  width: 17px;
+  height: 17px;
+}
+.labNote {
+  background: var(--tint);
+  color: var(--strong);
+  padding: 14px;
+  border-radius: 13px;
+}
+@media (max-width: 760px) {
+  .classScene canvas {
+    aspect-ratio: 10/13;
+  }
+  .classTools {
+    gap: 6px;
+    padding: 8px;
+  }
+  .classTools button,
+  .classTools label {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .coach .lessonSky {
+    padding: 14px;
+  }
+  .classScene {
+    border-radius: 16px;
   }
 }

@@ -1,5 +1,5 @@
 .academyHome.skyHome {
-  padding: 0 0 40px;
+  padding: 0;
   overflow: hidden;
   max-width: 1920px;
   container-type: inline-size;
@@ -161,9 +161,6 @@
   bottom: 4%;
   right: 3%;
   background: #1219377d;
-}
-.skyHome .frontPaths {
-  padding: 3%;
 }
 @media (max-width: 800px) {
   .skyHome .frontHead {

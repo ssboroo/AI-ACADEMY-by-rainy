@@ -2,7 +2,7 @@ import { World } from "./World";
 import { Cover } from "./Art";
 import { Start, starts } from "./Start";
 import { Guide } from "./Guide";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { api, go, load, save, Bar, Avatar } from "./common";
 import {
   Check,
@@ -326,6 +326,89 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
   ];
   const list = [good, bad];
   if (flip) list.reverse();
+  const lesson = useRef();
+  const order = flip ? [1, 2, 0] : [2, 0, 1];
+  const find = (selector, i = 0) =>
+    lesson.current?.querySelectorAll(selector)[i];
+  const act =
+    (selector, i = 0) =>
+    () =>
+      find(selector, i)?.click();
+  const focus = (i) => () => {
+    const e = find("textarea", i);
+    e?.focus();
+    e?.scrollIntoView({ block: "center" });
+  };
+  const forward = { text: "Үргэлжлүүлэх →", run: act(".stepNext") };
+  const board = [
+    { prompt: task, options: [{ text: good + " →", run: act(".stepNext") }] },
+    {
+      prompt: "Дараалсан гурван үйлдлийг туршаарай.",
+      options: actions.map((text, i) => ({ text, run: () => N(fields[i]) })),
+    },
+    {
+      prompt: "Хоёр аргаас ялгааг нь олж хараарай.",
+      options: [
+        { text: bad, run: () => N("Засах зүйл · " + good) },
+        { text: good, run: () => N("Зөв арга · " + good) },
+        forward,
+      ],
+    },
+    {
+      prompt:
+        pos < 3
+          ? "Зөв дарааллаар сонгоорой. " + (pos + 1) + " / 3"
+          : "Гурван үйлдэл дууслаа.",
+      options:
+        pos === 3
+          ? [forward]
+          : order.map((i, j) => ({
+              text: actions[i],
+              checked: i < pos,
+              disabled: i < pos,
+              run: act(".rainDesk button", j),
+            })),
+    },
+    {
+      prompt: "Аль зааврыг засах хэрэгтэй вэ?",
+      options: list.map((text, i) => ({ text, run: act(".answerChoice", i) })),
+    },
+    {
+      prompt: "Шийдлээ бичээд шалгасан ялгаагаа тайлбарлаарай.",
+      options: [
+        {
+          text: "Миний шийдэл · " + work.trim().length + " тэмдэгт",
+          run: focus(0),
+        },
+        {
+          text: "Шалгасан ялгаа · " + proof.trim().length + " тэмдэгт",
+          run: focus(1),
+        },
+        forward,
+      ],
+    },
+    {
+      prompt: "Ажлаа шалгаад тохирох мөр бүрийг сонгоорой.",
+      options: items.map((text, i) => ({
+        text,
+        checked: checks[i],
+        run: act('input[type="checkbox"]', i),
+      })),
+    },
+    {
+      prompt: "Одоо зөв аргыг сонгоорой.",
+      options: list.map((text, i) => ({ text, run: act(".answerChoice", i) })),
+    },
+    {
+      prompt: saved ? "Бүтээл хадгалагдлаа." : title,
+      options: [
+        saved
+          ? { text: "Миний бүтээлүүд", run: () => go("rainy/work") }
+          : { text: "Бүтээлээ хадгалах", run: act(".saveWork") },
+      ],
+    },
+  ][s];
+  if (s === 1 || s === 6) board.options.push(forward);
   async function finish() {
     if (ctx.user)
       try {
@@ -359,13 +442,18 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
         ← {topic.title} · Хичээл {+c + 1}/10
       </a>
       <div className="lessonSky">
-        <World index={s} label={phases[s]} />
         <div>
           <h1>{intro?.[0] || skill}</h1>
           <Bar done={s + 1} total={9} />
         </div>
       </div>
-      <section className="panel stack">
+      <World index={s} label={phases[s]} board={board} />
+      {note && (
+        <p role="status" className="labNote">
+          {note}
+        </p>
+      )}
+      <section ref={lesson} className="panel stack">
         <div className="inline">
           <Avatar />
           <b>
@@ -457,7 +545,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
             </h2>
             {list.map((x) => (
               <button
-                className="soft"
+                className="soft answerChoice"
                 key={x}
                 onClick={() =>
                   x === (s === 4 ? bad : good)
@@ -532,7 +620,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
               Бүтээлээ энэ хөтөч дээр хадгална.
             </small>
             {!saved ? (
-              <button className="primary" onClick={finish}>
+              <button className="primary saveWork" onClick={finish}>
                 Бүтээлээ хадгалах
               </button>
             ) : (
@@ -550,7 +638,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
             )}
           </>
         )}
-        {note && <p role="status">{note}</p>}
+        {note && <p>{note}</p>}
         {!saved && (
           <div className="between">
             {s > 0 && (
@@ -568,7 +656,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
             )}
             {![4, 7, 8].includes(s) && (
               <button
-                className="primary"
+                className="primary stepNext"
                 disabled={s === 3 && pos !== 3}
                 onClick={() => {
                   if (s === 5) {

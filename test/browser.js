@@ -34,7 +34,7 @@ try {
     await p.locator(".frontHead .logo img").getAttribute("src"),
     "/mark.svg",
   );
-  assert.equal(await p.locator(".frontPaths li").count(), 4);
+  assert.equal(await p.locator(".frontPaths").count(), 0);
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );

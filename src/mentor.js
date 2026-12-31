@@ -1,3 +1,4 @@
+import { classroom } from "./board";
 import { terrain } from "./island";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -89,6 +90,23 @@ export function mount(canvas, state) {
     scene.add(light);
   }
   const world = state && terrain(scene, camera, robot, mesh, state);
+  const room = state && classroom(canvas, scene, camera, state);
+  const fit = () => {
+    if (!state) return;
+    const scale = Math.min(
+      1.5,
+      devicePixelRatio,
+      1550 / Math.max(canvas.clientWidth, 1),
+    );
+    renderer.setSize(
+      Math.round(canvas.clientWidth * scale),
+      Math.round(canvas.clientHeight * scale),
+      false,
+    );
+  };
+  const sizes = new ResizeObserver(fit);
+  sizes.observe(canvas);
+  fit();
   let prev = -1,
     clock = 0,
     prior = 0;
@@ -113,12 +131,12 @@ export function mount(canvas, state) {
     if (
       !visible ||
       ms - last < 55 ||
-      (frozen && last >= 0 && prev === state?.current.index)
+      (frozen && last >= 0 && prev === state?.current && !room?.dirty)
     )
       return;
     if (!frozen) clock += Math.min(ms - prior, 60);
     prior = ms;
-    prev = state?.current.index;
+    prev = state?.current;
     last = ms;
     const t = clock / 1000;
     robot.position.y = 0.1 + Math.sin(t * 2) * 0.07;
@@ -132,9 +150,12 @@ export function mount(canvas, state) {
         : 0.06 * Math.sin(t * 3));
     eyes.forEach((m) => (m.scale.y = t % 4 > 3.85 ? 0.025 : 0.17));
     world?.(t, turn);
+    room?.update();
     renderer.render(scene, camera);
   });
   return () => {
+    sizes.disconnect();
+    room?.dispose();
     observer.disconnect();
     renderer.setAnimationLoop(null);
     scene.traverse((m) => {
