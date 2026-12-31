@@ -9,33 +9,20 @@ mkdirSync(dest, { recursive: true });
 for (const file of [
   "api",
   "catalog",
+  "rainy",
   "payment",
   "identity",
   "graduation",
   "welcome",
-  "tools",
 ])
   copyFileSync(
     new URL("../server/" + file + ".js", import.meta.url),
     new URL(file + ".js", dest),
   );
-const stringify = (object) =>
-  "JSON.parse(" + JSON.stringify(JSON.stringify(object)) + ")";
-writeFileSync(
+copyFileSync(
+  new URL("../server/content.js", import.meta.url),
   new URL("content.js", dest),
-  "export const lessons=" +
-    stringify(lessons) +
-    ", courses=" +
-    stringify(courses) +
-    ", plans=" +
-    stringify(plans) +
-    ";\n",
 );
-writeFileSync(
-  new URL("studio.js", dest),
-  `export {withStudio} from "../edge/studio.js";`,
-);
-
 // This example has no account data or personal links.
 import { welcomeEmail } from "../server/welcome.js";
 writeFileSync(

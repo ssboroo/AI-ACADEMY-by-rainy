@@ -342,8 +342,8 @@ export function Plans({ ctx }) {
           </div>
           <ul>
             {[
-              "22 чиглэлийн 1,000 хичээл",
-              "40 төсөл, дадлагын лаборатори",
+              "11 түвшний 1,000 хичээл",
+              "100 төсөл, алхамчилсан дадлага",
               "Ахицын хяналт, давтлага",
               "Сургалт төгссөн гэрчилгээ",
             ].map((x) => (
@@ -398,7 +398,7 @@ export function Plans({ ctx }) {
       )}
       <p>
         Та 40 хичээлийг үнэгүй үзэх боломжтой.{" "}
-        <a className="offerLink" href="#courses">
+        <a className="offerLink" href="#rainy">
           Сургалтуудыг үзэх
         </a>
       </p>
@@ -444,13 +444,6 @@ export function Account({ ctx }) {
         Нэвтрэх
       </button>
     );
-  const pending = load("guest", []).filter(
-    (p) =>
-      !ctx.done.has(p.lesson) &&
-      ctx.lessons.some(
-        (l) => l.id === p.lesson && l.free && p.revision === (l.revision || 0),
-      ),
-  );
   async function run(f) {
     wait(true);
     try {
@@ -476,27 +469,11 @@ export function Account({ ctx }) {
           </p>
         )}
         <p>{ctx.pro ? "Pro эрх" : "Үнэгүй эрх"}</p>
-        {pending.length > 0 && (
-          <>
-            <p>
-              Энэ төхөөрөмж дээр зочноор дуусгасан {pending.length} дасгал
-              байна. Зөвхөн өөрийн үр дүнг бүртгэлдээ нэмээрэй.
-            </p>
-            <button
-              disabled={busy}
-              className="soft"
-              onClick={() =>
-                run(async () => {
-                  for (const p of pending) await api("attempt", p.attempt);
-                  save("guest", []);
-                  set("Ахиц нэмэгдлээ.");
-                })
-              }
-            >
-              Зочны ахиц нэмэх
-            </button>
-          </>
-        )}
+        {ctx.certs.map((r) => (
+          <a key={r.code} href={"#certificate/" + r.code}>
+            Батламж · {r.code}
+          </a>
+        ))}
         <button className="soft" onClick={() => go("plans")}>
           Эрх ба төлбөр
         </button>
@@ -520,106 +497,3 @@ export function Account({ ctx }) {
   );
 }
 const blank = { course: 0, free: true, steps: ["", "", ""] };
-export function Editor({ ctx }) {
-  const [l, set] = useState(blank),
-    [msg, note] = useState(""),
-    [busy, wait] = useState(false);
-  async function submit(e) {
-    e.preventDefault();
-    wait(true);
-    try {
-      set(await api("admin/lesson", l));
-      await ctx.refresh();
-      note("Нийтэллээ.");
-    } catch (e) {
-      note(e.message);
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <form className="stack panel" onSubmit={submit}>
-      <h1>Хичээл засварлах</h1>
-      <select
-        aria-label="Хичээл"
-        value={l.id || ""}
-        onChange={(e) => {
-          note("");
-          set({
-            ...blank,
-            ...ctx.lessons.find((x) => x.id === e.target.value),
-          });
-        }}
-      >
-        <option value="">Шинэ хичээл</option>
-        {ctx.lessons.map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.title}
-          </option>
-        ))}
-      </select>
-      <label>
-        Чиглэл
-        <select
-          disabled={!!l.id}
-          value={l.course}
-          onChange={(e) => set({ ...l, course: +e.target.value })}
-        >
-          {ctx.courses.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      {Object.entries({
-        title: "Гарчиг",
-        term: "Англи нэр",
-        body: "Тайлбар",
-        question: "Асуулт",
-        correct: "Зөв хариу",
-        wrong: "Буруу хариу",
-        hint: "Алдааны тайлбар",
-        example: "Дэлгэрэнгүй жишээ",
-        task: "Бие даалт",
-        solution: "Жишиг хариу",
-      }).map(([k, t]) => (
-        <label key={k}>
-          {t}
-          <textarea
-            value={l[k] || ""}
-            required
-            maxLength={
-              ["body", "example", "task", "solution"].includes(k) ? 2000 : 200
-            }
-            onChange={(e) => set({ ...l, [k]: e.target.value })}
-          />
-        </label>
-      ))}
-      {l.steps.map((s, i) => (
-        <label key={i}>
-          Алхам {i + 1}
-          <input
-            required
-            value={s}
-            onChange={(e) =>
-              set({ ...l, steps: l.steps.with(i, e.target.value) })
-            }
-          />
-        </label>
-      ))}
-      <label className="inline">
-        <input
-          type="checkbox"
-          checked={l.free}
-          onChange={(e) => set({ ...l, free: e.target.checked })}
-        />
-        Үнэгүй
-      </label>
-      <p role="status">{msg}</p>
-      <button className="primary" disabled={busy}>
-        Нийтлэх
-      </button>
-    </form>
-  );
-}

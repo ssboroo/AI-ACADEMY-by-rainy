@@ -1,5 +1,29 @@
-import { withStudio } from "./studio.js";
-import { curriculum } from "./tools.js";
+import { rainRoutes } from "./rainy.js";
+const oldTitles = [
+  "Компьютерийн суурь",
+  "Хиймэл оюуны үндэс",
+  "AI өдөр тутамд",
+  "Промпт бичих урлаг",
+  "AI зураг бүтээх",
+  "AI видео бүтээх",
+  "Рекламны студи",
+  "Бизнес ба AI",
+  "Программчлал",
+  "Автоматжуулалт",
+  "AI төслийн дадлага",
+  "AI туслахын чанарын шалгалт",
+  "ChatGPT мэргэжлийн хэрэглээ",
+  "Claude ба Gemini харьцуулалт",
+  "AI зураг ба бүтээгдэхүүний дизайн",
+  "AI кино ба реклам",
+  "Vibe Coding",
+  "AI агент бүтээх",
+  "n8n автоматжуулалт",
+  "AI ашиглан бизнес хөгжүүлэх",
+  "Local AI",
+  "Бодит төслийн дадлага",
+];
+
 import { graduation } from "./graduation.js";
 import { googleRoutes, gmail, displayName } from "./identity.js";
 import { randomBytes, createHash, scrypt, timingSafeEqual } from "node:crypto";
@@ -38,17 +62,8 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
  CREATE INDEX IF NOT EXISTS owner ON orders(uid,created);
  CREATE TABLE IF NOT EXISTS edits(id TEXT PRIMARY KEY,json TEXT,revision INTEGER);
  CREATE TABLE IF NOT EXISTS certificates(code TEXT PRIMARY KEY,uid INTEGER REFERENCES users,course INTEGER,created INTEGER,UNIQUE(uid,course));`);
-  const all = () => [
-    ...new Map(
-      [
-        ...seed,
-        ...db
-          .prepare("SELECT json FROM edits ORDER BY rowid")
-          .all()
-          .map((r) => withStudio(JSON.parse(r.json))),
-      ].map((l) => [l.id, l]),
-    ).values(),
-  ];
+  const all = () => seed;
+  const ids = new Set(seed.map((l) => l.id));
   if (
     seed.length !== 1000 ||
     new Set(seed.map((l) => l.id)).size !== seed.length ||
@@ -104,7 +119,7 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
   googleRoutes(app, db, google, signinLimit, issue, production, welcome, env);
   app.post("/api/level", auth, (req, res) => {
     const { level } = req.body;
-    if (!Number.isInteger(level) || level < 0 || level >= curriculum.length)
+    if (!Number.isInteger(level) || level < 0 || level >= courses.length)
       return res.sendStatus(400);
     db.prepare(
       "INSERT INTO profile(uid,level) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET level=excluded.level",
@@ -178,7 +193,10 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
     res.clearCookie("rainy").json({});
   });
   const progress = (uid) =>
-    db.prepare("SELECT * FROM progress WHERE uid=?").all(uid);
+    db
+      .prepare("SELECT * FROM progress WHERE uid=?")
+      .all(uid)
+      .filter((r) => ids.has(r.lesson));
   app.get("/api/state", (req, res) => {
     const u = req.user;
     res.json({
@@ -259,7 +277,7 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
       db.prepare("INSERT OR IGNORE INTO certificates VALUES(?,?,?,?)").run(
         key().slice(0, 20),
         uid,
-        l.course,
+        l.course + 100,
         now,
       );
     }
@@ -277,69 +295,13 @@ export function installApi({ app, db, env, provider, google, limit, json }) {
       )
       .get(req.params.code);
     if (!r) return res.sendStatus(404);
-    res.json({ ...r, title: courses[r.course].title });
+    res.json({
+      ...r,
+      title:
+        r.course >= 100 ? courses[r.course - 100]?.title : oldTitles[r.course],
+    });
   });
-  app.post("/api/admin/lesson", admin, (req, res) => {
-    const {
-      id,
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision = 0,
-    } = req.body;
-    const existing = all().find((x) => x.id === id);
-    if (
-      (id && !existing) ||
-      (existing && existing.course !== course) ||
-      !validLesson(req.body)
-    )
-      return res.sendStatus(400);
-    if (revision !== (existing?.revision || 0)) return res.sendStatus(409);
-    if (
-      existing?.challenge &&
-      [correct, wrong].includes(existing.challenge.alternative)
-    )
-      return res.sendStatus(400);
-    const lesson = {
-      id: id || key().slice(0, 20),
-      course,
-      title,
-      term,
-      body,
-      question,
-      correct,
-      wrong,
-      hint,
-      example,
-      task,
-      solution,
-      steps,
-      free,
-      revision: revision + 1,
-      section: existing?.section,
-      context: existing?.context,
-      transfer: existing?.transfer,
-      unitPart: existing?.unitPart,
-      challenge: existing?.challenge,
-    };
-    db.prepare("INSERT OR REPLACE INTO edits VALUES(?,?,?)").run(
-      lesson.id,
-      JSON.stringify(lesson),
-      lesson.revision,
-    );
-    res.json(withStudio(lesson));
-  });
-
+  rainRoutes(app, pro);
   graduation(app, db, env, origin, auth, admin, seed.filter(required));
   return payments(app, db, provider, auth, limit(12));
 }

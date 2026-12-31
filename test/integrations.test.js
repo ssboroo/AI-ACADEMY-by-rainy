@@ -25,7 +25,7 @@ test("Welcome is delivered once per address, no account secret or untrusted mark
   assert.equal(sent.length, 1);
   assert.ok(sent[0].html.includes("&lt;img src=x&gt;"));
   assert.ok(!sent[0].html.includes("<img src=x>"));
-  assert.match(sent[0].text, /#missions\/0-22/);
+  assert.match(sent[0].text, /#rainy\/0\/0/);
   assert.equal(sent[0].to, "learner@example.org");
   assert.equal(
     db.prepare("SELECT status FROM welcome_mail").get().status,
@@ -104,8 +104,8 @@ test("Worker-style routing protects paid answers, handles session, progress, OAu
     steps: l.steps,
     errors: 0,
   });
-  assert.equal((await call("graduation")).remaining, 747);
-  await call("admin/lesson", {}, 403);
+  assert.equal((await call("graduation")).remaining, 999);
+  await call("admin/lesson", {}, 404);
   await call("level", { level: 2 });
   const before = cookie;
   await call("logout", {});

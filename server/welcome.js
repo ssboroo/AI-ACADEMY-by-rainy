@@ -9,16 +9,16 @@ function escapeHTML(s) {
 }
 export function welcomeEmail(origin, display) {
   const safeName = display ? " " + escapeHTML(display) : "";
-  const action = origin + "/#missions/0-22";
+  const action = origin + "/#rainy/0/0";
   const subject = "Rainy AI Academy-д тавтай морил!";
   const text =
     "Сайн байна уу" +
     (display ? " " + display : "") +
-    "!\n\nБи таны багш Rainy байна. Эхний дадлагаар AI-д файл өгөхдөө ямар мэдээллийг хасахаа суръя.\n\nЭхний төслөө нээх — " +
+    "!\n\nБи таны багш Rainy байна. Эхний дадлагаар татаж авсан файлаа хэрхэн олохыг суръя.\n\nЭхний төслөө нээх — " +
     action +
     "\nБүх сургалт — " +
     origin +
-    "/#courses\n\nТа өөрөө бүртгүүлээгүй бол энэ захидлыг үл тоож болно. Тусламж авах бол business@rainy.studio хаягаар холбогдоорой.";
+    "/#rainy\n\nТа өөрөө бүртгүүлээгүй бол энэ захидлыг үл тоож болно. Тусламж авах бол business@rainy.studio хаягаар холбогдоорой.";
   const html = `<!doctype html><html lang="mn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${subject}</title></head>
  <body style="margin:0;background:#f2f3f8;color:#1b1a2d;font-family:Arial, sans-serif;">
  <div style="display:none;max-height:0;overflow:hidden">Таны бүртгэл үүслээ. Эхний төслөө Rainy багштай хамт хийцгээе.</div>
@@ -30,11 +30,11 @@ export function welcomeEmail(origin, display) {
  <h1 style="font-size:31px;line-height:1.2;margin:16px 0">Тавтай морил${safeName}!</h1>
  <div style="font-size:16px;line-height:1.6">Би таны багш Rainy байна. Та түвшнээ сонгоод 1,000 хичээлээс өөрт хэрэгтэй сэдвээрээ эхлээрэй.</div></td></tr>
  <tr><td style="padding:30px 32px 8px">
- <div style="font-weight:bold;font-size:12px;letter-spacing:1px;color:#a13d0a">ЭХНИЙ ТӨСӨЛ &nbsp; · &nbsp; 5 ХИЧЭЭЛ &nbsp; · &nbsp; ҮНЭГҮЙ</div>
- <h2 style="font-size:22px;line-height:1.3;margin:12px 0">AI-д ямар файл өгөх вэ?</h2>
- <p style="margin:0 0 24px;line-height:1.65;font-size:16px">Номын жагсаалтын алдааг олуулахад уншигчдын нэр хэрэгтэй юу? Хувийн мэдээллийг хасаад, зөвхөн хэрэгтэй гурван мөрөө сонгон хүсэлтээ бичиж суръя.</p>
+ <div style="font-weight:bold;font-size:12px;letter-spacing:1px;color:#a13d0a">ЭХНИЙ ТӨСӨЛ &nbsp; · &nbsp; 10 ХИЧЭЭЛ &nbsp; · &nbsp; ҮНЭГҮЙ</div>
+ <h2 style="font-size:22px;line-height:1.3;margin:12px 0">Татсан файлаа хэрхэн олох вэ?</h2>
+ <p style="margin:0 0 24px;line-height:1.65;font-size:16px">Файлын нэр, төрлийг шалгаад эх хувиа хамгаалж суръя.</p>
  <a href="${action}" style="display:inline-block;background:#bd4307;color:#fff;padding:15px 22px;border-radius:12px;font-size:16px;text-decoration:none;font-weight:bold">Эхний төслөө нээх &nbsp; →</a>
- <p style="margin:21px 0;font-size:14px;line-height:1.6"><a href="${origin}/#courses" style="color:#87350d">Бүх сургалтыг үзэх</a> &nbsp; · &nbsp; <a href="${origin}/#progress" style="color:#87350d">Миний ахиц</a></p></td></tr>
+ <p style="margin:21px 0;font-size:14px;line-height:1.6"><a href="${origin}/#rainy" style="color:#87350d">Бүх сургалтыг үзэх</a> &nbsp; · &nbsp; <a href="${origin}/#rainy/work" style="color:#87350d">Миний ахиц</a></p></td></tr>
  <tr><td style="border-top:1px solid #eeeef3;padding:22px 32px;font-size:13px;line-height:1.65;color:#636376">Та өөрөө бүртгүүлээгүй бол энэ захидлыг үл тоож болно. Нууц үг, сэргээх кодоо бусдад бүү өгөөрэй.<br>Rainy Studio &nbsp; · &nbsp; <a style="color:#636376" href="mailto:business@rainy.studio">business@rainy.studio</a></td></tr>
  </table></td></tr></table></body></html>`;
   return { subject, text, html };
