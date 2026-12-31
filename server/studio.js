@@ -71,10 +71,18 @@ export function studioCatalog(lessons) {
   for (const id of studios.keys())
     if (!ids.has(id)) throw Error("Unknown studio " + id);
   const examples = readExamples();
+  const clinics = readClinics(ids);
   for (const id of examples.keys())
     if (!ids.has(id)) throw Error("Unknown example " + id);
   return lessons.map((lesson) => {
     const l = withStudio(lesson);
+    if (clinics.has(l.id)) l.clinic = clinics.get(l.id);
+    if (l.id === "0-0") {
+      l.task =
+        "Доорх «Жишиг хариутай тулгах» товчийг нэг удаа дараарай. Ямар хэсэг нээгдэж, товчны нэр яаж өөрчлөгдөв?";
+      l.solution =
+        "Жишиг хариу нээгдэж, товчны нэр «Хариуг нуух» боллоо. Дахин нэг удаа дарахад хариу хаагдана.";
+    }
     if (!examples.has(l.id)) {
       if (l.course >= 12 && l.unitPart) return l;
       throw Error("Missing example " + l.id);
@@ -98,4 +106,40 @@ function readExamples() {
     });
   }
   return examples;
+}
+
+function readClinics(ids) {
+  const cases = new Map();
+  for (const line of read("clinics.txt").split(/\r?\n/)) {
+    const [
+      course,
+      goal,
+      situation,
+      hint,
+      first,
+      second,
+      correct,
+      reason,
+      ...extra
+    ] = line.split("|");
+    const id = course + "-0";
+    if (
+      !ids.has(id) ||
+      cases.has(id) ||
+      extra.length ||
+      !["1", "2"].includes(correct) ||
+      first === second ||
+      ![goal, situation, hint, first, second, reason].every((x) => x?.trim())
+    )
+      throw Error("Invalid practice " + id);
+    cases.set(id, {
+      goal,
+      situation,
+      hint,
+      options: [first, second],
+      correct: Number(correct) - 1,
+      reason,
+    });
+  }
+  return cases;
 }

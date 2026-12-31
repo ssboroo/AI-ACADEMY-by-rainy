@@ -1,3 +1,4 @@
+import { Clinic, Practice } from "./Practice";
 import { Experiment } from "./series";
 import { Studio } from "./studio";
 import { studioPath, levels, levelOf } from "./level";
@@ -377,7 +378,7 @@ function Study({ ctx, l }) {
         </small>
         <h1>{l.focus || l.title}</h1>
         <div className="phases" aria-label="Хичээлийн үе шат">
-          {["AI дадлага", "Дараалал", "Сорил"].map((s, i) => (
+          {["Хичээл", "Дараалал", "Сорил"].map((s, i) => (
             <button
               key={s}
               disabled={i >= stage || busy}
@@ -403,7 +404,7 @@ function Study({ ctx, l }) {
                     ? light
                       ? "Гэрлийн чиглэлийг өөрчлөхөд гэрийн сүүдэр хаашаа шилжиж байгааг ажиглаарай."
                       : "Камерын нэг тохиргоог өөрчлөөд, өмнөх харагдацтай нь харьцуулаарай."
-                    : "Эхлээд хүсэлтээ туршаарай. Тав дахь алхамд хариугаа жишигтэй тулгаад, долоо дахь алхамд бие даан бүтээл хийнэ.",
+                    : "Эхлээд жишээг уншаад өөрийн үгээр тайлбарлаж үзээрэй. Дараа нь бие даалтын хариугаа жишигтэй тулгаж, зөрсөн хэсгээ засаарай.",
                 "Үйлдлүүдийг хийх дарааллаар нь нэг нэгээр сонгоорой.",
                 "Сурсан зүйлээ ашиглаад зөв хариултыг сонгоорой.",
                 errors
@@ -411,16 +412,19 @@ function Study({ ctx, l }) {
                   : "Сайн байна! Та бүх алхмыг зөв гүйцэтгэлээ.",
               ][stage]}
           </div>
-          {stage === 0 && !challenge && !l.series && (
-            <button
-              className="soft"
-              aria-expanded={example}
-              onClick={() => showExample(!example)}
-            >
-              <Lightbulb />
-              {example ? "Жишээг хаах" : "Жишээ үзэх"}
-            </button>
-          )}
+          {stage === 0 &&
+            !challenge &&
+            !l.series &&
+            (l.context || l.unitPart) && (
+              <button
+                className="soft"
+                aria-expanded={example}
+                onClick={() => showExample(!example)}
+              >
+                <Lightbulb />
+                {example ? "Жишээг хаах" : "Жишээ үзэх"}
+              </button>
+            )}
           {stage !== 0 && (
             <button className="soft" disabled={busy} onClick={() => advance(0)}>
               <RotateCcw />
@@ -434,6 +438,12 @@ function Study({ ctx, l }) {
         {stage === 0 && (
           <>
             <div className="stack tight">
+              {l.clinic && (
+                <div className="stack tight">
+                  <small>Суралцах зорилго</small>
+                  <strong className="instruction">{l.clinic.goal}</strong>
+                </div>
+              )}
               <small>{l.focus ? l.title : "Гол санаа"}</small>
               <p className="instruction">{l.body}</p>
               {l.illustration && (
@@ -461,6 +471,7 @@ function Study({ ctx, l }) {
                 <Experiment id={l.id} />
               </div>
             )}
+            {l.clinic && <Clinic key={l.id} item={l.clinic} />}
             <Studio l={l} ctx={ctx} onQuiz={() => advance(1)} />
             {(example || challenge) && (
               <div className="example" ref={sample}>
@@ -479,6 +490,8 @@ function Study({ ctx, l }) {
             </div>
             {l.task && (
               <Practice
+                key={noteKey}
+                storage={"work/" + noteKey}
                 l={l}
                 hideExample={() => showExample(false)}
                 title={l.transfer ? "Шинэ нөхцөлд турших" : undefined}
@@ -507,7 +520,7 @@ function Study({ ctx, l }) {
               </button>
             )}
             <button className="primary" onClick={() => advance(1)}>
-              Дасгал хийх <ArrowRight />
+              Алхмуудыг эрэмбэлэх <ArrowRight />
             </button>
           </>
         )}
@@ -800,76 +813,6 @@ export function Certificate({ code }) {
     )
   );
 }
-function Practice({ l, hideExample, title = "Бие дааж туршаарай" }) {
-  const [draft, set] = useState(""),
-    [shown, reveal] = useState(false);
-  return (
-    <section className="stack tight practice">
-      <h3>{title}</h3>
-      {l.unitPart && !l.transfer && (
-        <small>Эхлээд өөрөө хариулаарай. Бичиж эхлэхэд жишээ хаагдана.</small>
-      )}
-      <label>
-        {l.task}
-        {l.extraTask && (
-          <span
-            className="instruction"
-            style={{ display: "block", marginTop: 12 }}
-          >
-            <b>Дараагийн дасгал</b>
-            <br />
-            {l.extraTask}
-          </span>
-        )}
-        <textarea
-          maxLength={2400}
-          rows={3}
-          value={draft}
-          onChange={(e) => set(e.target.value)}
-          onFocus={() => {
-            if (l.unitPart && !l.transfer) hideExample();
-          }}
-          placeholder="Өөрийн хариуг энд бичээрэй…"
-        />
-      </label>
-      <small>
-        Энэ хэсгээс гарахад бичсэн хариулт арилна. Энэ талбарт бичсэн зүйлийг
-        серверт илгээхгүй.
-      </small>
-      {l.challenge && (
-        <div className="stack tight">
-          <b>Өөрийгөө үнэлээрэй</b>
-          {l.challenge.criteria.map((c) => (
-            <label key={c} className="criterion">
-              <input type="checkbox" />
-              {c}
-            </label>
-          ))}
-        </div>
-      )}
-      <button
-        className="soft"
-        aria-expanded={shown}
-        onClick={() => reveal(!shown)}
-      >
-        {shown ? "Хариуг нуух" : "Жишиг хариутай тулгах"}
-      </button>
-      {shown && (
-        <div className="example">
-          <small>Жишиг хариу</small>
-          <p>{l.solution}</p>
-          {l.extraAnswer && (
-            <>
-              <small>Дараагийн дасгалын хариу</small>
-              <p>{l.extraAnswer}</p>
-            </>
-          )}
-        </div>
-      )}
-    </section>
-  );
-}
-
 function Checkpoint({ challenge: c, onPass, onError }) {
   const [input, write] = useState(""),
     [tries, retry] = useState(0),

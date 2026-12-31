@@ -286,8 +286,11 @@ export function Studio({ l, ctx, onQuiz }) {
                 <div className="promptText">
                   {l.guide
                     ? g.prompt
-                    : (l.context && l.course >= 12 ? l.context + " " : "") +
-                      l.task}
+                    : (l.context && l.course >= 12
+                        ? l.context + " "
+                        : !l.context && !l.series && !l.challenge
+                          ? l.example + "\n\n"
+                          : "") + l.task}
                 </div>
                 <details>
                   <summary>Бодит хэрэгсэлд нэвтрэх заавар</summary>
