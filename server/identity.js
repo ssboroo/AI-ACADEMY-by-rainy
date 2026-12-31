@@ -29,7 +29,10 @@ export function googleRoutes(
     "CREATE TABLE IF NOT EXISTS login_states(state TEXT PRIMARY KEY,browser TEXT,nonce TEXT,verifier TEXT,expires INTEGER)",
   );
   app.post("/api/google/start", limit, async (req, res) => {
-    const state = (req.body.returnTo === "plans" ? "plans_" : "") + fresh(),
+    const state =
+        (req.body.returnTo === "plans" ? "plans_" : "") +
+        (env.STUDIO_CALLBACK ? "studio_" : "") +
+        fresh(),
       nonce = fresh(),
       browser = fresh();
     const { url, codeVerifier } = await client.start(state, nonce);
