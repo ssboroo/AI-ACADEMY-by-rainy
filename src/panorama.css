@@ -1,0 +1,249 @@
+.academyHome.skyHome {
+  padding: 0 0 40px;
+  overflow: hidden;
+  max-width: 1920px;
+  container-type: inline-size;
+}
+.academyHome.skyHome:before {
+  display: none;
+}
+.skyHome .frontHead {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  min-height: 9cqw;
+  padding: 0 3.1%;
+}
+.skyHome .frontHead .logo {
+  font-size: 2.8cqw;
+  gap: 1cqw;
+}
+.skyHome .logo img {
+  width: 4.2cqw;
+}
+.skyHome .logo span {
+  font-size: 0.92cqw;
+  letter-spacing: 0.32em;
+}
+.skyHome .frontHead nav a,
+.skyHome .frontAuth {
+  font-size: 1.54cqw;
+}
+.skyHome .frontAuth {
+  padding: 0.6em 1.45em;
+  border-radius: 60px;
+}
+.skyHome .skyHero {
+  display: block;
+  position: relative;
+  padding: 0;
+  aspect-ratio: 1585/992;
+  min-height: 0;
+}
+.panorama,
+.isle,
+.isle img,
+.isle canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.isle {
+  mask-image: linear-gradient(black 94%, transparent);
+}
+.isle canvas {
+  pointer-events: none;
+}
+.poi {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 10%;
+  height: 16%;
+  border-radius: 50%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.poi span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  position: absolute;
+  top: 102%;
+  padding: 0.4em 0.95em;
+  color: #fff;
+  background: #0b1421bc;
+  border: 1px solid #fff9;
+  border-radius: 50px;
+  white-space: nowrap;
+  font-size: 1.32cqw;
+  font-weight: 610;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 12px #0003;
+  z-index: 1;
+}
+.poi span svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.skyHome .skyHero > div:last-child {
+  position: absolute;
+  left: 3.15%;
+  top: 20.6%;
+  padding: 0;
+  text-align: left;
+}
+.skyHome .skyHero h1 {
+  font-size: 6.82cqw;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  font-weight: 880;
+}
+.skyHome .skyHero h1 em {
+  color: #ff6909;
+}
+.skyHome .skyHero p {
+  font-size: 1.61cqw;
+  line-height: 1.35;
+  margin: 1.6cqw 0 2.1cqw;
+  font-weight: 520;
+}
+.skyHome .frontStart {
+  font-size: 2.02cqw;
+  line-height: 1.2;
+  padding: 0.57em 1.68em;
+  gap: 0.55em;
+  font-weight: 710;
+  background: linear-gradient(115deg, #ff5b0a, #ff7412);
+}
+.skyHome .skyHero small {
+  font-size: 1.4cqw;
+  margin-top: 1.47cqw;
+  font-weight: 580;
+}
+.panorama .worldDock {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 3.5cqw;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 44%;
+  padding: 0.7cqw;
+  background: linear-gradient(#657db163, #152451b5);
+  border: 1.5px solid #d5edffad;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 20px #c5edff52,
+    0 8px 20px #081a4744;
+}
+.panorama .worldDock a {
+  font-size: 1.35cqw;
+  font-weight: 650;
+  gap: 0.4cqw;
+  border-radius: 3cqw;
+  padding: 0.65cqw 0;
+}
+.panorama .worldDock svg {
+  width: 2.35cqw;
+  height: 2.35cqw;
+}
+.panorama .worldDock .chosen {
+  background: linear-gradient(165deg, #ff9700, #ff4104);
+  box-shadow:
+    inset 0 2px 4px #ffde63,
+    0 0 18px #ff7300af;
+}
+.panorama .stopWorld {
+  top: auto;
+  bottom: 4%;
+  right: 3%;
+  background: #1219377d;
+}
+.skyHome .frontPaths {
+  padding: 3%;
+}
+@media (max-width: 800px) {
+  .skyHome .frontHead {
+    position: relative;
+    padding: 12px 5%;
+  }
+  .skyHome .frontHead .logo {
+    font-size: 22px;
+    gap: 8px;
+  }
+  .skyHome .logo img {
+    width: 37px;
+  }
+  .skyHome .logo span {
+    font-size: 9px;
+  }
+  .skyHome .frontHead nav a,
+  .skyHome .frontAuth {
+    font-size: 14px;
+  }
+  .skyHome .frontAuth {
+    padding: 9px 12px;
+  }
+  .skyHome .skyHero {
+    aspect-ratio: auto;
+    padding: 16px 0 108cqw;
+  }
+  .skyHome .skyHero > div:last-child {
+    position: relative;
+    left: auto;
+    top: auto;
+    text-align: center;
+    pointer-events: none;
+  }
+  .skyHome .skyHero h1 {
+    font-size: clamp(39px, 10vw, 63px);
+  }
+  .skyHome .skyHero p {
+    font-size: clamp(13px, 3.7vw, 18px);
+    margin: 12px 0 17px;
+  }
+  .skyHome .skyHero small {
+    font-size: 14px;
+    margin-top: 11px;
+  }
+  .skyHome .frontStart {
+    pointer-events: auto;
+    font-size: 18px;
+  }
+  .isle {
+    width: 141%;
+    height: auto;
+    aspect-ratio: 1585/992;
+    inset: auto auto 19cqw -34%;
+    mask-image: linear-gradient(transparent, #000 12%, #000 87%, transparent);
+  }
+  .poi span {
+    font-size: clamp(11px, 2.8vw, 16px);
+  }
+  .panorama .worldDock {
+    bottom: 3cqw;
+    width: 90%;
+    padding: 5px;
+    border-radius: 24px;
+  }
+  .panorama .worldDock a {
+    font-size: 14px;
+    gap: 4px;
+    padding: 8px 0;
+    border-radius: 19px;
+  }
+  .panorama .worldDock svg {
+    width: 21px;
+    height: 21px;
+  }
+  .panorama .stopWorld {
+    bottom: 87cqw;
+    right: 4%;
+  }
+}
+.skyHome .skyHero h1 span {
+  margin-right: 0.095em;
+}

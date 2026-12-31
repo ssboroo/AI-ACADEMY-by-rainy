@@ -1,9 +1,10 @@
-import { World } from "./World";
+import { Panorama } from "./Panorama";
 import React from "react";
 import { ArrowRight, UserRound } from "lucide-react";
 import { load } from "./common";
 import "./home.css";
 import "./world.css";
+import "./panorama.css";
 const cards = [
   ["chat", "ChatGPT ашиглах", "rainy/1/0/0"],
   ["poster", "Постер зохиох", "rainy/4/9"],
@@ -43,14 +44,14 @@ export function Home({ ctx }) {
       </header>
       <main>
         <section className="skyHero">
-          <World />
+          <Panorama />
           <div>
             <h1>
-              AI ашиглаж
+              <span>AI</span> ашиглаж
               <br />
               <em>суръя.</em>
             </h1>
-            <p>Анхны бүтээлээ Rainy багштай хамт хийгээрэй.</p>
+            <p>Rainy багштай хамт анхны бүтээлээ хий.</p>
             <a
               href={resume ? "#rainy/" + recent : "#rainy/1/0/0"}
               className="frontStart"

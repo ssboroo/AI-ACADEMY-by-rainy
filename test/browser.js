@@ -27,6 +27,8 @@ try {
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(origin);
   await p.locator(".frontStart").waitFor();
+  assert.equal(await p.locator(".poi").count(), 4);
+  await p.locator(".isle img").evaluate((img) => img.decode());
   assert.equal(await p.locator(".worldDock a").count(), 4);
   assert.equal(
     await p.locator(".frontHead .logo img").getAttribute("src"),
