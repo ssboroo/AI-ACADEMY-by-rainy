@@ -1,3 +1,4 @@
+import { Cover } from "./Art";
 import { Start, starts } from "./Start";
 import { Guide } from "./Guide";
 import React, { useEffect, useState } from "react";
@@ -193,6 +194,7 @@ export function Rainy({ ctx }) {
               href={"#" + path(level)}
               className="panel stack tight"
             >
+              <Cover a={level} />
               <b style={{ color: "var(--strong)" }}>{level}-р түвшин</b>
               <h2>{name}</h2>
               <small>
@@ -240,17 +242,21 @@ export function Rainy({ ctx }) {
         </button>
       )}
       {!topic ? (
-        stage.topics.map(({ title, free }, i) => (
-          <a className="panel between" href={"#" + path(a, i)} key={i}>
-            <b>
-              {i + 1}. {title}
-            </b>
-            <small>
-              {free ? "Үнэгүй" : ctx.pro ? "" : "Pro"} · {count(a + "/" + i)}/10
-            </small>
-            {!free && !ctx.pro ? <LockKeyhole /> : <ChevronRight />}
-          </a>
-        ))
+        <div className="artList">
+          {stage.topics.map(({ title, free }, i) => (
+            <a href={"#" + path(a, i)} key={i}>
+              <Cover a={a} b={i} />
+              <b>
+                {i + 1}. {title}
+              </b>
+              <small>
+                {free ? "Үнэгүй" : ctx.pro ? "" : "Pro"} · {count(a + "/" + i)}
+                /10
+              </small>
+              {!free && !ctx.pro ? <LockKeyhole /> : <ChevronRight />}
+            </a>
+          ))}
+        </div>
       ) : !can ? (
         <a className="primary" href="#plans">
           Pro эрхийн мэдээлэл
@@ -258,17 +264,20 @@ export function Rainy({ ctx }) {
       ) : unit ? (
         <>
           <p>{unit.task}.</p>
-          {unit.lessons.map(([title], i) => (
-            <a key={i} href={"#" + path(a, b, i)} className="panel between">
-              {i + 1}. {title}
-              {ctx.done.has([a, b, i].join("/")) ||
-              works[a + "/" + b + "/" + i] ? (
-                <Check />
-              ) : (
-                <ChevronRight />
-              )}
-            </a>
-          ))}
+          <div className="artList">
+            {unit.lessons.map(([title], i) => (
+              <a key={i} href={"#" + path(a, b, i)}>
+                <Cover a={a} b={b} c={i} />
+                {i + 1}. {title}
+                {ctx.done.has([a, b, i].join("/")) ||
+                works[a + "/" + b + "/" + i] ? (
+                  <Check />
+                ) : (
+                  <ChevronRight />
+                )}
+              </a>
+            ))}
+          </div>
         </>
       ) : (
         <p>Түр хүлээнэ үү…</p>
@@ -344,6 +353,7 @@ function Coach({ ctx, unit, topic, a, b, c, works, store }) {
       <a href={"#" + path(a, b)}>
         ← {topic.title} · Хичээл {+c + 1}/10
       </a>
+      {s === 0 && <Cover a={a} b={b} c={+c} />}
       <h1>{intro?.[0] || skill}</h1>
       <Bar done={s + 1} total={9} />
       <section className="panel stack">

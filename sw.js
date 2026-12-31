@@ -1,6 +1,11 @@
 const files = ASSETS;
 self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(files))),
+  event.waitUntil(
+    caches
+      .open(VERSION)
+      .then((c) => c.addAll(files.filter((f) => f !== "/index.html")))
+      .then(() => self.skipWaiting()),
+  ),
 );
 self.addEventListener("activate", (event) =>
   event.waitUntil(
@@ -13,6 +18,10 @@ self.addEventListener("activate", (event) =>
 );
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (event.request.mode === "navigate" && url.origin === location.origin) {
+    event.respondWith(fetch(event.request).catch(() => caches.match("/")));
+    return;
+  }
   if (
     event.request.method === "GET" &&
     url.origin === location.origin &&

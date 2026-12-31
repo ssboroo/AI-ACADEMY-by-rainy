@@ -2725,3 +2725,189 @@ code {
     3px 4px #bf391a,
     0 12px 17px #52153855;
 }
+.mentorBox {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  background:
+    linear-gradient(100deg, #101038 5%, #262568ec 45%, #7064f326),
+    radial-gradient(circle at 80% 42%, #b0abff, #6150cb 28%, #25134f 68%);
+  border-radius: 26px;
+  color: #fff;
+  overflow: hidden;
+  isolation: isolate;
+}
+.mentorBox > div {
+  padding: 26px 0 26px clamp(22px, 4vw, 52px);
+}
+.mentorBox h1 {
+  color: white;
+  font-size: clamp(26px, 3.2vw, 46px);
+  line-height: 1.1;
+  margin: 16px 0;
+}
+.mentorBox p {
+  color: #eeebff;
+  line-height: 1.55;
+  margin: 0;
+}
+.mentorBox b {
+  color: #ffd59c;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.mentorBtn {
+  width: 100%;
+  height: 290px;
+  position: relative;
+  background: radial-gradient(
+    ellipse,
+    #7066d9 15%,
+    #5246b5cc 46%,
+    transparent 74%
+  );
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.mentorBtn canvas,
+.mentorBtn img {
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.mentorBtn img {
+  object-fit: cover;
+  mask-image: radial-gradient(ellipse, #000 45%, transparent 74%);
+}
+.mentorBtn span {
+  position: absolute;
+  bottom: 10px;
+  color: white;
+  border-radius: 99px;
+  padding: 7px 14px;
+  background: #17153ada;
+  border: 1px solid #ffffff45;
+  font-size: 12px;
+}
+.startTiles,
+.artList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 16px;
+}
+.startTiles button,
+.artList > a {
+  background: var(--surface);
+  color: var(--ink);
+  padding: 9px 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+  text-align: left;
+  line-height: 1.35;
+  height: auto;
+  white-space: normal;
+  font-weight: 650;
+  min-width: 0;
+}
+.startTiles button[aria-pressed="true"] {
+  outline: 3px solid var(--accent);
+  background: var(--tint);
+}
+.atlas,
+.coverArt {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1.85;
+  border-radius: 13px;
+}
+.atlas {
+  background: url(/atlas.webp) no-repeat;
+  background-size: 401% 302%;
+  aspect-ratio: 1.5;
+}
+.coverArt {
+  background: linear-gradient(
+    130deg,
+    hsl(var(--tone) 84% 82%),
+    hsl(calc(var(--tone) + 36deg) 78% 49%)
+  );
+  isolation: isolate;
+}
+.coverArt .atlas {
+  position: absolute;
+  inset: 0;
+  width: 62%;
+  height: 100%;
+  mask-image: linear-gradient(to right, #000 65%, transparent);
+}
+.medal {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg, #ffffff85, #ffffff17);
+  border: 1px solid #ffffffab;
+  color: white;
+  width: 36%;
+  aspect-ratio: 1;
+  top: 15%;
+  right: 9%;
+  border-radius: 30%;
+  transform: rotate(var(--angle));
+  box-shadow:
+    0 6px 0 #fff3,
+    0 10px 23px #220c6840;
+  transition: transform 0.25s;
+}
+.medal svg {
+  width: 64%;
+  height: 64%;
+  filter: drop-shadow(0 3px 3px #2d155550);
+}
+.medal i {
+  display: grid;
+  place-items: center;
+  background: #251b56;
+  width: 48%;
+  aspect-ratio: 1;
+  position: absolute;
+  bottom: -9%;
+  right: -11%;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+a:hover .medal {
+  transform: rotate(0) scale(1.07);
+}
+.coach > .coverArt {
+  max-width: 320px;
+}
+@media (max-width: 700px) {
+  .mentorBox {
+    grid-template-columns: 1fr;
+  }
+  .mentorBox > div {
+    padding: 22px 22px 0;
+  }
+  .mentorBtn {
+    height: 185px;
+  }
+  .startTiles,
+  .artList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .artList > a,
+  .startTiles button {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+}

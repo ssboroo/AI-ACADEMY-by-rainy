@@ -26,6 +26,17 @@ const next = () => click("Үргэлжлүүлэх");
 try {
   await p.setViewportSize({ width: 360, height: 800 });
   await p.goto(origin + "/#rainy");
+  await p.locator(".startTiles .atlas").first().waitFor();
+  assert.equal(await p.locator(".startTiles .atlas").count(), 4);
+  await click("Rainy багшийн дараагийн зөвлөгөө");
+  await p.getByText(/Хоёр өдрийн аялал хамт/).waitFor();
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.goto(origin + "/#rainy/1/0");
+  await p.locator(".artList .coverArt").first().waitFor();
+  assert.equal(await p.locator(".artList .coverArt").count(), 10);
+  await p.goto(origin + "/#rainy");
   await click("AI-д ойлгомжтой хүсэлт бичих");
   await click("Булганы органик зөгийн бал · 250 г");
   await p.getByText(/Дахин бодоод/).waitFor();

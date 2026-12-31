@@ -1,3 +1,4 @@
+import { Mentor, Cover } from "./Art";
 import React, { useState } from "react";
 export const starts = {
   1: [
@@ -75,22 +76,19 @@ export function Start({ menu, pro }) {
     );
   return (
     <>
-      <h1>Та юу хийж сурмаар байна вэ?</h1>
-      <p>
-        Анх удаа AI ашиглаж байгаа бол эхний хичээлээс эхлээрэй. Эдгээр дөрвөн
-        хичээл үнэгүй. Бүртгүүлэх шаардлагагүй.
-      </p>
-      <div className="inline">
+      <Mentor />
+      <div className="startTiles">
         {[1, 2, 4, 0].map((n) => (
           <button
             key={n}
-            className={pick === n ? "primary" : "soft"}
+
             aria-pressed={pick === n}
             onClick={() => {
               P(n);
               C(null);
             }}
           >
+            <Cover a={n} />
             {starts[n][0]}
           </button>
         ))}
@@ -153,18 +151,21 @@ export function Start({ menu, pro }) {
               ? found.length + " төсөл олдлоо"
               : "Төсөл олдсонгүй. Хайлтын үгээ богиносгож эсвэл үнэгүй шүүлтүүрийг арилгаарай."}
           </p>
-          {found.map(({ m, i, title, free: f }) => (
-            <a
-              className="panel stack"
-              key={m.level + "-" + i}
-              href={"#rainy/" + m.level + "/" + i}
-            >
-              <b>{title}</b>
-              <small>
-                {m.name} · {f ? "Үнэгүй" : pro ? "Нээлттэй" : "Төлбөртэй"}
-              </small>
-            </a>
-          ))}
+          <div className="artList">
+            {found.map(({ m, i, title, free: f }) => (
+              <a
+                className="panel stack"
+                key={m.level + "-" + i}
+                href={"#rainy/" + m.level + "/" + i}
+              >
+                <Cover a={m.level} b={i} />
+                <b>{title}</b>
+                <small>
+                  {m.name} · {f ? "Үнэгүй" : pro ? "Нээлттэй" : "Төлбөртэй"}
+                </small>
+              </a>
+            ))}
+          </div>
         </>
       )}
       <h2>Бүх түвшин</h2>
